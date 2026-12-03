@@ -1,5 +1,11 @@
-import { ArrowUpRight, Pin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getRepositories, githubUsername } from "../lib/github";
+
+const captions = new Map([
+  ["website", "My writing, travel map and live status"],
+  ["paperline", "Read and annotate PDFs in Chrome"],
+  ["presence", "Live status from my Mac’s menu bar"],
+]);
 
 export async function RepositoryList() {
   let repositories;
@@ -15,34 +21,22 @@ export async function RepositoryList() {
   }
 
   return (
-    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul>
       {repositories.map((repo) => (
         <li key={repo.name}>
           <a
             href={repo.html_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-start justify-between gap-4 py-2.5"
+            className="index-row repo-row"
           >
-            <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="break-all text-base text-zinc-900 transition-colors group-hover:text-zinc-600 dark:text-zinc-100 dark:group-hover:text-zinc-300">
-                  {repo.name}
-                </span>
-                {repo.pinned && (
-                  <span className="shrink-0 text-zinc-500" title="Pinned repository">
-                    <Pin aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span className="sr-only">Pinned repository</span>
-                  </span>
-                )}
-              </div>
-              {repo.description && (
-                <p className="text-sm leading-relaxed text-zinc-500">
-                  {repo.description}
-                </p>
-              )}
-            </div>
-            <ArrowUpRight aria-hidden="true" className="mt-1 h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span className="index-title">{repo.name}</span>
+            {(captions.has(repo.name) || repo.description) && (
+              <>
+                <span className="index-leader" aria-hidden="true" />
+                <span className="repo-caption">{captions.get(repo.name) ?? repo.description}</span>
+              </>
+            )}
           </a>
         </li>
       ))}
@@ -56,7 +50,7 @@ export function AllRepositoriesLink() {
       href={`https://github.com/${githubUsername}?tab=repositories`}
       target="_blank"
       rel="noopener noreferrer"
-      className="group inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+      className="repo-more group inline-flex items-center gap-1"
     >
       <span>All repositories</span>
       <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
