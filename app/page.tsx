@@ -1,7 +1,7 @@
 import { Link } from "next-view-transitions";
 import { getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
-import FallingFlags from "../components/falling-flags";
+import Manchester from "../components/manchester";
 import Music from "../components/music";
 import { ArrowUpRight } from "lucide-react";
 import Presence from "../components/presence";
@@ -31,7 +31,7 @@ export default function Home() {
             <a className="link-underline" href="https://www.mmu.ac.uk/">
               MMU
             </a>
-            , based in <FallingFlags text="Manchester" emoji="🇬🇧" />.
+            , based in <Manchester />.
           </p>
           <p className="intro-copy">
             I’m into the weirder side of the web. Sometimes it’s cybercrime that
