@@ -2,46 +2,28 @@
 
 import useSWR from "swr";
 
-const relative = new Intl.RelativeTimeFormat("en", { style: "long" });
+type Presence = { status: "online" | "idle" | "offline"; app: string | null; lastSeen: number | null };
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
-
-const statusCopy = {
-  online: "online",
-  idle: "idle",
-  offline: "offline",
-} as const;
+const relative = new Intl.RelativeTimeFormat("en", { style: "long" });
 
 const statusClass = {
   online: "text-emerald-800/80 dark:text-emerald-400/70",
   idle: "text-amber-800/80 dark:text-amber-400/70",
   offline: "",
-} as const;
+};
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-function lastSeenCopy(at: number) {
+function ago(at: number) {
   const elapsed = Date.now() - at;
-
   if (elapsed < MINUTE) return "just now";
-
-  const [value, unit] =
-    elapsed < HOUR
-      ? [elapsed / MINUTE, "minute" as const]
-      : elapsed < DAY
-        ? [elapsed / HOUR, "hour" as const]
-        : [elapsed / DAY, "day" as const];
-
-  return relative.format(-Math.floor(value), unit);
+  if (elapsed < HOUR) return relative.format(-Math.floor(elapsed / MINUTE), "minute");
+  if (elapsed < DAY) return relative.format(-Math.floor(elapsed / HOUR), "hour");
+  return relative.format(-Math.floor(elapsed / DAY), "day");
 }
-
-type Presence = {
-  status: keyof typeof statusCopy;
-  app: string | null;
-  lastSeen: number | null;
-};
 
 export default function Presence() {
   const { data } = useSWR<Presence>("/api/presence", fetcher, {
@@ -49,18 +31,13 @@ export default function Presence() {
     keepPreviousData: true,
   });
   if (!data) return null;
-
-  const status = data.status;
+  const { status, app, lastSeen } = data;
 
   return (
     <p className="text-sm text-zinc-500">
-      I&apos;m currently{" "}
-      <span className={statusClass[status]}>{statusCopy[status]}</span>
-      {status === "online" && data.app ? <> in {data.app}</> : null}
-      {status === "offline" && data.lastSeen ? (
-        <>, last online {lastSeenCopy(data.lastSeen)}</>
-      ) : null}
-      .
+      I&apos;m currently <span className={statusClass[status]}>{status}</span>
+      {status === "online" && app && <> in {app}</>}
+      {status === "offline" && lastSeen && <>, last online {ago(lastSeen)}</>}.
     </p>
   );
 }

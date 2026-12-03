@@ -8,7 +8,7 @@ import shapes from "../data/travel-map.json";
 import { countryByCode, flag, formatVisitDate } from "../lib/travel/model";
 import type { Visit } from "../lib/travel/model";
 import TravelScene from "./travel-scene";
-import { travelLandmarks } from "./travel-landmarks";
+import { travelLandmarks } from "../lib/travel/landmarks";
 import styles from "./passport-map.module.css";
 
 type Point = { x: number; y: number };

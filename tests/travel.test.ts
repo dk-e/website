@@ -1,7 +1,7 @@
 import { describe, it } from "bun:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { travelLandmarks } from "../components/travel-landmarks";
+import { travelLandmarks } from "../lib/travel/landmarks";
 import {
   countryByCode,
   INITIAL_PASSPORT,
