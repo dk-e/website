@@ -73,3 +73,69 @@ html {
   @apply inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors
          hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
 }
+
+.homepage {
+  --rule: color-mix(in srgb, currentColor 24%, transparent);
+  --muted: #54544e;
+  --glow: #eccb8c36;
+  position: relative;
+  isolation: isolate;
+}
+.homepage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -4rem min(0px, calc(50% - 50vw + 10px)) auto;
+  height: 22rem;
+  background: radial-gradient(ellipse at 47% 0%, var(--glow), transparent 70%);
+}
+.index-row:hover .index-title { text-decoration: underline; text-underline-offset: .23em; }
+.homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
+.homepage h1 {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  margin-bottom: 1rem;
+}
+.homepage h2.section-kicker {
+  color: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+.intro-copy { line-height: 1.65; color: var(--muted); }
+.index-row { display: flex; align-items: baseline; gap: .65rem; padding: .38rem 0; }
+.index-title { overflow-wrap: anywhere; }
+.index-leader { min-width: .65rem; flex: 1; height: 1px; background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 5px); }
+@media (prefers-color-scheme: dark) {
+  .homepage { --muted: #c0beb8; --glow: #b78a4733; }
+}
+@media (max-width: 480px) {
+  .index-leader { background: none; }
+}
+
+.repo-row .index-title,
+.repo-more {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: .26em;
+}
+.repo-row:hover .index-title,
+.repo-row:focus-visible .index-title,
+.repo-more:hover { text-decoration-color: currentColor; }
+.repo-row .index-leader {
+  min-width: 1rem;
+  height: 3px;
+  background: radial-gradient(circle, var(--rule) 1px, transparent 1.2px) left center / 6px 3px repeat-x;
+  transform: translateY(-.12em);
+}
+.repo-caption { max-width: 66%; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .repo-row { flex-direction: column; gap: .12rem; padding-block: .55rem; }
+  .repo-row .index-leader { display: none; }
+  .repo-caption { max-width: 100%; text-align: left; font-size: .9rem; }
+}
