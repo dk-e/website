@@ -7,6 +7,14 @@ const captions = new Map([
   ["presence", "Live status from my Mac’s menu bar"],
 ]);
 
+export function RepositoryListPlaceholder() {
+  return (
+    <div className="repo-list" role="status">
+      <span className="sr-only">Loading repositories</span>
+    </div>
+  );
+}
+
 export async function RepositoryList() {
   let repositories;
   try {
@@ -14,14 +22,14 @@ export async function RepositoryList() {
   } catch (error) {
     console.error("Could not load GitHub repositories:", error);
     return (
-      <p className="text-sm text-zinc-500">
+      <p className="repo-list home-data-reveal text-sm text-zinc-500">
         Repositories are temporarily unavailable. You can still browse them on GitHub below.
       </p>
     );
   }
 
   return (
-    <ul>
+    <ul className="repo-list home-data-reveal">
       {repositories.map((repo) => (
         <li key={repo.name}>
           <a

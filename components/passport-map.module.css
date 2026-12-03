@@ -80,7 +80,10 @@
   gap: .55rem;
   padding: .55rem .65rem;
 }
-.toolbar { justify-content: flex-end; }
+.toolbar {
+  justify-content: flex-end;
+  min-height: calc(2.15rem + 2px + 1.1rem);
+}
 .searchTrigger, .zoomControls {
   color: var(--ink);
   border: 1px solid var(--line);
@@ -119,6 +122,20 @@
     radial-gradient(circle, var(--map-fibre) 0 .65px, transparent .95px);
   background-position: 0 0, 2px 3px;
   background-size: 7px 5px, 5px 8px;
+}
+
+.mapMessage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .35rem;
+  padding: .65rem;
+  background: var(--water);
+  color: var(--muted);
+  font-size: .875rem;
+  text-align: center;
 }
 .map {
   display: block;
@@ -222,6 +239,9 @@
 @media (max-width: 560px) {
   .mapCaption { gap: .35rem; }
   .mapKey { gap: .4rem; }
+}
+@media (max-width: 480px) {
+  .mapCaption { min-height: 3rem; }
 }
 .visitedButton { padding: .32rem .4rem; border-radius: .35rem; }
 
