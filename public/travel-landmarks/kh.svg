@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100">
+  <path fill="#7d9171" d="M5 80 21 68l38-2 35-8 27 6 35 1 20 15-30 10-94 4Z"/>
+  <path fill="#c1a581" d="M17 73h147v9H17Z"/>
+  <path fill="#a18a70" d="M20 70h140v8H20Z"/>
+  <path fill="#b79571" d="M26 69V59h9v-4h112v4h9v10Z"/>
+  <g id="tower">
+    <path fill="#c3a785" d="M0 64v-6h3v-5h3v-6h3v-6h2v-6h2v-5l4-6 4 6v5h2v6h2v6h3v6h3v5h3v6Z"/>
+    <path fill="#9b7c62" d="M17 24l4 6v5h2v6h2v6h3v6h3v5h3v6H17Z"/>
+    <path fill="none" stroke="#e3c59e" d="M3 58h28M7 52h20m-17-7h14m-11-8h8"/>
+  </g>
+  <use href="#tower" x="38"/>
+  <use href="#tower" x="105"/>
+  <use href="#tower" x="21" y="6"/>
+  <use href="#tower" x="123" y="6"/>
+  <use href="#tower" transform="translate(66 -7) scale(1.25)"/>
+  <path fill="#695c4e" d="M82 76V64h16v12Zm-51-4v-6h9v6Zm23 1v-8h9v8Zm64 0v-8h9v8Zm23-1v-6h9v6Z"/>
+  <path fill="#8ca59a" d="m24 83 24-3 27 3 26-3 28 3 25-2 16 3-25 7-93 3Z"/>
+  <path fill="none" stroke="#c1c7ae" d="m43 88 20-1m36 0 35-1"/>
+</svg>

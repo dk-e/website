@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100">
+  <path fill="#91a9a0" d="m9 84 23-6 113-1 25 7-8 7-118 3Z"/>
+  <path fill="#59765c" d="M17 82q5-15 17-12 7-11 18 0l58 1q11-15 20-7 15-7 27 12l8 7-41 3Z"/>
+  <path fill="#988264" d="M18 82h143v6H18Z"/>
+  <g id="prang">
+    <path fill="#c6b899" d="M64 81v-5h5v-6h5v-6h2v-8h3v-8h3V38h2V29l2-9 5-9 5 9 2 9v9h2v10h3v8h3v8h2v6h5v6h5v5Z"/>
+    <path fill="#e8d7b2" d="M64 81v-5h5v-6h5v-6h2v-8h3v-8h3V38h2V29l2-9 5-9v70Z"/>
+    <path fill="none" stroke="#85765e" stroke-width="1.5" d="M73 69h36M76 63h30M78 55h26m-23-8h20m-18-9h16m-15-9h14m-11-8h8M68 76h46"/>
+    <path fill="#8c7560" d="M87 81v-9a4 4 0 0 1 8 0v9Z"/>
+    <path stroke="#be9b60" d="M91 7v11"/>
+  </g>
+  <use href="#prang" transform="translate(7 31) scale(.6)"/>
+  <use href="#prang" transform="translate(71 31) scale(.6)"/>
+  <path fill="#eee0bb" d="M22 83h134v2H22Z"/>
+</svg>

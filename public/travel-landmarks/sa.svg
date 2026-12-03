@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100">
+  <path fill="#b8a48e" d="M7 69 25 46l13 8 21-18 18 14 17-5 19 12 19-13 14 10 10-6 17 22-17 6-121 3Z"/>
+  <path fill="#d3bba0" d="M7 70 28 58l19 9 19-7 22 8 25-7 24 8 41-1-13 12-126 5Z"/>
+  <path fill="#bca88e" d="M15 63h150v19H15Z"/>
+  <path fill="#e6d9bf" d="M14 59h152v6H14Z"/>
+  <path fill="#9b826d" d="M19 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M31 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M43 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M55 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M67 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M79 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M91 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M103 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M115 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M127 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M139 79v-9a4 4 0 0 1 8 0v9Z"/><path fill="#9b826d" d="M151 79v-9a4 4 0 0 1 8 0v9Z"/>
+  <g id="minaret">
+    <path fill="#e9ddc1" d="M27 62V34h-2v-5h3V16h2v-5l3-5 3 5v5h2v13h3v5h-3v28Z"/>
+    <path fill="#c2ab86" d="M34 13h2v5h2v11h3v5h-3v28h-4Z"/>
+    <path fill="#ad946e" d="M28 24h10v2H28zm-3 6h16v2H25zm2 13h11v2H27z"/>
+    <path stroke="#8f7859" stroke-width="1" d="M33 4v5"/>
+  </g>
+  <use href="#minaret" x="115"/>
+  <path fill="#efe4cd" d="M16 80 65 66l63 1 42 13-18 10-57 5-55-4Z"/>
+  <path fill="none" stroke="#d2c0a5" d="m32 83 66 8 53-10m-111-4 57 7 40-8"/>
+  <path fill="#816e5e" opacity=".38" d="m51 86 43-16 43 10-27 9Z"/>
+  <path fill="#433a34" d="m53 44 28-14 49 8-22 16Z"/>
+  <path fill="#292624" d="m53 44 55 10v32l-55-9Z"/>
+  <path fill="#151617" d="m108 54 22-16v33l-22 15Z"/>
+  <path fill="#cfaa59" d="m53 51 55 10v5l-55-10Zm55 10 22-16v5l-22 16Z"/>
+  <path fill="#f1d284" d="m53 52 55 10v1l-55-10Zm55 10 22-16v1l-22 16Z"/>
+  <path fill="#aa8350" d="m78 62 12 2v16l-12-2Z"/>
+  <path fill="none" stroke="#dfc183" stroke-width="1" d="m81 64 6 1v11l-6-1Z"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100">
+  <path fill="#605b55" d="M3 78 12 54 29 35 56 22 89 16l33 4 29 13 17 18 10 29-18 10-40 5-77-1Z"/>
+  <path fill="#827667" d="M14 77 28 48 53 32l35-9 31 7 22 15 18 31-24 11H46Z"/>
+  <path fill="#9d8e79" d="M27 78 42 49l24-14 24-5 23 6 18 14 19 28-27 10H59Z"/>
+  <path fill="#b5a58e" d="m30 78 46-25h29l42 25-19 12H50Z"/>
+  <path fill="none" stroke="#887864" stroke-width="1.5" d="m47 79 32-24m54 25-31-25m19 33-23-32m-40 32 24-32M49 71h82M39 78h100m-81-14h63"/>
+  <path fill="#77675a" d="M72 61V50l17-13 18 13v11Z"/>
+  <path fill="#d8c9a8" d="M82 57V47l7-7 8 7v10Z"/>
+  <path fill="none" stroke="#887661" stroke-width="2" d="M89 43v10m-4-6h8"/>
+  <g id="chandelier" fill="none" stroke="#e4d4ab">
+    <path d="M50 33v12m-10 3q10 8 20 0m-19-2v4m18-4v4m-13-4v6m8-6v6m-4-5v8"/>
+    <circle cx="50" cy="47" r="3"/>
+  </g>
+  <use href="#chandelier" transform="translate(80 2)"/>
+</svg>

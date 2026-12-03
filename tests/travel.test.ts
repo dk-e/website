@@ -1,5 +1,7 @@
 import { describe, it } from "bun:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { travelLandmarks } from "../components/travel-landmarks";
 import {
   countryByCode,
   INITIAL_PASSPORT,
@@ -49,6 +51,19 @@ describe("travel data", () => {
 });
 
 describe("map geography", () => {
+  it("has a landmark illustration for every selectable map location", () => {
+    for (const { code } of shapes) {
+      const landmark = travelLandmarks[code];
+      assert.ok(landmark?.title, code);
+      if (landmark.credit) assert.ok(landmark.credit.source && landmark.credit.license, code);
+      assert.ok(
+        existsSync(new URL(`../public/travel-landmarks/${code.toLowerCase()}.svg`, import.meta.url)),
+        code,
+      );
+    }
+    assert.equal(travelLandmarks.SA?.title, "Kaaba, Mecca");
+  });
+
   it("keeps France and French Guiana separate, including continent totals", () => {
     const france = shapes.find((shape) => shape.code === "FR")!;
     const guiana = shapes.find((shape) => shape.code === "GF")!;

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 141">
+  <defs>
+    <pattern id="metal" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="m0 0 7 7m0-7L0 7" stroke="#584439" stroke-opacity=".65" stroke-width=".6"/>
+    </pattern>
+    <path id="tower" d="M15 132Q35 107 43 81h-2v-6h5l8-28h-2v-5h3l5-25 2-12h3l2 12 5 25h3v5h-2l8 28h5v6h-2q9 26 28 51H94q-9-19-30-19t-31 19Z"/>
+  </defs>
+  <path fill="#999a83" d="m8 133 19-5h77l15 5-19 7H28Z"/>
+  <use href="#tower" fill="#ac8565"/>
+  <use href="#tower" fill="url(#metal)"/>
+  <path fill="#735440" d="M40 75h47v6H40Zm11-33h26v5H51Zm-18 55h62v4H33Z"/>
+  <path fill="#d7ae83" d="M43 75h42v1H43Zm10-33h22v1H53Z"/>
+  <path d="M63 3v10" stroke="#685344" stroke-width="1.4"/>
+</svg>

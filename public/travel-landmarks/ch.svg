@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 88">
+  <style>
+    .gondola { animation: cable 590ms 110ms cubic-bezier(.2,.72,.28,1) both }
+    @keyframes cable { from { transform:translate(-40px,12px) } }
+    @media(prefers-reduced-motion:reduce) { .gondola { animation:none } }
+  </style>
+  <path fill="#a3ad9e" d="M0 77 22 46 32 54 61 14 82 42 103 28 130 53 158 33 180 76 163 84 39 88Z"/>
+  <path fill="#dde4db" d="m40 35 21-21 16 21-14-9-5 5-3-4Z"/>
+  <path fill="#617369" d="m0 77 31-30 15 10 32-41 11-12 7 3 9 21 19 26 18-15 38 37-17 8-124 4Z"/>
+  <path fill="#f1efe0" d="m63 37 15-21L89 4l7 3 9 21-11-7-7 7-3-8Z"/>
+  <path fill="#839082" d="m89 4 7 3 9 21 19 26-12 10-12-26Z"/>
+  <path fill="#43584e" d="m0 77 27-11 31 11 25-5 23 2 34-16 40 18-17 8-124 4Z"/>
+  <path stroke="#e4decf" stroke-width="1.3" d="M0 66 180 12"/>
+  <g class="gondola">
+    <path d="M114 31.8v10" stroke="#eadbc7" stroke-width="1.6"/>
+    <circle cx="114" cy="31.8" r="1.8" fill="#eadbc7"/>
+    <rect x="104" y="40" width="20" height="14" rx="3.5" fill="#ad4036"/>
+    <path fill="#efe6d4" d="M107 42h5.7v5H107zm7.6 0h6.4v5h-6.4z"/>
+    <path stroke="#7c332e" d="M106 51h16"/>
+  </g>
+</svg>

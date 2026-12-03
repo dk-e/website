@@ -78,4 +78,6 @@ Countries are counted once even with repeat visits. Continents follow Natural Ea
 
 Map paths and country metadata are generated from [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/releases/tag/v5.1.2), whose map data is [public domain](https://www.naturalearthdata.com/about/terms-of-use/). `bun run travel:map` regenerates the compact Equal Earth paths, including the dashed layer for disputed or undefined boundaries and lines of control. Map units keep overseas territories separate. Visiting France highlights mainland France and Corsica, while French Guiana, Réunion, Guadeloupe, Martinique and Mayotte have their own selectable codes. UK constituent nations count together as GB. The map is bundled locally, with no runtime map API.
 
-`bun run test:travel` checks travel totals, validation, session integrity and the France/French Guiana map boundary regression.
+Each map location has a landmark in `data/travel-landmarks.json` and a vector illustration in `public/travel-landmarks/` named for its lowercase map code. The picks include the [New Seven Wonders](https://world.new7wonders.com/wonders/) and other landmarks chosen for their cultural or natural significance. When an illustration uses a reference photo, the information icon beside its title credits the photographer and links to the source and license.
+
+`bun run test:travel` checks travel totals, validation, session integrity, map boundaries and landmark coverage.
