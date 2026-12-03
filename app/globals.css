@@ -74,6 +74,232 @@ html {
          hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
 }
 
+.place-trigger {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+.place-trigger:hover,
+.place-trigger:focus-visible,
+.place-trigger[aria-pressed="true"] { text-decoration-color: currentColor; }
+.place-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .place-trigger[aria-pressed="true"] { animation: place-nudge .45s ease-out; }
+  @keyframes place-nudge {
+    35% { transform: translateY(-1px) rotate(-2deg); }
+    65% { transform: rotate(1deg); }
+  }
+}
+.manchester-scene {
+  --tower-glass: #677e92;
+  --tower-shadow: #485d6f;
+  --roof-colour: #526574;
+  --rail-colour: #73818b;
+  --stadium-blue: #6696b4;
+  --stadium-steel: #718798;
+  --tram-width: 86px;
+  position: absolute;
+  inset: auto 0 -4.25rem;
+  z-index: -1;
+  height: 4rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, #91abc72b, transparent 72%);
+  mask-image: linear-gradient(to right, transparent, black 9% 93%, transparent);
+  animation: scene-in .8s ease-out;
+}
+
+.deansgate-towers {
+  position: absolute;
+  right: clamp(1.2rem, 12%, 6rem);
+  bottom: 9px;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 54px;
+}
+
+.deansgate-tower {
+  width: 13px;
+  border-top: 1px solid #b0c3d28c;
+  background:
+    repeating-linear-gradient(0deg, #9cb2c04d 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, var(--tower-glass) 56%, var(--tower-shadow) 56%);
+  box-shadow: inset 1px 0 #a6bec047;
+}
+
+/* Deansgate Square's four façades, with heights scaled to their storey counts. */
+.deansgate-tower:nth-child(1) { height: 64%; }
+.deansgate-tower:nth-child(2) { height: 100%; width: 16px; }
+.deansgate-tower:nth-child(3) { height: 70%; }
+.deansgate-tower:nth-child(4) { height: 79%; width: 15px; }
+.deansgate-tower::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 2px;
+  margin: 9px 0 0 3px;
+  background: #f6ce85;
+  box-shadow: 5px 8px #f6ce85b8, 1px 17px #f6ce8578, 6px 21px #f6ce85c4;
+}
+.deansgate-tower:nth-child(even)::after { margin-top: 13px; }
+
+.roofline {
+  position: absolute;
+  inset: auto 0 8px;
+  height: 19px;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, #f6ce858c 7px 10px, transparent 10px 16px) left bottom 5px / 100% 2px no-repeat, var(--roof-colour);
+  clip-path: polygon(0 67%, 10% 67%, 10% 38%, 14% 8%, 19% 38%, 19% 60%, 27% 60%, 27% 37%, 36% 37%, 36% 72%, 82% 72%, 88% 24%, 94% 68%, 100% 68%, 100% 100%, 0 100%);
+}
+
+.etihad-stadium {
+  position: absolute;
+  bottom: 9px;
+  left: 9%;
+  width: clamp(5.5rem, 28%, 10rem);
+  height: 37px;
+}
+
+.etihad-stadium::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 21px;
+  border-radius: 55% 55% 18% 18% / 70% 70% 30% 30%;
+  border-top: 2px solid #b6cbd8;
+  background: linear-gradient(to bottom, var(--stadium-blue) 26%, #b1d7e7 26% 34%, var(--stadium-blue) 34%, var(--roof-colour) 100%);
+}
+
+.etihad-masts {
+  position: absolute;
+  inset: 0 12% 8px;
+  background:
+    linear-gradient(var(--stadium-steel), var(--stadium-steel)) left bottom / 2px 82% no-repeat,
+    linear-gradient(var(--stadium-steel), var(--stadium-steel)) center bottom / 2px 100% no-repeat,
+    linear-gradient(var(--stadium-steel), var(--stadium-steel)) right bottom / 2px 82% no-repeat,
+    linear-gradient(to bottom left, transparent 48%, var(--stadium-steel) 49% 51%, transparent 52%) left center / 50% 90% no-repeat,
+    linear-gradient(to bottom right, transparent 48%, var(--stadium-steel) 49% 51%, transparent 52%) right center / 50% 90% no-repeat;
+}
+
+.worker-bee {
+  position: absolute;
+  top: 32px;
+  left: 53%;
+  width: 11px;
+  height: 6px;
+  border-radius: 55%;
+  background: linear-gradient(90deg, #d0982d 18%, #422f1b 18% 30%, #f6c750 30% 53%, #422f1b 53% 67%, #f6c750 67% 83%, #422f1b 83%);
+  box-shadow: 0 0 6px #f4ca6f66;
+  transform: translateY(-3px) rotate(7deg);
+  animation: worker-bee-flight 3.6s ease-in-out both;
+}
+
+.worker-bee::before {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 70% 70% 10% 70%;
+  background: #e6f2ed;
+  box-shadow: 3px 0 #bed7d2;
+  transform-origin: bottom;
+  animation: worker-bee-wings .14s ease-in-out 25 alternate;
+}
+
+@keyframes worker-bee-flight {
+  0% { opacity: 0; transform: translate(-55px, 6px) rotate(-18deg); }
+  15% { opacity: 1; }
+  38% { transform: translate(-30px, -12px) rotate(-8deg); }
+  68% { transform: translate(6px, -7px) rotate(14deg); }
+  85% { transform: translate(9px, -12px) rotate(-9deg); }
+  100% { transform: translateY(-3px) rotate(7deg); }
+}
+
+@keyframes worker-bee-wings {
+  to { transform: scaleY(.45) rotate(14deg); }
+}
+
+.tram-track {
+  position: absolute;
+  inset: auto 0 5px;
+  height: 4px;
+  border-block: 1px solid var(--rail-colour);
+}
+
+.tram-run {
+  position: absolute;
+  inset: auto 0 9px;
+  height: 13px;
+  animation: tram-pass 6s linear both;
+}
+
+.tram {
+  position: absolute;
+  left: 100%;
+  display: flex;
+  align-items: center;
+  width: var(--tram-width);
+  height: 13px;
+  background: linear-gradient(transparent 3px, #64615d 3px 10px, transparent 10px);
+}
+
+.tram-car {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  border-bottom: 2px solid #5e5c55;
+  border-top: 2px solid #fce089;
+  background:
+    repeating-linear-gradient(90deg, #303e48 0 6px, #eac34e 6px 8px) left 5px top 1px / calc(100% - 10px) 4px no-repeat,
+    linear-gradient(#eac34e 65%, #b58a30);
+}
+.tram-car:first-child { margin-right: 2px; border-radius: 5px 1px 1px 3px; }
+.tram-car:last-child { border-radius: 1px 6px 3px 1px; }
+.tram-car:last-child::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  width: 3px;
+  height: 2px;
+  background: #fff7cf;
+  box-shadow: 2px 0 5px #ffe696;
+}
+.tram::after {
+  content: "";
+  position: absolute;
+  inset: 15px 6px auto;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #ebba507d 20% 80%, transparent);
+  filter: blur(2px);
+}
+
+@keyframes tram-pass {
+  from { transform: translateX(calc(-100% - var(--tram-width))); }
+  to { transform: translateX(0); }
+}
+@keyframes scene-in { from { opacity: 0; } }
+
+@media (prefers-color-scheme: dark) {
+  .manchester-scene {
+    --tower-glass: #43586e;
+    --tower-shadow: #2c3c4e;
+    --roof-colour: #263341;
+    --rail-colour: #566371;
+    --stadium-blue: #406f94;
+    --stadium-steel: #7d99ac;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manchester-scene, .tram-run, .worker-bee, .worker-bee::before { animation: none; }
+  .tram { left: 42%; }
+}
+
 .homepage {
   --rule: color-mix(in srgb, currentColor 24%, transparent);
   --muted: #54544e;
@@ -92,6 +318,7 @@ html {
 }
 .index-row:hover .index-title { text-decoration: underline; text-underline-offset: .23em; }
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
+.homepage > section:first-of-type + section { margin-top: 4.75rem; }
 .homepage h1 {
   font-size: clamp(2.25rem, 5vw, 3rem);
   font-weight: 600;
