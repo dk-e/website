@@ -54,5 +54,5 @@ export async function getRepositories() {
   return [
     ...(pinned ? [pinned] : []),
     ...latest.filter((repo) => repo.name !== pinned?.name),
-  ].slice(0, 3).map((repo) => ({ ...repo, pinned: repo.name === pinned?.name }));
+  ].slice(0, 3);
 }

@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 const BASIC = Buffer.from(
   `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`,
 ).toString("base64");
@@ -68,35 +66,31 @@ async function getNowPlaying() {
 
   const item = data.item;
 
-  // Tracks carry artists and an album; podcast episodes carry a show and
-  // their own images.
+  // Tracks carry artists; podcast episodes carry a show instead.
   const artist = Array.isArray(item.artists)
     ? item.artists.map((a: { name: string }) => a.name).join(", ")
     : (item.show?.name ?? "");
-  const images = item.album?.images ?? item.images ?? [];
 
   return {
     isPlaying: data.is_playing,
     title: item.name,
     artist,
-    album: item.album?.name ?? item.show?.name ?? "",
-    albumImageUrl: images[0]?.url ?? null,
     trackUrl: item.external_urls?.spotify ?? null,
   };
 }
 
 export async function GET() {
   if (cached && Date.now() < cached.expiresAt) {
-    return NextResponse.json(cached.body);
+    return Response.json(cached.body);
   }
 
   try {
     const body = await getNowPlaying();
     cached = { body, expiresAt: Date.now() + 5_000 };
-    return NextResponse.json(body);
+    return Response.json(body);
   } catch {
     // Never 500 here — a failed poll should just render nothing, not send the
     // client into an error-retry loop that makes the rate limiting worse.
-    return NextResponse.json(NOT_PLAYING);
+    return Response.json(NOT_PLAYING);
   }
 }

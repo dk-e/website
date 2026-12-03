@@ -1,127 +1,63 @@
+import { Children, createElement, isValidElement } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { Link } from "next-view-transitions";
-import React from "react";
-import { Children, createElement } from "react";
 import { codeToHtml } from "shiki";
 
-function CustomLink({
-  href,
-  ...props
-}: React.ComponentProps<typeof Link> & { href: string }) {
-  const linkClassName =
-    "text-zinc-900 underline decoration-zinc-400 decoration-[1px] underline-offset-[3px] dark:text-zinc-100 dark:decoration-zinc-500";
+function Anchor({ href = "", ...props }: ComponentProps<"a">) {
+  if (href.startsWith("/")) return <Link href={href} className="link-underline">{props.children}</Link>;
+  if (href.startsWith("#")) return <a href={href} className="link-underline" {...props} />;
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="link-underline" {...props} />;
+}
 
-  if (href.startsWith("/")) {
-    return (
-      <Link href={href} className={linkClassName} {...props}>
-        {props.children}
-      </Link>
-    );
-  }
+function Image(props: ComponentProps<"img">) {
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  return <img className="rounded-lg" {...props} />;
+}
 
-  if (href.startsWith("#")) {
-    return <a className={linkClassName} {...props} />;
-  }
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={linkClassName}
-      {...props}
-    />
+async function Pre({ children, ...props }: ComponentProps<"pre">) {
+  const code = Children.toArray(children).find(
+    (child): child is ReactElement<{ className?: string; children?: ReactNode }> =>
+      isValidElement(child) && child.type === "code",
   );
+  const lang = code?.props.className?.match(/language-(\S+)/)?.[1];
+  if (!code || !lang) return <pre {...props}>{children}</pre>;
+
+  const html = await codeToHtml(String(code.props.children), {
+    lang,
+    themes: { light: "catppuccin-frappe", dark: "catppuccin-mocha" },
+  });
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function CustomImage(props: React.ImgHTMLAttributes<HTMLImageElement>) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img alt={props.alt} className="rounded-lg" {...props} />;
-}
-
-async function Pre({
-  children,
-  ...props
-}: React.HtmlHTMLAttributes<HTMLPreElement>) {
-  // extract className from the children code tag
-  const codeElement = Children.toArray(children).find(
-    (child) => React.isValidElement(child) && child.type === "code",
-  ) as React.ReactElement<HTMLPreElement> | undefined;
-
-  const className = codeElement?.props?.className ?? "";
-  const isCodeBlock =
-    typeof className === "string" && className.startsWith("language-");
-
-  if (isCodeBlock) {
-    const lang = className.split(" ")[0]?.split("-")[1] ?? "";
-
-    if (!lang) {
-      return <code {...props}>{children}</code>;
-    }
-
-    const html = await codeToHtml(String(codeElement?.props.children), {
-      lang,
-      themes: {
-        dark: "catppuccin-mocha",
-        light: "catppuccin-frappe",
-      },
-    });
-
-    return <div dangerouslySetInnerHTML={{ __html: html }} />;
-  }
-
-  // If not, return the component as is
-  return <pre {...props}>{children}</pre>;
-}
-
-function slugify(str: string) {
-  return str
-    .toString()
+const slugify = (text: string) =>
+  text
     .toLowerCase()
-    .trim() // Remove whitespace from both ends of a string
-    .replace(/\s+/g, "-") // Replace spaces with -
-    .replace(/&/g, "-and-") // Replace & with 'and'
-    .replace(/[^\w\-]+/g, "") // Remove all non-word characters except for -
-    .replace(/\-\-+/g, "-"); // Replace multiple - with single -
-}
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/&/g, "-and-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/-{2,}/g, "-");
 
-function createHeading(level: number) {
-  const HeadingComponent = ({ children }: { children: React.ReactNode }) => {
-    const childrenString = Children.toArray(children).join("");
-    const slug = slugify(childrenString);
-    return createElement(`h${level}`, { id: slug }, [
-      createElement(
-        "a",
-        {
-          href: `#${slug}`,
-          key: `link-${slug}`,
-          className: "anchor",
-        },
-        children,
-      ),
-    ]);
-  };
-  HeadingComponent.displayName = `Heading${level}`;
-  return HeadingComponent;
+function heading(level: number) {
+  function Heading({ children }: { children?: ReactNode }) {
+    const id = slugify(Children.toArray(children).join(""));
+    return createElement(`h${level}`, { id }, <a href={`#${id}`} className="anchor">{children}</a>);
+  }
+  Heading.displayName = `H${level}`;
+  return Heading;
 }
 
 const components = {
-  a: CustomLink,
-  img: CustomImage,
-  h1: createHeading(1),
-  h2: createHeading(2),
-  h3: createHeading(3),
-  h4: createHeading(4),
-  h5: createHeading(5),
-  h6: createHeading(6),
+  a: Anchor,
+  img: Image,
   pre: Pre,
+  h1: heading(1),
+  h2: heading(2),
+  h3: heading(3),
+  h4: heading(4),
 };
 
-export function MDX(props: any) {
-  return (
-    <MDXRemote
-      {...props}
-      components={{ ...components, ...(props.components ?? {}) }}
-    />
-  );
+export function MDX({ source }: { source: string }) {
+  return <MDXRemote source={source} components={components} />;
 }

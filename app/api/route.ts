@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
-export async function GET() {
-  return new NextResponse("dan's API :)");
+export function GET() {
+  return new Response("dan's API :)");
 }

@@ -1,12 +1,12 @@
 {
-  "name": "web-new",
+  "name": "website",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "travel:password": "bun scripts/travel-password.ts",
     "travel:map": "bun scripts/generate-travel-map.ts",
     "test:travel": "bun test tests/travel.test.ts"

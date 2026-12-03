@@ -1,25 +1,25 @@
 "use client";
 
 import useSWR from "swr";
-import { Link } from "next-view-transitions";
+
+type NowPlaying = { isPlaying: boolean; title?: string; artist?: string; trackUrl?: string | null };
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 export default function Music() {
-  const { data } = useSWR("/api/spotify", fetcher, {
+  const { data } = useSWR<NowPlaying>("/api/spotify", fetcher, {
     refreshInterval: 10_000,
     keepPreviousData: true,
   });
-
-  if (!data || !data.isPlaying) return null;
+  if (!data?.isPlaying) return null;
 
   return (
     <p className="text-sm text-zinc-500">
       Listening to{" "}
       {data.trackUrl ? (
-        <Link href={data.trackUrl} target="_blank" className="link-underline">
+        <a href={data.trackUrl} target="_blank" rel="noopener noreferrer" className="link-underline">
           {data.title}
-        </Link>
+        </a>
       ) : (
         data.title
       )}{" "}

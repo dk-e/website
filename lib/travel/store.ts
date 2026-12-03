@@ -1,34 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { redis } from "../redis";
 import { INITIAL_PASSPORT } from "./model";
 import { parseLatestCountry, parseVisits } from "./validation";
 import type { Passport, Visit } from "./model";
 
 const key = process.env.TRAVEL_REDIS_KEY || "travel:passport:v1";
 
-export function storageConfigured() {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN,
-  );
-}
-
-export async function redis(command: (string | number)[]): Promise<unknown> {
-  if (!storageConfigured())
-    throw new Error("Travel storage is not configured.");
-  const response = await fetch(process.env.UPSTASH_REDIS_REST_URL!, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(command),
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new Error("Travel storage is unavailable.");
-  const body = await response.json();
-  if (body.error) throw new Error("Travel storage rejected the request.");
-  return body.result;
-}
+export { redisConfigured as storageConfigured } from "../redis";
 
 export async function readPassport(): Promise<Passport> {
   const raw = await redis(["GET", key]);

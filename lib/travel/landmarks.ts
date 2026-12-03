@@ -1,4 +1,4 @@
-import landmarks from "../data/travel-landmarks.json";
+import landmarks from "../../data/travel-landmarks.json";
 
 type Landmark = {
   title: string;

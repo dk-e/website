@@ -1,5 +1,5 @@
 import { Link } from "next-view-transitions";
-import { getBlogPosts } from "../lib/blog";
+import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
 import Manchester from "../components/manchester";
 import Music from "../components/music";
@@ -14,13 +14,7 @@ import {
 } from "../components/repositories";
 
 export default function Home() {
-  const posts = getBlogPosts()
-    .sort(
-      (a, b) =>
-        new Date(b.metadata.date).getTime() -
-        new Date(a.metadata.date).getTime(),
-    )
-    .slice(0, 4);
+  const posts = getBlogPosts().slice(0, 4);
 
   return (
     <div className="homepage">
@@ -46,7 +40,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* writing */}
       <section className="home-writing space-y-3">
         <h2 className="section-kicker home-reveal">Writing</h2>
 
@@ -55,14 +48,9 @@ export default function Home() {
             <Link key={post.slug} href={`/blog/${post.slug}`} className="home-reveal block">
               <div className="index-row">
                 <p className="index-title">{post.metadata.title}</p>
-
                 <span className="index-leader" aria-hidden="true" />
                 <p className="shrink-0 text-xs tabular-nums text-zinc-500">
-                  {new Date(post.metadata.date).toLocaleDateString("en-GB", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatDate(post.metadata.date)}
                 </p>
               </div>
             </Link>
