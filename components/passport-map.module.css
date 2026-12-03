@@ -81,10 +81,55 @@
   padding: .55rem .65rem;
 }
 .toolbar {
+  position: relative;
   justify-content: flex-end;
   min-height: calc(2.15rem + 2px + 1.1rem);
 }
+.landmarkLabel {
+  display: flex;
+  align-items: center;
+  gap: .2rem;
+  min-width: 0;
+  margin-right: auto;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.landmarkLabel > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.artCredit { flex: none; }
+.artCredit summary {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: .35rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.artCredit summary::-webkit-details-marker { display: none; }
+.artCredit p {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% - .3rem);
+  left: .65rem;
+  width: min(17rem, calc(100% - 1.3rem));
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--card);
+  box-shadow: 0 5px 15px #0002;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.artCredit a { text-decoration: underline; text-underline-offset: .13em; }
 .searchTrigger, .zoomControls {
+  flex-shrink: 0;
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: .7rem;
@@ -107,7 +152,7 @@
 .zoomControls button:disabled { opacity: .45; cursor: default; }
 
 .explorer button:not(:disabled) { cursor: pointer; }
-.explorer :is(button, input, .map):focus-visible { outline: 2px solid var(--selected); outline-offset: -1px; }
+.explorer :is(button, input, summary, a, .map):focus-visible { outline: 2px solid var(--selected); outline-offset: -1px; }
 .searchTrigger:hover, .zoomControls button:hover:enabled, .visitedButton:hover {
   background: color-mix(in srgb, var(--selected) 9%, var(--control));
 }
@@ -192,38 +237,21 @@
 }
 
 .mapObject {
-  --object-width: clamp(5.25rem, 21%, 9rem);
-  --object-height: clamp(3rem, 19vw, 5.6rem);
+  --object-width: clamp(5.75rem, 24%, 10rem);
+  --object-height: clamp(3.5rem, 18vw, 6rem);
   position: absolute;
   z-index: 1;
-  left: clamp(.2rem, calc(var(--anchor-x) - var(--object-width) / 2), calc(100% - var(--object-width) - .2rem));
-  top: clamp(.2rem, calc(var(--anchor-y) - var(--object-height)), calc(100% - var(--object-height) - .2rem));
+  left: clamp(.5rem, calc(var(--anchor-x) - var(--object-width) / 2), calc(100% - var(--object-width) - .5rem));
+  top: clamp(.5rem, calc(var(--anchor-y) - var(--object-height) - .4rem), calc(100% - var(--object-height) - .5rem));
   width: var(--object-width);
   height: var(--object-height);
   pointer-events: none;
 }
-.mapObject:is([data-landmark="AE"], [data-landmark="FR"], [data-landmark="US"]) {
+.mapObject[data-portrait] {
   --object-width: clamp(4.35rem, 16%, 6.25rem);
   --object-height: clamp(5.7rem, 25vw, 9rem);
 }
 .mapObject[data-landmark="AE"] { --object-height: clamp(6rem, 29vw, 10.5rem); }
-.objectEntrance {
-  width: 100%;
-  height: 100%;
-  transform-origin: center bottom;
-  animation: object-rise 520ms cubic-bezier(.19,.76,.25,1) both;
-}
-.mapObject[data-landmark="AE"] .objectEntrance {
-  animation-name: tower-rise;
-}
-@keyframes object-rise {
-  from { transform: translate3d(0, 9px, 0) scale(.8); opacity: 0; }
-  to { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-}
-@keyframes tower-rise {
-  from { transform: scaleY(.06); opacity: 0; }
-  to { transform: scaleY(1); opacity: 1; }
-}
 
 .mapCaption {
   min-height: 2.8rem;
@@ -382,6 +410,6 @@
 .resultNote { display: block; margin-top: .15rem; font-size: .7rem; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .picker, .objectEntrance, .mapObject[data-landmark="AE"] .objectEntrance { animation: none; }
+  .picker { animation: none; }
   .explorer button:active:enabled { scale: none; }
 }

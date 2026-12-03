@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
-import { ArrowUpRight, Globe2, Minus, Plus, Search, X } from "lucide-react";
+import { ArrowUpRight, Globe2, Info, Minus, Plus, Search, X } from "lucide-react";
 import disputedBoundaries from "../data/travel-disputed-boundaries.json";
 import shapes from "../data/travel-map.json";
 import { countryByCode, flag, formatVisitDate } from "../lib/travel/model";
@@ -31,19 +31,22 @@ function viewBox(next: View, aspect: number) {
 }
 
 function normalizeSearch(text: string) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+  return text.normalize("NFD").replace(/[\p{Diacritic}’']/gu, "").toLowerCase().trim();
 }
 
 const searchAliases: Partial<Record<string, string[]>> = {
-  AE: ["uae", "dubai", "burj khalifa"],
+  AE: ["uae", "dubai"],
   GB: ["uk", "great britain"],
+  SA: ["makkah", "masjid al-haram", "grand mosque"],
   US: ["usa", "united states of america"],
 };
-const countries = [...countryByCode.values()]
+const countries = shapes
+  .map(({ code, name }) => ({ code, name: countryByCode.get(code)?.name ?? name }))
   .sort((a, b) => a.name.localeCompare(b.name))
   .map((country) => ({
     ...country,
     searchName: normalizeSearch(country.name),
+    searchLandmark: normalizeSearch(travelLandmarks[country.code]?.title ?? ""),
     aliases: searchAliases[country.code] ?? [],
   }));
 
@@ -95,6 +98,7 @@ export default function PassportMap({ visited, visits, latest }: {
   const requestedView = useRef<View>(HOME);
   const drawFrame = useRef(0);
   const flightFrame = useRef(0);
+  const replay = useRef(0);
   const pointers = useRef(new Map<number, Point>());
   const tap = useRef<Point | null>(null);
   const zoomLimits = useRef({ aboveWorld: false, atLimit: false });
@@ -106,14 +110,16 @@ export default function PassportMap({ visited, visits, latest }: {
   const [query, setQuery] = useState("");
   const visitedSet = useMemo(() => new Set(visited), [visited]);
   const recentCountry = latest ? countryByCode.get(latest.country) : undefined;
-  const label = destination && (travelLandmarks[destination.code]?.title ?? placeLabel(destination.code));
+  const landmark = destination && travelLandmarks[destination.code];
+  const credit = landmark?.credit;
+  const label = destination && (landmark?.title ?? placeLabel(destination.code));
 
   const searchTerm = normalizeSearch(query);
   const results = picker === "all" ? (searchTerm
-    ? countries.filter(({ code, searchName, aliases }) =>
+    ? countries.filter(({ code, searchName, searchLandmark, aliases }) =>
         (searchName.includes(searchTerm) || code.toLowerCase() === searchTerm ||
-          aliases.some((alias) => alias.startsWith(searchTerm))))
-    : countries.filter(({ code }) => visitedSet.has(code) && travelLandmarks[code])) : [];
+          searchLandmark.includes(searchTerm) || aliases.some((alias) => alias.startsWith(searchTerm))))
+    : countries.filter(({ code }) => visitedSet.has(code))) : [];
   const visitBlocks = picker === "visited" ? visited.map((code) => {
     const entries = visits.filter((visit) => visit.country === code);
     const dated = entries.filter((visit) => visit.date).sort((a, b) => b.date.localeCompare(a.date));
@@ -284,7 +290,7 @@ export default function PassportMap({ visited, visits, latest }: {
 
   function showLandmark(code: string, point: Point) {
     setHover(undefined);
-    setDestination((previous) => ({ code, point, replay: (previous?.replay ?? 0) + 1 }));
+    setDestination({ code, point, replay: ++replay.current });
   }
 
   function pickCountry(code: string) {
@@ -457,12 +463,30 @@ export default function PassportMap({ visited, visits, latest }: {
       if (picker === "all" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPicker(undefined);
     }}>
       <p id={instructionsId} className="sr-only">
-        Hover for country names and tap to reveal a landmark. Pinch or use plus and minus to zoom.
+        Select a country on the map or use search to reveal a landmark. Pinch or use plus and minus to zoom.
         Drag or use the arrow keys to pan. Press Escape to dismiss a landmark or return to the starting view.
       </p>
       <span className="sr-only" aria-live="polite">{label}</span>
       <div className={styles.mapSurface} inert={picker === "visited"}>
         <div className={styles.toolbar}>
+          {destination && landmark && (
+            <div className={styles.landmarkLabel}>
+              <span title={landmark.title}>{landmark.title}</span>
+              {credit && (
+                <details key={destination.code} className={styles.artCredit}>
+                  <summary aria-label="Illustration credit" title="Illustration credit">
+                    <Info size={14} aria-hidden="true" />
+                  </summary>
+                  <p>
+                    Reference photo by <a href={credit.source}>{credit.author || "Wikimedia Commons"}</a>
+                    {" · "}
+                    {credit.licenseUrl ? <a href={credit.licenseUrl}>{credit.license}</a> : credit.license}
+                    {" · Redrawn as vector art"}
+                  </p>
+                </details>
+              )}
+            </div>
+          )}
           <button type="button" className={styles.searchTrigger} aria-label="Find a country" title="Find a country"
             aria-expanded={picker === "all"} aria-controls={picker === "all" ? searchId : undefined}
             onClick={(event) => openPicker("all", event.currentTarget)}>
@@ -485,11 +509,11 @@ export default function PassportMap({ visited, visits, latest }: {
             <CountryShapes visited={visitedSet} selected={destination?.code} />
           </svg>
           {!picker && hover && <span className={styles.mapTooltip} aria-hidden="true">{placeLabel(hover)}</span>}
-          {destination && (
+          {destination && landmark && (
             <div key={destination.replay} ref={attachObject} className={styles.mapObject}
               data-landmark={destination.code} data-x={destination.point.x} data-y={destination.point.y}
-              aria-hidden="true">
-              <div className={styles.objectEntrance}><TravelScene code={destination.code} /></div>
+              data-portrait={landmark.portrait || undefined} aria-hidden="true">
+              <TravelScene code={destination.code} />
             </div>
           )}
         </div>
@@ -550,7 +574,7 @@ export default function PassportMap({ visited, visits, latest }: {
             <div className={styles.searchField}>
               <Search size={16} aria-hidden="true" />
               <input ref={searchInput} value={query} onChange={(event) => setQuery(event.target.value)}
-                type="search" aria-label="Search countries" placeholder="Search countries" />
+                type="search" aria-label="Search countries or landmarks" placeholder="Search countries or landmarks" />
               <button type="button" aria-label="Close search" onClick={closePicker}><X size={16} aria-hidden="true" /></button>
             </div>
             {!searchTerm && <p className={styles.resultsLabel}>Visited destinations</p>}
@@ -558,10 +582,13 @@ export default function PassportMap({ visited, visits, latest }: {
               {results.map(({ code, name }) => (
                   <li key={code}>
                     <button type="button" onClick={() => pickCountry(code)}>
-                      <span aria-hidden="true">{flag(code)}</span>
+                      {countryByCode.has(code) && <span aria-hidden="true">{flag(code)}</span>}
                       <span>
                         {name}
-                        {shapeByCode.get(code)?.disputed && <small className={styles.resultNote}>Disputed territory</small>}
+                        <small className={styles.resultNote}>
+                          {travelLandmarks[code]?.title}
+                          {shapeByCode.get(code)?.disputed && " · Disputed territory"}
+                        </small>
                       </span>
                       {visitedSet.has(code) && (
                         <span className={styles.resultStatus}>Visited</span>
@@ -569,7 +596,7 @@ export default function PassportMap({ visited, visits, latest }: {
                     </button>
                   </li>
               ))}
-              {!results.length && <li className={styles.noResults}>No countries found.</li>}
+              {!results.length && <li className={styles.noResults}>No destinations found.</li>}
             </ul>
           </div>
         </div>

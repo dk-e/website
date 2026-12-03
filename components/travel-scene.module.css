@@ -1,114 +1,29 @@
-.object, .alpinePrint {
+.scene {
   position: relative;
-  display: block;
   width: 100%;
   height: 100%;
+  transform-origin: center bottom;
+  animation: object-rise 520ms cubic-bezier(.19, .76, .25, 1) both;
 }
 
-.landmark {
-  position: absolute;
-  inset: 22% 0 0;
-  background:
-    repeating-linear-gradient(127deg, transparent 0 3px, #25201918 3px 4px, transparent 4px 7px),
-    linear-gradient(120deg, var(--light), var(--middle) 27%, var(--ridge) 56%, var(--land-ink));
-  clip-path: var(--silhouette, polygon(0 93%, 19% 81%, 33% 47%, 47% 58%, 66% 13%, 87% 54%, 100% 95%, 83% 100%, 16% 100%));
-}
-[data-landscape="city"] .landmark {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 7px, #231f192f 7px 8px, transparent 8px 12px),
-    linear-gradient(120deg, var(--light), var(--middle) 27%, var(--ridge) 56%, var(--land-ink));
-}
-.detail {
-  position: absolute;
-  pointer-events: none;
+.art {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 3px 2px #241d1927);
 }
 
-/* The stepped wings narrow into a separate spire. Narrow highlights follow the glazing. */
-[data-country-art="AE"] .landmark {
-  inset: 0 15% 0;
-  background:
-    repeating-linear-gradient(0deg, #faf2d400 0 4px, #fff8df45 4px 5px),
-    linear-gradient(90deg, #746b59 1%, #c8b995 29%, #eee1bd 38%, #aa9773 39% 48%, #dcd1ad 49% 55%, #938363 57% 69%, #b3a382 70% 74%, #766e61 75%);
-  clip-path: polygon(22% 100%,22% 83%,28% 83%,28% 70%,33% 70%,33% 58%,38% 58%,38% 45%,43% 45%,43% 32%,47% 32%,47% 19%,49% 19%,49% 0,51% 0,51% 19%,54% 19%,54% 28%,58% 28%,58% 38%,61% 38%,61% 50%,65% 50%,65% 63%,71% 63%,71% 76%,77% 76%,77% 100%);
-}
-[data-country-art="AE"] .detail {
-  top: 20%;
-  bottom: 1px;
-  left: 49%;
-  width: 1px;
-  background: linear-gradient(transparent, #fff0c58c 25%, #fff0c500);
+.scene[data-tower] { animation-name: tower-rise; }
+
+@keyframes object-rise {
+  from { transform: translateY(9px) scale(.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
-[data-country-art="FR"] .landmark {
-  inset: 0 6% 0;
-  background:
-    repeating-linear-gradient(38deg, transparent 0 4px, #4d352990 4px 5px, transparent 5px 8px),
-    repeating-linear-gradient(-38deg, transparent 0 4px, #4d352990 4px 5px, transparent 5px 8px),
-    linear-gradient(115deg,#ddba92,#a07856 61%,#775840);
-  clip-path: polygon(0 100%,16% 82%,24% 67%,29% 61%,29% 58%,34% 56%,41% 35%,41% 31%,44% 30%,48% 6%,49% 0,51% 0,52% 6%,56% 30%,59% 31%,59% 35%,66% 56%,71% 58%,71% 61%,76% 67%,84% 82%,100% 100%,77% 100%,73% 88%,67% 80%,58% 76%,50% 74%,42% 76%,33% 80%,27% 88%,23% 100%);
+@keyframes tower-rise {
+  from { transform: scaleY(.06); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
 }
 
-[data-country-art="US"] .landmark {
-  inset: 0 12% 0;
-  background: linear-gradient(112deg,#a2bca1,#729787 56%,#406557);
-  clip-path: polygon(17% 100%,17% 88%,30% 88%,31% 79%,39% 77%,41% 49%,32% 37%,29% 24%,18% 14%,17% 7%,9% 5%,11% 1%,25% 1%,28% 5%,24% 8%,28% 13%,40% 20%,45% 32%,54% 37%,57% 23%,62% 31%,65% 20%,69% 31%,74% 24%,75% 33%,82% 31%,78% 38%,75% 45%,83% 48%,85% 61%,75% 66%,72% 64%,74% 77%,83% 79%,85% 88%,96% 88%,96% 100%);
-}
-[data-country-art="US"] .detail {
-  top: 0;
-  left: 23%;
-  width: 10%;
-  height: 8%;
-  border-radius: 75% 35% 58% 43%;
-  background: #edbb76;
-}
-
-[data-country-art="IT"] .landmark {
-  inset: 35% 0 0;
-  clip-path: polygon(0 23%,13% 7%,23% 6%,27% 0,68% 0,69% 15%,81% 15%,84% 30%,93% 30%,100% 45%,100% 91%,84% 100%,16% 100%,0 91%);
-  background:
-    radial-gradient(ellipse 4px 7px at 50% 100%,#543b31 98%,transparent) 0 16% / 13px 24% repeat-x,
-    radial-gradient(ellipse 5px 8px at 50% 100%,#543b31 98%,transparent) 0 51% / 15px 26% repeat-x,
-    radial-gradient(ellipse 6px 9px at 50% 100%,#543b31 98%,transparent) 0 100% / 18px 28% repeat-x,
-    linear-gradient(105deg,#e5bd93,#996746);
-}
-[data-country-art="JP"] .landmark {
-  clip-path: polygon(0 97%,19% 80%,28% 64%,44% 26%,49% 18%,61% 18%,66% 29%,75% 57%,89% 79%,100% 97%,83% 100%,16% 100%);
-  background: linear-gradient(172deg,#f7ecdc 0 36%,#b1a1ab 37%,#756b7d 69%,#514855);
-}
-[data-country-art="GB"] .detail {
-  top: 46%;
-  left: 72.5%;
-  width: 4%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #ffdf98;
-}
-[data-country-art="NO"] .detail {
-  inset: 10% 1% 10%;
-  border-top: 6px solid #b9ce99;
-  border-radius: 50%;
-  transform: rotate(-14deg);
-  opacity: .85;
-}
-[data-country-art="PT"] .detail {
-  bottom: 0;
-  right: 23%;
-  width: 24%;
-  height: 43%;
-  background: linear-gradient(#f0dfbd 0 78%,#895641 79%);
-  clip-path: polygon(40% 0,85% 75%,47% 75%,47% 84%,100% 84%,86% 100%,12% 100%,0 84%,42% 84%,42% 75%,17% 75%);
-}
-[data-country-art="AU"] .landmark {
-  clip-path: polygon(0 100%,0 82%,13% 74%,9% 14%,24% 23%,39% 43%,47% 69%,46% 6%,62% 23%,75% 59%,76% 41%,90% 49%,100% 76%,100% 100%);
-  background: linear-gradient(170deg,#f5eddb 30%,#a9947b 72%,#5b5145 73%);
-}
-[data-country-art="BR"] .landmark {
-  clip-path: polygon(0 100%,9% 79%,20% 72%,36% 47%,50% 38%,55% 38%,58% 22%,47% 21%,47% 15%,61% 15%,62% 8%,66% 8%,67% 15%,84% 15%,84% 21%,72% 22%,73% 39%,85% 48%,100% 69%,100% 100%);
-}
-
-.flag { display: grid; place-items: end center; height: 100%; font-size: 2rem; line-height: 1; }
-.gondola { animation: cable-car 590ms 110ms cubic-bezier(.2,.72,.28,1) both; }
-@keyframes cable-car { from { transform: translate(-40px,12px); } }
 @media (prefers-reduced-motion: reduce) {
-  .gondola { animation: none; }
+  .scene, .scene[data-tower] { animation: none; }
 }
