@@ -1,9 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 export default function Manchester() {
   const [active, setActive] = useState(false);
+  const beeRef = useRef<HTMLSpanElement>(null);
+  const sceneRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const bee = beeRef.current;
+    const trigger = bee?.parentElement;
+    const scene = sceneRef.current;
+    if (!bee || !trigger || !scene) return;
+
+    const city = scene.getBoundingClientRect();
+    const label = trigger.getBoundingClientRect();
+    // The flight path is relative to the top centre of the location button.
+    const launchX = city.left + city.width * 0.53 - 50 - (label.left + label.width / 2);
+    const launchY = city.top + 40 - label.top;
+    const climbX = launchX * 0.55 + 18;
+    const climbY = launchY * 0.48;
+
+    const path = [
+      `M ${launchX} ${launchY}`,
+      `C ${launchX + 24} ${launchY - 9} ${climbX - 12} ${climbY + 33} ${climbX} ${climbY}`,
+      `C ${climbX + 12} ${climbY - 33} 50 0 24 -16`,
+      "C 11 -24 -22 -10 -32 -29",
+      "C -45 -54 -9 -62 13 -56",
+      "C 42 -48 50 -32 24 -16",
+      "C 11 -8 -2 -15 -14 -18",
+      "C -22 -20 -27 -15 -30 -16",
+    ];
+    bee.style.offsetPath = `path("${path.join(" ")}")`;
+  }, [active]);
 
   return (
     <>
@@ -15,9 +44,10 @@ export default function Manchester() {
         onClick={() => setActive((wasActive) => !wasActive)}
       >
         Manchester, UK
+        {active && <span ref={beeRef} aria-hidden="true" className="worker-bee" />}
       </button>
       {active && (
-        <span aria-hidden="true" className="manchester-scene">
+        <span ref={sceneRef} aria-hidden="true" className="manchester-scene">
           <span className="roofline" />
           <span className="deansgate-towers">
             <span className="deansgate-tower" />
@@ -28,7 +58,6 @@ export default function Manchester() {
           <span className="etihad-stadium">
             <span className="etihad-masts" />
           </span>
-          <span className="worker-bee" />
           <span className="tram-track" />
           <span className="tram-run">
             <span className="tram">
