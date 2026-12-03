@@ -75,6 +75,7 @@ html {
 }
 
 .place-trigger {
+  position: relative;
   cursor: pointer;
   color: inherit;
   text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
@@ -184,39 +185,43 @@ html {
 }
 
 .worker-bee {
+  --flight-duration: 3.8s;
   position: absolute;
-  top: 32px;
-  left: 53%;
-  width: 11px;
-  height: 6px;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 10px;
+  pointer-events: none;
   border-radius: 55%;
   background: linear-gradient(90deg, #d0982d 18%, #422f1b 18% 30%, #f6c750 30% 53%, #422f1b 53% 67%, #f6c750 67% 83%, #422f1b 83%);
-  box-shadow: 0 0 6px #f4ca6f66;
-  transform: translateY(-3px) rotate(7deg);
-  animation: worker-bee-flight 3.6s ease-in-out both;
+  box-shadow: 0 0 8px #f4ca6f66;
+  offset-distance: 100%;
+  offset-rotate: 4deg;
+  animation: worker-bee-flight var(--flight-duration) cubic-bezier(.35, .16, .35, 1) both;
 }
 
 .worker-bee::before {
   content: "";
   position: absolute;
-  bottom: 4px;
-  left: 2px;
-  width: 5px;
-  height: 5px;
+  bottom: 7px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
   border-radius: 70% 70% 10% 70%;
   background: #e6f2ed;
-  box-shadow: 3px 0 #bed7d2;
+  box-shadow: 5px 0 #bed7d2, inset 0 0 0 1px #71879855;
   transform-origin: bottom;
-  animation: worker-bee-wings .14s ease-in-out 25 alternate;
+  animation: worker-bee-wings calc(var(--flight-duration) / 38) ease-in-out 38 alternate;
 }
 
 @keyframes worker-bee-flight {
-  0% { opacity: 0; transform: translate(-55px, 6px) rotate(-18deg); }
-  15% { opacity: 1; }
-  38% { transform: translate(-30px, -12px) rotate(-8deg); }
-  68% { transform: translate(6px, -7px) rotate(14deg); }
-  85% { transform: translate(9px, -12px) rotate(-9deg); }
-  100% { transform: translateY(-3px) rotate(7deg); }
+  0% { opacity: 0; offset-distance: 0%; offset-rotate: -6deg; }
+  8% { opacity: 1; }
+  24% { offset-rotate: -20deg; }
+  49% { offset-rotate: -8deg; }
+  65% { offset-rotate: 18deg; }
+  84% { offset-rotate: -10deg; }
+  100% { offset-distance: 100%; offset-rotate: 4deg; }
 }
 
 @keyframes worker-bee-wings {
@@ -320,7 +325,7 @@ html {
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
 .homepage > section:first-of-type + section { margin-top: 4.75rem; }
 .homepage h1 {
-  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-size: clamp(2rem, 4.5vw, 2.625rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -.045em;
