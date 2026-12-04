@@ -1,7 +1,7 @@
-// Minimal Upstash REST client, shared by presence and the travel store.
-
 export function redisConfigured() {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(
+    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN,
+  );
 }
 
 export async function redis(command: (string | number)[]): Promise<unknown> {
