@@ -377,6 +377,7 @@ html {
   .home-travel { --home-delay: 510ms; }
 
   .home-live-status p,
+  .home-live-status .location-map,
   .home-data-reveal {
     animation: home-fade 240ms ease-out;
   }
@@ -403,4 +404,29 @@ html {
   .repo-row { flex-direction: column; gap: .12rem; padding-block: .55rem; }
   .repo-row .index-leader { display: none; }
   .repo-caption { max-width: 100%; text-align: left; font-size: .9rem; }
+}
+
+.location-area,
+.location-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.location-area {
+  width: 56px;
+  height: 56px;
+  background: color-mix(in srgb, #3b82f6 16%, transparent);
+  border: 1px solid color-mix(in srgb, #3b82f6 45%, transparent);
+}
+.location-dot {
+  width: 8px;
+  height: 8px;
+  background: #3b82f6;
+  box-shadow: 0 0 0 2px white;
+}
+@media (prefers-color-scheme: dark) {
+  .location-dot { box-shadow: 0 0 0 2px #18181b; }
 }
