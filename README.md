@@ -20,6 +20,7 @@ Nothing is required; features without their vars just stay quiet. Put them in `.
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Presence and travel storage |
 | `PRESENCE_SECRET` | Auth for `POST /api/presence` |
 | `LOCATION_SECRET` | Auth for `POST`/`DELETE /api/location` |
+| `LOCATION_HOME`, `LOCATION_HOME_RADIUS_KM` | Optional `lat,lng` of home and a radius (default 20 km); updates inside it show as Leeds |
 | `TRAVEL_ADMIN_PASSWORD` | Travel editor password (16+ chars) |
 | `TRAVEL_REDIS_KEY` | Optional override of the travel key, for preview/test environments |
 
@@ -52,7 +53,7 @@ The homepage lists three public, non-fork repos by most recent push, refreshed h
 
 ## Live location
 
-The homepage shows the city I'm in plus a small map. An iOS Shortcut sends it, so no paid map API is needed. Tiles come from [CARTO's basemaps](https://carto.com/basemaps) (free, no key, attribution shown on the map). The server rounds coordinates to one decimal place (about 11 km) before storing them, and stops showing a location after 30 days without an update.
+The homepage shows the city I'm in plus a small map. An iOS Shortcut sends it, so no paid map API is needed. Tiles come from [CARTO's basemaps](https://carto.com/basemaps) (free, no key, attribution shown on the map). The server rounds coordinates to one decimal place (about 11 km) before storing them, and stops showing a location after 30 days without an update. If `LOCATION_HOME` is set, any update within `LOCATION_HOME_RADIUS_KM` of it is published as Leeds instead (`HOME_AS` in the route).
 
 **Shortcut** (Shortcuts app → new shortcut):
 
@@ -60,8 +61,8 @@ The homepage shows the city I'm in plus a small map. An iOS Shortcut sends it, s
 2. **Get Contents of URL** → `https://dann.my/api/location`, Method `POST`, Header `Authorization: Bearer <LOCATION_SECRET>`, Request Body `JSON` with these fields. For each one, insert the *Current Location* variable and tap it to pick the property:
    - `latitude` (Number) → Current Location › Latitude
    - `longitude` (Number) → Current Location › Longitude
-   - `city` (Text) → Current Location › City
-   - `country` (Text) → Current Location › Country
+   - `city` (Text) → Current Location › City (*Town/City* on UK English)
+   - `country` (Text, optional) → Current Location › Country (*Region* on UK English, Apple's "Country or Region"). Leave it out and the site shows just the city.
 
 Then in **Automation**, run it on whatever triggers you like (for example *Time of Day* every morning, or *Arrive* at an airport), set to **Run Immediately**. To hide the map, send the same request with Method `DELETE` and no body.
 
