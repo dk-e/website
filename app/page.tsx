@@ -29,7 +29,7 @@ export default function Home() {
             , based in <Manchester />.
           </p>
           <p className="intro-copy home-reveal home-reveal-second-line">
-            I’m into the weirder side of the web. Sometimes it’s cybercrime that
+            I’m interested in how the internet works behind the scenes. Sometimes it’s cybercrime that
             catches my interest, sometimes it’s just a site that does something
             clever. Away from the computer, I love to travel.
           </p>
