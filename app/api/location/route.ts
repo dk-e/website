@@ -26,10 +26,9 @@ export type Location = {
 
 // Shortcuts can send numbers as text, and in some regions with a decimal comma.
 const coordinate = (min: number, max: number) =>
-  z.preprocess(
-    (value) => (typeof value === "string" ? Number(value.trim().replace(",", ".")) : value),
-    z.number().finite().min(min).max(max),
-  );
+  z
+    .union([z.number(), z.string().transform((value) => Number(value.trim().replace(",", ".")))])
+    .pipe(z.number().finite().min(min).max(max));
 
 const place = z
   .string()
@@ -46,6 +45,26 @@ const update = z.object({
 });
 
 const round = (value: number) => Number(value.toFixed(DECIMALS));
+
+// Updates sent from near home are published as this place instead. Home itself
+// is LOCATION_HOME ("lat,lng") in the environment, never in the repo.
+const HOME_AS = { city: "Leeds", country: "United Kingdom", latitude: 53.8, longitude: -1.55 };
+const HOME_RADIUS_KM = Number(process.env.LOCATION_HOME_RADIUS_KM) || 20;
+
+function home() {
+  const [latitude = NaN, longitude = NaN] = (process.env.LOCATION_HOME ?? "").split(",").map(Number);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : null;
+}
+
+function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
+  const rad = Math.PI / 180;
+  const dLat = (b.latitude - a.latitude) * rad;
+  const dLng = (b.longitude - a.longitude) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
 
 let cached: { body: unknown; expiresAt: number } | null = null;
 
@@ -82,13 +101,17 @@ export async function POST(request: Request) {
   }
 
   const { latitude, longitude, city, country } = parsed.data;
-  const location: Location = {
-    city: city ?? null,
-    country: country ?? null,
-    latitude: round(latitude),
-    longitude: round(longitude),
-    at: Date.now(),
-  };
+  const homeCentre = home();
+  const location: Location =
+    homeCentre && distanceKm(homeCentre, { latitude, longitude }) <= HOME_RADIUS_KM
+      ? { ...HOME_AS, at: Date.now() }
+      : {
+          city: city ?? null,
+          country: country ?? null,
+          latitude: round(latitude),
+          longitude: round(longitude),
+          at: Date.now(),
+        };
 
   try {
     await redis(["SET", KEY, JSON.stringify(location), "EX", RETAIN_SECONDS]);
