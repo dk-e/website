@@ -19,6 +19,7 @@ Nothing is required; features without their vars just stay quiet. Put them in `.
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` | Now playing |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Presence and travel storage |
 | `PRESENCE_SECRET` | Auth for `POST /api/presence` |
+| `LOCATION_SECRET` | Auth for `POST`/`DELETE /api/location` |
 | `TRAVEL_ADMIN_PASSWORD` | Travel editor password (16+ chars) |
 | `TRAVEL_REDIS_KEY` | Optional override of the travel key, for preview/test environments |
 
@@ -48,6 +49,21 @@ date: "August 12, 2024"
 ## Repositories
 
 The homepage lists three public, non-fork repos by most recent push, refreshed hourly with no token. Set `pinnedRepository` in `lib/github.ts` to pin one first (currently `website`), or `null` for none.
+
+## Live location
+
+The homepage shows the city I'm in plus a small map. An iOS Shortcut sends it, so no paid map API is needed. Tiles come from [CARTO's basemaps](https://carto.com/basemaps) (free, no key, attribution shown on the map). The server rounds coordinates to one decimal place (about 11 km) before storing them, and stops showing a location after 30 days without an update.
+
+**Shortcut** (Shortcuts app → new shortcut):
+
+1. **Get Current Location**
+2. **Get Contents of URL** → `https://dann.my/api/location`, Method `POST`, Header `Authorization: Bearer <LOCATION_SECRET>`, Request Body `JSON` with these fields. For each one, insert the *Current Location* variable and tap it to pick the property:
+   - `latitude` (Number) → Current Location › Latitude
+   - `longitude` (Number) → Current Location › Longitude
+   - `city` (Text) → Current Location › City
+   - `country` (Text) → Current Location › Country
+
+Then in **Automation**, run it on whatever triggers you like (for example *Time of Day* every morning, or *Arrive* at an airport), set to **Run Immediately**. To hide the map, send the same request with Method `DELETE` and no body.
 
 ## Travel passport
 
