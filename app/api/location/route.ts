@@ -2,7 +2,7 @@ import { z } from "zod";
 import { redis } from "../../../lib/redis";
 
 // An iOS Shortcut POSTs my phone's location here. The visitor-facing GET only
-// ever sees the rounded copy stored below.
+// ever sees the city and country of the rounded copy stored below.
 
 const KEY = "location";
 const RETAIN_SECONDS = 365 * 24 * 60 * 60;
@@ -24,6 +24,9 @@ export type Location = {
   at: number;
 };
 
+// What visitors get: no coordinates, even rounded ones.
+export type PublicLocation = Pick<Location, "city" | "country" | "at">;
+
 // Shortcuts can send numbers as text, and in some regions with a decimal comma.
 const coordinate = (min: number, max: number) =>
   z
@@ -37,10 +40,11 @@ const place = z
   .transform((value) => value || null)
   .nullish();
 
+// Any `city` the Shortcut sends is ignored: it can name a village and give away
+// more than the rounding does. The city is looked up from the rounded point.
 const update = z.object({
   latitude: coordinate(-90, 90),
   longitude: coordinate(-180, 180),
-  city: place,
   country: place,
 });
 
@@ -66,14 +70,42 @@ function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: n
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+// Names the city or town around a point, using OpenStreetMap's Nominatim at city
+// zoom. Only ever called with rounded coordinates, and only on POST.
+async function placeAt(latitude: number, longitude: number) {
+  const url = new URL("https://nominatim.openstreetmap.org/reverse");
+  url.search = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+    zoom: "10",
+    format: "jsonv2",
+    "accept-language": "en",
+  }).toString();
+
+  try {
+    const response = await fetch(url, {
+      headers: { "user-agent": "personal-website-location/1.0" },
+      signal: AbortSignal.timeout(5_000),
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const { address } = (await response.json()) as { address?: Record<string, string> };
+    const city = address?.city ?? address?.town ?? address?.municipality ?? address?.county ?? null;
+    return { city, country: address?.country ?? null };
+  } catch {
+    return null;
+  }
+}
+
 let cached: { body: unknown; expiresAt: number } | null = null;
 
 async function readLocation() {
   const raw = await redis(["GET", KEY]).catch(() => null);
   if (typeof raw !== "string") return HIDDEN;
 
-  const location = JSON.parse(raw) as Location;
-  if (Date.now() - location.at > STALE_AFTER_MS) return HIDDEN;
+  const { city, country, at } = JSON.parse(raw) as Location;
+  if (Date.now() - at > STALE_AFTER_MS) return HIDDEN;
+  const location: PublicLocation = { city, country, at };
   return { location };
 }
 
@@ -95,23 +127,27 @@ export async function POST(request: Request) {
   const parsed = update.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json(
-      { ok: false, error: "Send latitude, longitude, and optionally city and country." },
+      { ok: false, error: "Send latitude and longitude, and optionally country." },
       { status: 400 },
     );
   }
 
-  const { latitude, longitude, city, country } = parsed.data;
+  const { latitude, longitude, country } = parsed.data;
   const homeCentre = home();
-  const location: Location =
-    homeCentre && distanceKm(homeCentre, { latitude, longitude }) <= HOME_RADIUS_KM
-      ? { ...HOME_AS, at: Date.now() }
-      : {
-          city: city ?? null,
-          country: country ?? null,
-          latitude: round(latitude),
-          longitude: round(longitude),
-          at: Date.now(),
-        };
+  let location: Location;
+  if (homeCentre && distanceKm(homeCentre, { latitude, longitude }) <= HOME_RADIUS_KM) {
+    location = { ...HOME_AS, at: Date.now() };
+  } else {
+    const rounded = { latitude: round(latitude), longitude: round(longitude) };
+    const found = await placeAt(rounded.latitude, rounded.longitude);
+    // Without a lookup there is no safe city name, so the site shows nothing.
+    location = {
+      city: found?.city ?? null,
+      country: found?.country ?? country ?? null,
+      ...rounded,
+      at: Date.now(),
+    };
+  }
 
   try {
     await redis(["SET", KEY, JSON.stringify(location), "EX", RETAIN_SECONDS]);

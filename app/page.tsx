@@ -35,9 +35,10 @@ export default function Home() {
             clever. Away from the computer, I love to travel.
           </p>
           <div className="home-live-status grid gap-1.5 pt-2">
-            <div className="min-h-5"><Presence /></div>
-            <div className="min-h-5"><Music /></div>
             <CurrentLocation />
+            <div className="min-h-5"><Presence /></div>
+            {/* Last, so its reserved line is never a gap between the others. */}
+            <div className="min-h-5"><Music /></div>
           </div>
         </div>
       </section>

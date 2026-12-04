@@ -53,7 +53,13 @@ The homepage lists three public, non-fork repos by most recent push, refreshed h
 
 ## Live location
 
-The homepage shows the city I'm in plus a small map. An iOS Shortcut sends it, so no paid map API is needed. Tiles come from [CARTO's basemaps](https://carto.com/basemaps) (free, no key, attribution shown on the map). The server rounds coordinates to one decimal place (about 11 km) before storing them, and stops showing a location after 30 days without an update. If `LOCATION_HOME` is set, any update within `LOCATION_HOME_RADIUS_KM` of it is published as Leeds instead (`HOME_AS` in the route).
+The homepage shows "Currently in City, Country" as a text line linking to Apple Maps, with "as of …" once the update is over 12 hours old. An iOS Shortcut sends it, so no paid API is needed.
+
+- The server rounds coordinates to one decimal place (about 11 km) before doing anything else with them.
+- The city is looked up from that rounded point with [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/) at city level, so a village name can't reveal more than the rounding. If the lookup fails, no city is stored and the line stays hidden until the next update.
+- `GET /api/location` returns only city, country and the update time, never coordinates.
+- The line is hidden when there's no city or country, and after 30 days without an update.
+- If `LOCATION_HOME` is set, any update within `LOCATION_HOME_RADIUS_KM` of it is published as Leeds instead (`HOME_AS` in the route), with no lookup.
 
 **Shortcut** (Shortcuts app → new shortcut):
 
@@ -61,10 +67,11 @@ The homepage shows the city I'm in plus a small map. An iOS Shortcut sends it, s
 2. **Get Contents of URL** → `https://dann.my/api/location`, Method `POST`, Header `Authorization: Bearer <LOCATION_SECRET>`, Request Body `JSON` with these fields. For each one, insert the *Current Location* variable and tap it to pick the property:
    - `latitude` (Number) → Current Location › Latitude
    - `longitude` (Number) → Current Location › Longitude
-   - `city` (Text) → Current Location › City (*Town/City* on UK English)
-   - `country` (Text, optional) → Current Location › Country (*Region* on UK English, Apple's "Country or Region"). Leave it out and the site shows just the city.
+   - `country` (Text, optional) → Current Location › Country (*Region* on UK English, Apple's "Country or Region"). Only used if the lookup doesn't return a country.
 
-Then in **Automation**, run it on whatever triggers you like (for example *Time of Day* every morning, or *Arrive* at an airport), set to **Run Immediately**. To hide the map, send the same request with Method `DELETE` and no body.
+   A `city` field is ignored if sent, so older versions of the Shortcut keep working.
+
+Then in **Automation**, run it on whatever triggers you like (for example *Time of Day* every morning, or *Arrive* at an airport), set to **Run Immediately**. To hide the location, send the same request with Method `DELETE` and no body.
 
 ## Travel passport
 
