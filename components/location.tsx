@@ -1,7 +1,7 @@
 "use client";
 
 import useSWR from "swr";
-import type { Location as Place } from "../app/api/location/route";
+import type { PublicLocation as Place } from "../app/api/location/route";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
