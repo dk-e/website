@@ -131,7 +131,7 @@ html {
   box-shadow: inset 1px 0 #a6bec047;
 }
 
-/* Deansgate Square's four façades, with heights scaled to their storey counts. */
+/* Deansgate Square */
 .deansgate-tower:nth-child(1) { height: 64%; }
 .deansgate-tower:nth-child(2) { height: 100%; width: 16px; }
 .deansgate-tower:nth-child(3) { height: 70%; }

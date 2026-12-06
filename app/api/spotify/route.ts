@@ -2,11 +2,12 @@ const BASIC = Buffer.from(
   `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`,
 ).toString("base64");
 
-const NOT_PLAYING = { isPlaying: false };
+import { cdnCache } from "../../../lib/cache";
 
-// Access tokens live an hour, so hold on to one instead of minting a fresh
-// token on every poll. Refreshing per-request doubled our call volume and was
-// what pushed us into Spotify's rate limit.
+const NOT_PLAYING = { isPlaying: false };
+const CACHE_MS = 5_000;
+
+// Refreshing per request hit Spotify's rate limit.
 let token: { value: string; expiresAt: number } | null = null;
 
 async function getAccessToken() {
@@ -32,14 +33,11 @@ async function getAccessToken() {
 
   token = {
     value: json.access_token,
-    // Expire a minute early so we never race the real expiry mid-request.
     expiresAt: Date.now() + (json.expires_in - 60) * 1000,
   };
   return token.value;
 }
 
-// Every visitor tab polls this route, but they all want the same answer, so
-// share one upstream call between them for a few seconds.
 let cached: { body: unknown; expiresAt: number } | null = null;
 
 async function getNowPlaying() {
@@ -51,22 +49,17 @@ async function getNowPlaying() {
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" },
   );
 
-  // 401 means the cached token went stale early (revoked, scope change).
-  // Drop it so the next poll mints a new one.
   if (res.status === 401) token = null;
 
-  // 204 is Spotify's "nothing playing". Anything else non-OK (429 rate limit,
-  // 5xx) has an error body, not a track — don't try to read one out of it.
+  // 204 = nothing playing.
   if (!res.ok || res.status === 204) return NOT_PLAYING;
 
   const data = await res.json().catch(() => null);
 
-  // `item` is absent for ads and unknown playback types even on a 200.
   if (!data?.item) return NOT_PLAYING;
 
   const item = data.item;
 
-  // Tracks carry artists; podcast episodes carry a show instead.
   const artist = Array.isArray(item.artists)
     ? item.artists.map((a: { name: string }) => a.name).join(", ")
     : (item.show?.name ?? "");
@@ -81,16 +74,15 @@ async function getNowPlaying() {
 
 export async function GET() {
   if (cached && Date.now() < cached.expiresAt) {
-    return Response.json(cached.body);
+    return Response.json(cached.body, { headers: cdnCache(CACHE_MS) });
   }
 
   try {
     const body = await getNowPlaying();
-    cached = { body, expiresAt: Date.now() + 5_000 };
-    return Response.json(body);
+    cached = { body, expiresAt: Date.now() + CACHE_MS };
+    return Response.json(body, { headers: cdnCache(CACHE_MS) });
   } catch {
-    // Never 500 here — a failed poll should just render nothing, not send the
-    // client into an error-retry loop that makes the rate limiting worse.
+    // No 500: SWR error retries would worsen rate limiting.
     return Response.json(NOT_PLAYING);
   }
 }

@@ -1,3 +1,4 @@
+import { cdnCache } from "../../../lib/cache";
 import { redis } from "../../../lib/redis";
 
 const KEY = "presence";
@@ -23,7 +24,7 @@ export async function GET() {
   if (!cached || Date.now() >= cached.expiresAt) {
     cached = { body: await readPresence().catch(() => OFFLINE), expiresAt: Date.now() + CACHE_MS };
   }
-  return Response.json(cached.body);
+  return Response.json(cached.body, { headers: cdnCache(CACHE_MS) });
 }
 
 export async function POST(request: Request) {

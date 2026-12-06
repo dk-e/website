@@ -13,7 +13,6 @@ export default function CurrentLocation() {
   const place = data?.location;
   const city = place?.city?.trim();
   const country = place?.country?.trim();
-  // Without both a city and a country, show nothing at all.
   if (!place || !city || !country) return null;
 
   const name = `${city}, ${country}`;
