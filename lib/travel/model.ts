@@ -18,7 +18,6 @@ export type Passport = {
   latestCountry: string;
 };
 
-// Dan's supplied travel history; dates remain unknown until entered in the editor.
 export const INITIAL_PASSPORT: Passport = {
   revision: "0",
   latestCountry: "FR",
@@ -63,7 +62,6 @@ export function formatVisitDate(date: string) {
     : "Date not recorded";
 }
 
-// Use the site's home timezone for both the editor default and server validation.
 export function currentVisitDate(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/London",

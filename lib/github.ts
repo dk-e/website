@@ -1,6 +1,5 @@
 export const githubUsername = "dk-e";
 
-// Set to another repository name to pin it, or null to show just the latest three.
 export const pinnedRepository: string | null = "website";
 
 type Repository = {

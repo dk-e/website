@@ -2,17 +2,11 @@ import { z } from "zod";
 import { cdnCache } from "../../../lib/cache";
 import { redis } from "../../../lib/redis";
 
-// An iOS Shortcut POSTs my phone's location here. The visitor-facing GET only
-// ever sees the city and country of the rounded copy stored below.
-
 const KEY = "location";
 const RETAIN_SECONDS = 365 * 24 * 60 * 60;
-// Stop claiming "currently in" once the last update is this old.
 const STALE_AFTER_MS = 30 * 24 * 60 * 60_000;
 const CACHE_MS = 60_000;
-// Coordinates are rounded to one decimal place before they are stored, so the
-// site never holds anything finer than ~11 km north–south (~7 km east–west in
-// the UK). Raising this reveals more than "which city".
+// ~11 km. Higher reveals more than the city.
 const DECIMALS = 1;
 
 const HIDDEN = { location: null };
@@ -25,10 +19,9 @@ export type Location = {
   at: number;
 };
 
-// What visitors get: no coordinates, even rounded ones.
 export type PublicLocation = Pick<Location, "city" | "country" | "at">;
 
-// Shortcuts can send numbers as text, and in some regions with a decimal comma.
+// Shortcuts may send strings with a decimal comma.
 const coordinate = (min: number, max: number) =>
   z
     .union([z.number(), z.string().transform((value) => Number(value.trim().replace(",", ".")))])
@@ -41,8 +34,7 @@ const place = z
   .transform((value) => value || null)
   .nullish();
 
-// Any `city` the Shortcut sends is ignored: it can name a village and give away
-// more than the rounding does. The city is looked up from the rounded point.
+// Sent city is ignored; it's looked up from the rounded point.
 const update = z.object({
   latitude: coordinate(-90, 90),
   longitude: coordinate(-180, 180),
@@ -51,8 +43,6 @@ const update = z.object({
 
 const round = (value: number) => Number(value.toFixed(DECIMALS));
 
-// Updates sent from near home are published as this place instead. Home itself
-// is LOCATION_HOME ("lat,lng") in the environment, never in the repo.
 const HOME_AS = { city: "Leeds", country: "United Kingdom", latitude: 53.8, longitude: -1.55 };
 const HOME_RADIUS_KM = Number(process.env.LOCATION_HOME_RADIUS_KM) || 20;
 
@@ -71,8 +61,6 @@ function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: n
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-// Names the city or town around a point, using OpenStreetMap's Nominatim at city
-// zoom. Only ever called with rounded coordinates, and only on POST.
 async function placeAt(latitude: number, longitude: number) {
   const url = new URL("https://nominatim.openstreetmap.org/reverse");
   url.search = new URLSearchParams({
@@ -141,7 +129,6 @@ export async function POST(request: Request) {
   } else {
     const rounded = { latitude: round(latitude), longitude: round(longitude) };
     const found = await placeAt(rounded.latitude, rounded.longitude);
-    // Without a lookup there is no safe city name, so the site shows nothing.
     location = {
       city: found?.city ?? null,
       country: found?.country ?? country ?? null,
@@ -160,7 +147,6 @@ export async function POST(request: Request) {
   return Response.json({ ok: true, location });
 }
 
-// Hides the location from the site until the next POST.
 export async function DELETE(request: Request) {
   if (!authorised(request)) return Response.json({ ok: false }, { status: 401 });
 

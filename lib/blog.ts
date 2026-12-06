@@ -28,7 +28,6 @@ function parse(file: string): Post {
   };
 }
 
-/** All posts, newest first. */
 export function getBlogPosts(): Post[] {
   return fs
     .readdirSync(dir)

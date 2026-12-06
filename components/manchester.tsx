@@ -15,7 +15,6 @@ export default function Manchester() {
 
     const city = scene.getBoundingClientRect();
     const label = trigger.getBoundingClientRect();
-    // The flight path is relative to the top centre of the location button.
     const launchX = city.left + city.width * 0.53 - 50 - (label.left + label.width / 2);
     const launchY = city.top + 40 - label.top;
     const climbX = launchX * 0.55 + 18;
