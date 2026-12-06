@@ -14,8 +14,7 @@ async function githubFetch<T>(path: string): Promise<T> {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: {
       Accept: "application/vnd.github+json",
-      // Unauthenticated calls share a 60-per-hour limit per IP, which hosting
-      // IPs often exhaust. A token (no scopes needed) raises it to 5,000.
+      // Unauthenticated limit is 60/hour per IP.
       ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
     },
     next: { revalidate: 3600 },
