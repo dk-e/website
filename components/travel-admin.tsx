@@ -50,7 +50,7 @@ export default function TravelAdmin({
   const [message, setMessage] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [countryName, setCountryName] = useState("");
-  // null follows today's date until the user explicitly changes or clears it.
+  // null = follow today's date.
   const [date, setDate] = useState<string | null>(null);
   const [city, setCity] = useState("");
   const [preview, setPreview] = useState(false);

@@ -23,7 +23,7 @@ export async function readPassport(): Promise<Passport> {
   };
 }
 
-// Compare and save in one operation, so a stale browser cannot overwrite newer edits.
+// Compare-and-set on revision.
 const SAVE = `
 local current = redis.call('GET', KEYS[1])
 local revision = '0'
@@ -52,7 +52,7 @@ export async function savePassport(
 
 export async function allowLoginAttempt() {
   const bucket = Math.floor(Date.now() / (15 * 60_000));
-  // A single-owner editor has a shared limit, independent of spoofable IP headers.
+  // Global limit; IP headers are spoofable.
   const attempts = await redis([
     "EVAL",
     "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('EXPIRE', KEYS[1], 900) end; return n",

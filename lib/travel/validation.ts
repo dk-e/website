@@ -76,7 +76,6 @@ function firstIssue(error: z.ZodError, fallback: string) {
 }
 
 export function parseVisits(value: unknown): Visit[] {
-  // Keep the existing message for a non-array and for an oversized payload.
   if (!Array.isArray(value) || value.length > 1000)
     throw new Error("Please keep the passport to 1,000 visits or fewer.");
 

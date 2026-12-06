@@ -42,7 +42,6 @@ export default function Home() {
           <div className="home-live-status grid gap-1.5 pt-2">
             <CurrentLocation />
             <div className="min-h-5"><Presence /></div>
-            {/* Last, so its reserved line is never a gap between the others. */}
             <div className="min-h-5"><Music /></div>
           </div>
         </div>

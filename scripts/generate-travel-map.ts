@@ -1,7 +1,3 @@
-/** Public-domain Natural Earth map units, projected once rather than in the browser.
- * Map units give French Guiana (GF), Réunion (RE), etc. their own ISO identities.
- * Run: bun run travel:map
- */
 import { writeFile } from "node:fs/promises";
 
 type Point = [number, number];
@@ -69,7 +65,7 @@ function simplify(points: Point[], tolerance = 0.045): Point[] {
   return [a, b];
 }
 
-// Equal Earth projection. Round at generation time to keep the bundled SVG small.
+// Equal Earth projection.
 function project([lon, lat]: Point): Point {
   const theta = Math.asin((Math.sqrt(3) / 2) * Math.sin((lat * Math.PI) / 180));
   const t2 = theta * theta,
@@ -150,7 +146,7 @@ for (const { properties: p, geometry } of features) {
   let anchor = previous?.anchor ?? ([0, 0] as Point);
   for (const polygon of polygons) {
     for (const [index, ring] of polygon.entries()) {
-      // Tiny islands retain their outline instead of disappearing on simplification.
+      // Keep tiny islands that simplify away.
       const simplified = simplify(ring);
       const points = (simplified.length < 4 ? ring : simplified).map(project);
       path += `M${points.map(([x, y]) => `${x},${y}`).join("L")}Z`;
@@ -175,7 +171,6 @@ for (const { properties: p, geometry } of features) {
       }
     }
   }
-  // England, Scotland, Wales and Northern Ireland share GB; overseas ISO codes do not.
   const disputed = previous?.disputed || p.TYPE === "Indeterminate" || (p.TYPE === "Disputed" && Boolean(p.NOTE_BRK));
   shapes.set(code, {
     code, name: countries.get(code)?.name ?? p.NAME_EN, path, anchor, area,
