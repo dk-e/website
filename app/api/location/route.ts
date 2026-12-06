@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cdnCache } from "../../../lib/cache";
 import { redis } from "../../../lib/redis";
 
 // An iOS Shortcut POSTs my phone's location here. The visitor-facing GET only
@@ -118,7 +119,7 @@ export async function GET() {
   if (!cached || Date.now() >= cached.expiresAt) {
     cached = { body: await readLocation().catch(() => HIDDEN), expiresAt: Date.now() + CACHE_MS };
   }
-  return Response.json(cached.body);
+  return Response.json(cached.body, { headers: cdnCache(CACHE_MS) });
 }
 
 export async function POST(request: Request) {

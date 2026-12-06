@@ -2,7 +2,10 @@ const BASIC = Buffer.from(
   `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`,
 ).toString("base64");
 
+import { cdnCache } from "../../../lib/cache";
+
 const NOT_PLAYING = { isPlaying: false };
+const CACHE_MS = 5_000;
 
 // Access tokens live an hour, so hold on to one instead of minting a fresh
 // token on every poll. Refreshing per-request doubled our call volume and was
@@ -81,13 +84,13 @@ async function getNowPlaying() {
 
 export async function GET() {
   if (cached && Date.now() < cached.expiresAt) {
-    return Response.json(cached.body);
+    return Response.json(cached.body, { headers: cdnCache(CACHE_MS) });
   }
 
   try {
     const body = await getNowPlaying();
-    cached = { body, expiresAt: Date.now() + 5_000 };
-    return Response.json(body);
+    cached = { body, expiresAt: Date.now() + CACHE_MS };
+    return Response.json(body, { headers: cdnCache(CACHE_MS) });
   } catch {
     // Never 500 here — a failed poll should just render nothing, not send the
     // client into an error-retry loop that makes the rate limiting worse.

@@ -8,13 +8,18 @@ import Presence from "../components/presence";
 import CurrentLocation from "../components/location";
 import Travel from "../components/travel";
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import {
   AllRepositoriesLink,
   RepositoryList,
   RepositoryListPlaceholder,
 } from "../components/repositories";
 
+// crossOrigin must match fetch() defaults so SWR reuses the preload.
+const LIVE_STATUS = ["/api/location", "/api/presence", "/api/spotify"];
+
 export default function Home() {
+  for (const href of LIVE_STATUS) preload(href, { as: "fetch", crossOrigin: "anonymous" });
   const posts = getBlogPosts().slice(0, 4);
 
   return (
