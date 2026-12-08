@@ -8,30 +8,30 @@
     "start": "bun --bun next start",
     "lint": "eslint .",
     "travel:password": "bun scripts/travel-password.ts",
-    "travel:map": "bun scripts/generate-travel-map.ts",
-    "test:travel": "bun test tests/travel.test.ts tests/metros.test.ts"
+    "test": "bun test"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",
-    "lucide-react": "^1.47.0",
-    "next": "^16.3.5",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
     "next-mdx-remote": "^6.0.0",
     "next-view-transitions": "^0.3.5",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "shiki": "^4.4.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shiki": "^4.6.1",
     "swr": "^2.5.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/bun": "^1.4.2",
-    "@types/node": "^26.6.2",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19",
-    "eslint": "^10.11.0",
-    "eslint-config-next": "^16.3.5",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2"
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4.3.5",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

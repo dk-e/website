@@ -2,7 +2,6 @@ import landmarks from "../../data/travel-landmarks.json";
 
 type Landmark = {
   title: string;
-  portrait?: boolean;
   credit?: {
     source: string;
     author: string;
