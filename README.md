@@ -75,6 +75,8 @@ Then in **Automation**, run it on whatever triggers you like (for example *Time 
 
 ## Travel passport
 
+The homepage shows a passport card: a world map with routes from Leeds to every visited country, the main counts, and your live location as a pin and a "Currently in" card. "Open passport" or "All N countries" opens the passport book, which you swipe through: a details page, then stamp pages grouped by continent. The live location also appears as a stamp; a country that isn't in your visits yet shows as a pending stamp until you add it in the editor. Nothing is saved automatically. The view logic lives in `lib/travel/passport.ts`.
+
 **Editing:** run `bun run travel:password` once (stores a generated password in `.env.local`), restart, and open `/admin/travel`. Add, edit or remove visits, pick the most recent country, preview, then save. In production, set `TRAVEL_ADMIN_PASSWORD` in the host's environment; changing it signs out existing sessions.
 
 **Storage:** visits live in Redis at `travel:passport:v1`. Until the first save, the 16-country list in `lib/travel/model.ts` is shown. Saves are compare-and-set on a revision, so two tabs can't silently overwrite each other. The public `GET /api/travel` is CDN-cached for about a minute. Sign-in is rate limited to 20 attempts per 15 minutes.

@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { project } from "../lib/travel/projection";
 
 type Point = [number, number];
 type Feature = {
@@ -63,25 +64,6 @@ function simplify(points: Point[], tolerance = 0.045): Point[] {
       ...simplify(points.slice(index)),
     ];
   return [a, b];
-}
-
-// Equal Earth projection.
-function project([lon, lat]: Point): Point {
-  const theta = Math.asin((Math.sqrt(3) / 2) * Math.sin((lat * Math.PI) / 180));
-  const t2 = theta * theta,
-    t6 = t2 * t2 * t2;
-  const a1 = 1.340264,
-    a2 = -0.081106,
-    a3 = 0.000893,
-    a4 = 0.003796;
-  const x =
-    (2 * Math.sqrt(3) * ((lon * Math.PI) / 180) * Math.cos(theta)) /
-    (3 * (a1 + 3 * a2 * t2 + t6 * (7 * a3 + 9 * a4 * t2)));
-  const y = theta * (a1 + a2 * t2 + t6 * (a3 + a4 * t2));
-  return [
-    Math.round((360 + 128 * x) * 100) / 100,
-    Math.round((177 - 128 * y) * 100) / 100,
-  ];
 }
 
 const [features, landBoundaries, disputedBoundaries] = await Promise.all([
