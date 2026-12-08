@@ -5,7 +5,7 @@ import type { Visit } from "./model";
 import { project } from "./projection";
 import type { MapPoint } from "./projection";
 
-/** Where routes start. Matches HOME_AS in app/api/location/route.ts. */
+/** Home, for the live location. Matches HOME_AS in app/api/location/route.ts. */
 export const HOME = { code: "GB", city: "Leeds", point: project([-1.55, 53.8]) };
 export const CONTINENT_TOTAL = 7;
 export const STALE_AFTER_MS = 12 * 60 * 60_000;
@@ -139,19 +139,6 @@ export function passportSummary(visits: Visit[], latestCountry = "") {
 }
 
 export type PassportSummary = ReturnType<typeof passportSummary>;
-
-/** Routes from home to every visited country, as quadratic curves bowed north. */
-export function routePaths(visited: string[]) {
-  const [hx, hy] = HOME.point;
-  return visited.flatMap((code) => {
-    const anchor = code === HOME.code ? undefined : anchorOf(code);
-    if (!anchor) return [];
-    const [x, y] = anchor;
-    const mx = (x + hx) / 2;
-    const my = (y + hy) / 2 - Math.abs(x - hx) * 0.28 - 6;
-    return [{ code, d: `M${hx},${hy} Q${mx.toFixed(2)},${my.toFixed(2)} ${x},${y}`, end: anchor }];
-  });
-}
 
 function hash(text: string) {
   let value = 2166136261;

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { countryByCode } from "../lib/travel/model";
 import { CONTINENT_TOTAL, machineLines, stampPages } from "../lib/travel/passport";
-import type { Live, PassportSummary, Stamp } from "../lib/travel/passport";
+import type { Live, PassportSummary, Stamp, StampPage as StampPageData } from "../lib/travel/passport";
 import { asOf, updatedAgo } from "./passport-overview";
 import styles from "./passport.module.css";
 
@@ -52,12 +52,14 @@ function StampMark({ stamp }: { stamp: Stamp }) {
   );
 }
 
-function DataPage({ summary, live }: { summary: PassportSummary; live: Live | null }) {
+type Side = "left" | "right" | undefined;
+
+function DataPage({ summary, live, side }: { summary: PassportSummary; live: Live | null; side: Side }) {
   const latest = summary.latest && countryByCode.get(summary.latest.country);
   const top = summary.groups[0];
   const [first, second] = machineLines(summary, live);
   return (
-    <section className={styles.page} data-kind="data" aria-label="Passport details">
+    <section className={styles.page} data-kind="data" data-side={side} aria-label="Passport details">
       <div className={styles.pageHead}>
         <span className={styles.documentTitle}>Travel document</span>
         <span className={styles.pageMeta}>P · DAN</span>
@@ -89,6 +91,47 @@ function DataPage({ summary, live }: { summary: PassportSummary; live: Live | nu
   );
 }
 
+function StampPage({ page, side }: { page: StampPageData; side: Side }) {
+  return (
+    <section
+      className={styles.page}
+      data-kind="stamps"
+      data-side={side}
+      aria-label={`${page.continent} stamps${page.parts > 1 ? `, part ${page.part} of ${page.parts}` : ""}`}
+    >
+      <div className={styles.pageHead}>
+        <span className={styles.pageMeta}>
+          {page.continent} · {page.count}
+          {page.parts > 1 && ` · ${page.part}/${page.parts}`}
+        </span>
+      </div>
+      <div className={styles.stampGrid}>
+        {page.stamps.map((stamp) => (
+          <div key={`${stamp.code}${stamp.live ? "-live" : ""}`} className={styles.stampCell}>
+            <StampMark stamp={stamp} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Two pages side by side from this width; the CSS uses the same breakpoint.
+const WIDE = "(min-width: 44rem)";
+
+function subscribeWide(callback: () => void) {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function useWide() {
+  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+}
+
+/** Horizontal travel, in pixels, that turns a page on a trackpad or touch swipe. */
+const SWIPE = 40;
+
 export default function PassportBook({
   open,
   onClose,
@@ -101,111 +144,166 @@ export default function PassportBook({
   live: Live | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ first: 0, perView: 1 });
-  const pages = stampPages(summary, live);
-  const total = pages.length + 1;
+  const spread = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const [first, setFirst] = useState(0);
+  const [turning, setTurning] = useState<1 | -1 | null>(null);
+  const perView = useWide() ? 2 : 1;
+  const stamps = stampPages(summary, live);
+  const total = stamps.length + 1;
+  const start = Math.floor(Math.min(first, total - 1) / perView) * perView;
+  const canPrev = start > 0;
+  const canNext = start + perView < total;
 
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (open && !element.open) {
       element.showModal();
-      track.current?.scrollTo({ left: 0 });
-      track.current?.focus({ preventScroll: true });
+      spread.current?.focus({ preventScroll: true });
     } else if (!open && element.open) element.close();
   }, [open]);
 
-  const measure = useCallback(() => {
-    const element = track.current;
-    const page = element?.firstElementChild as HTMLElement | null;
-    if (!element || !page) return;
-    const width = page.offsetWidth;
-    setPosition({
-      first: Math.round(element.scrollLeft / width),
-      perView: Math.max(1, Math.round(element.clientWidth / width)),
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [open, measure]);
-
   function turn(direction: 1 | -1) {
-    const element = track.current;
-    if (!element) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollBy({ left: direction * element.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    if (turning || (direction === 1 ? !canNext : !canPrev)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setFirst(start + direction * perView);
+    else setTurning(direction);
   }
+
+  function finishTurn() {
+    if (!turning) return;
+    setFirst(start + turning * perView);
+    setTurning(null);
+  }
+
+  // Trackpads report a horizontal swipe as a stream of wheel events, momentum included.
+  // One swipe turns one page: the gesture stays locked until the events stop.
+  const swipeTurn = useEffectEvent((direction: 1 | -1) => turn(direction));
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    let travel = 0;
+    let locked = false;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    function wheel(event: WheelEvent) {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { travel = 0; locked = false; }, 160);
+      if (locked) return;
+      travel += event.deltaX;
+      if (Math.abs(travel) < SWIPE) return;
+      locked = true;
+      swipeTurn(travel > 0 ? 1 : -1);
+    }
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      element.removeEventListener("wheel", wheel);
+      clearTimeout(quiet);
+    };
+  }, []);
 
   function keys(event: KeyboardEvent) {
     if (event.key === "ArrowRight") { event.preventDefault(); turn(1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); turn(-1); }
   }
 
-  const last = Math.min(total, position.first + position.perView);
-  const label = position.perView > 1 && last > position.first + 1
-    ? `Pages ${position.first + 1}–${last} of ${total}`
-    : `Page ${position.first + 1} of ${total}`;
+  function page(index: number, side: Side) {
+    if (index === 0) return <DataPage summary={summary} live={live} side={side} />;
+    const data = index > 0 ? stamps[index - 1] : undefined;
+    return data ? <StampPage page={data} side={side} /> : <div className={styles.page} data-side={side} data-blank />;
+  }
+
+  // While a page turns, the pages beneath already show where it is going, and the
+  // turning leaf carries the page it lifts off on its front and the one it lays down on its back.
+  const sides: Side[] = perView === 2 ? ["left", "right"] : [undefined];
+  let beneath = perView === 2 ? [start, start + 1] : [start];
+  let leaf: [number, number] | null = null;
+  if (turning === 1) {
+    beneath = perView === 2 ? [start, start + 3] : [start + 1];
+    leaf = perView === 2 ? [start + 1, start + 2] : [start, -1];
+  } else if (turning === -1) {
+    beneath = perView === 2 ? [start - 2, start + 1] : [start];
+    leaf = perView === 2 ? [start - 1, start] : [start - 1, -1];
+  }
+
+  const last = Math.min(total, start + perView);
+  const label = last > start + 1 ? `Pages ${start + 1}–${last} of ${total}` : `Page ${start + 1} of ${total}`;
 
   return (
     <dialog
       ref={dialog}
       className={styles.bookDialog}
       aria-label="Travel passport"
-      onClose={onClose}
+      onClose={() => { setFirst(0); setTurning(null); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onKeyDown={keys}
     >
-      <div className={styles.book}>
-        <div
-          ref={track}
-          className={styles.pages}
-          tabIndex={0}
-          onScroll={measure}
-          onKeyDown={keys}
-          aria-roledescription="carousel"
-          aria-label="Passport pages. Swipe or use the arrow keys to turn."
-        >
-          <DataPage summary={summary} live={live} />
-          {pages.map((page) => (
-            <section
-              key={`${page.continent}-${page.part}`}
-              className={styles.page}
-              data-kind="stamps"
-              aria-label={`${page.continent} stamps${page.parts > 1 ? `, part ${page.part} of ${page.parts}` : ""}`}
-            >
-              <div className={styles.pageHead}>
-                <span className={styles.pageMeta}>
-                  {page.continent} · {page.count}
-                  {page.parts > 1 && ` · ${page.part}/${page.parts}`}
-                </span>
-              </div>
-              <div className={styles.stampGrid}>
-                {page.stamps.map((stamp) => (
-                  <div key={`${stamp.code}${stamp.live ? "-live" : ""}`} className={styles.stampCell}>
-                    <StampMark stamp={stamp} />
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      </div>
-      <div className={styles.bookControls}>
-        <button type="button" onClick={() => turn(-1)} disabled={position.first <= 0} aria-label="Previous page">
-          <ChevronLeft size={18} aria-hidden="true" />
-        </button>
-        <span aria-live="polite">{label}</span>
-        <button type="button" onClick={() => turn(1)} disabled={last >= total} aria-label="Next page">
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
-        <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close passport">
+      <div className={styles.bookTop}>
+        <button type="button" className={styles.roundButton} onClick={onClose} aria-label="Close passport">
           <X size={18} aria-hidden="true" />
         </button>
       </div>
+      <div className={styles.bookStage}>
+        <button
+          type="button"
+          className={styles.roundButton}
+          data-turn="prev"
+          onClick={() => turn(-1)}
+          disabled={!canPrev}
+          aria-label="Previous page"
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+        <div className={styles.book}>
+          <div
+            ref={spread}
+            className={styles.spread}
+            data-pages={perView}
+            tabIndex={0}
+            aria-roledescription="carousel"
+            aria-label="Passport pages. Swipe or use the arrow keys to turn."
+            onPointerDown={(event) => {
+              if (event.pointerType !== "mouse") touch.current = { x: event.clientX, y: event.clientY };
+            }}
+            onPointerUp={(event) => {
+              const from = touch.current;
+              touch.current = null;
+              if (!from) return;
+              const dx = event.clientX - from.x;
+              if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(event.clientY - from.y) * 1.2) turn(dx < 0 ? 1 : -1);
+            }}
+            onPointerCancel={() => { touch.current = null; }}
+          >
+            {beneath.map((index, slot) => (
+              <div key={slot} className={styles.slot}>{page(index, sides[slot])}</div>
+            ))}
+            {leaf && (
+              <div
+                className={styles.leaf}
+                data-turn={turning === 1 ? "next" : "prev"}
+                onAnimationEnd={(event) => { if (event.target === event.currentTarget) finishTurn(); }}
+                aria-hidden="true"
+                inert
+              >
+                <div className={styles.face}>{page(leaf[0], sides.at(-1))}</div>
+                <div className={styles.face} data-back>{page(leaf[1], sides[0])}</div>
+              </div>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          className={styles.roundButton}
+          data-turn="next"
+          onClick={() => turn(1)}
+          disabled={!canNext}
+          aria-label="Next page"
+        >
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite">{label}</p>
     </dialog>
   );
 }

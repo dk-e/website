@@ -38,15 +38,6 @@
   vector-effect: non-scaling-stroke;
 }
 .land path[data-visited] { fill: #3b6fd8; }
-.routes path {
-  fill: none;
-  stroke: #e9eef7;
-  stroke-width: 1.1px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: .85;
-}
-.routes circle { fill: #e9eef7; }
 .pin { color: #22c55e; }
 .pin[data-stale] { color: #a1a1aa; }
 .pinRing, .pinDot { fill: currentColor; }
@@ -65,49 +56,12 @@
   pointer-events: none;
 }
 
-.statRow {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .5rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid #22272e;
-}
-.statRow > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; }
-.statRow dd {
-  font-size: clamp(1.5rem, 5vw, 1.9rem);
-  font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.statRow dd.statWord {
-  display: flex;
-  align-items: flex-end;
-  min-height: 2.1rem;
-  font-size: clamp(.95rem, 3vw, 1.1rem);
-  overflow-wrap: anywhere;
-}
-.statRow dt { margin-top: .2rem; font-size: .75rem; color: #a1a1aa; }
-
-.continents {
-  display: grid;
-  gap: .5rem;
-  padding: .9rem 1.25rem;
-  border-bottom: 1px solid #22272e;
-  font-size: .75rem;
-  color: #a1a1aa;
-}
-.continentsHead { display: flex; justify-content: space-between; }
-.continentsHead span:last-child { font-family: var(--font-mono); }
-.continentBar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
-.continentBar span { height: .375rem; border-radius: 999px; background: #2a3039; }
-.continentBar span[data-filled] { background: #3b82f6; }
-
 .liveCard {
   --live: #22c55e;
   display: flex;
   align-items: center;
   gap: .9rem;
-  margin: .9rem .9rem .35rem;
+  margin: .9rem;
   padding: .85rem 1rem;
   border: 1px solid #1f4d2f;
   border-radius: 1rem;
@@ -148,49 +102,9 @@
 }
 .mapsLink:hover { text-decoration: underline; text-underline-offset: .2em; }
 
-.countryList { padding: .3rem 0 0; }
-.countryList li { display: flex; align-items: center; gap: .75rem; padding: .6rem 1.25rem; }
-.countryList li + li { border-top: 1px solid #1c2128; }
-.codeChip {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: .6rem;
-  background: #1c2128;
-  font-family: var(--font-mono);
-  font-size: .72rem;
-  font-weight: 600;
-}
-.countryText { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: .92rem; font-weight: 600; }
-.countryText small { font-size: .75rem; font-weight: 400; color: #a1a1aa; }
-.latestTag {
-  padding: .15rem .5rem;
-  border-radius: 999px;
-  background: #172554;
-  color: #93c5fd;
-  font-size: .7rem;
-  font-weight: 600;
-}
-.continentTag { font-size: .75rem; color: #a1a1aa; text-align: right; }
-.viewAll {
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  width: 100%;
-  min-height: 3rem;
-  padding: 0 1.25rem .35rem;
-  border-top: 1px solid #1c2128;
-  color: #93c5fd;
-  font-size: .85rem;
-  font-weight: 500;
-}
-.viewAll:hover { color: #bfdbfe; }
-
 /* The passport itself, opened in a dialog. */
 .bookDialog {
-  width: min(46rem, calc(100vw - 1.5rem));
+  width: min(52rem, calc(100vw - 1.5rem));
   max-width: none;
   max-height: calc(100dvh - 1.5rem);
   margin: auto;
@@ -199,48 +113,117 @@
   background: transparent;
   color: #2a2418;
   overflow: visible;
+  overscroll-behavior: contain;
 }
 :global(html):has(.bookDialog[open]) { overflow: hidden; }
 .bookDialog::backdrop { background: #09090bb8; backdrop-filter: blur(4px); }
+.bookTop { display: flex; justify-content: flex-end; padding-bottom: .6rem; }
+.roundButton {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #ffffff1f;
+  color: #fafafa;
+  transition: background-color .15s, opacity .15s;
+}
+.roundButton:hover:not(:disabled) { background: #ffffff33; }
+.roundButton:disabled { opacity: .3; }
+
+/* Arrows sit either side of the book; on a phone they drop below it, still left and right. */
+.bookStage {
+  display: grid;
+  grid-template-areas: "book book" "prev next";
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: .75rem .6rem;
+}
+.bookStage > [data-turn="prev"] { grid-area: prev; justify-self: start; }
+.bookStage > [data-turn="next"] { grid-area: next; justify-self: end; }
+@media (min-width: 44rem) {
+  .bookStage { grid-template-areas: "prev book next"; grid-template-columns: auto minmax(0, 1fr) auto; }
+}
 .book {
+  grid-area: book;
   padding: .65rem;
   border-radius: 1.1rem;
   background: #1d2747;
   box-shadow: 0 30px 60px -30px #000;
 }
-.pages {
+.spread {
+  position: relative;
   display: grid;
-  grid-auto-columns: 100%;
-  grid-auto-flow: column;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  grid-template-columns: minmax(0, 1fr);
   border-radius: .55rem;
   outline-offset: 3px;
+  perspective: 2400px;
+  touch-action: pan-y;
 }
-.pages::-webkit-scrollbar { display: none; }
-.pages:focus-visible { outline: 2px solid #93c5fd; }
-@media (min-width: 40rem) {
-  .pages { grid-auto-columns: 50%; }
-  .page:nth-child(odd) { box-shadow: inset -16px 0 20px -16px #00000047; }
-  .page:nth-child(even) { box-shadow: inset 16px 0 20px -16px #00000047; }
+.spread[data-pages="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.spread:focus-visible { outline: 2px solid #93c5fd; }
+.slot { min-width: 0; }
+
+/* The leaf that turns: hinged on the spine, a page on each face. */
+.leaf {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  animation-duration: .75s;
+  animation-timing-function: cubic-bezier(.45, .05, .25, 1);
+  animation-fill-mode: both;
 }
+.spread[data-pages="2"] .leaf { width: 50%; }
+.leaf[data-turn="next"] { animation-name: leaf-next; }
+.leaf[data-turn="prev"] { animation-name: leaf-prev; }
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face[data-back] { transform: rotateY(180deg); }
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: .55rem;
+  background: linear-gradient(90deg, #00000014, #0000004d);
+  opacity: 0;
+  pointer-events: none;
+  animation: leaf-shade .75s cubic-bezier(.45, .05, .25, 1) both;
+}
+.face[data-back]::after { background: linear-gradient(270deg, #00000014, #0000004d); }
+/* A single page has nothing to land on, so it fades as it leaves the book. */
+.spread[data-pages="1"] .leaf[data-turn="next"] .face { animation: leaf-leave .75s ease-in both; }
+.spread[data-pages="1"] .leaf[data-turn="prev"] .face { animation: leaf-arrive .75s ease-out both; }
+
+@keyframes leaf-next { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+@keyframes leaf-prev { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
+@keyframes leaf-shade { 50% { opacity: 1; } }
+@keyframes leaf-leave { 55% { opacity: 1; } to { opacity: 0; } }
+@keyframes leaf-arrive { from { opacity: 0; } 45% { opacity: 1; } }
+
 .page {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: .8rem;
-  height: min(32rem, calc(100dvh - 7rem));
+  height: min(32rem, calc(100dvh - 10rem));
   min-height: 24rem;
   padding: 1rem 1.1rem;
   box-sizing: border-box;
   overflow: hidden;
-  scroll-snap-align: start;
+  border-radius: .55rem;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23dcd2b8' stroke-width='.7'/%3E%3C/svg%3E"),
     #f5f0e3;
 }
+.page[data-side="left"] { border-radius: .55rem 0 0 .55rem; box-shadow: inset -16px 0 20px -16px #00000047; }
+.page[data-side="right"] { border-radius: 0 .55rem .55rem 0; box-shadow: inset 16px 0 20px -16px #00000047; }
 .pageHead { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .pageMeta {
   font-family: var(--font-mono);
@@ -368,45 +351,16 @@
   -webkit-line-clamp: 2;
 }
 
-.bookControls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .75rem;
-  padding-top: .75rem;
-  color: #e4e4e7;
-  font-size: .8rem;
-  font-variant-numeric: tabular-nums;
-}
-.bookControls button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: #ffffff1f;
-  color: #fafafa;
-  transition: background-color .15s, opacity .15s;
-}
-.bookControls button:hover:not(:disabled) { background: #ffffff33; }
-.bookControls button:disabled { opacity: .35; }
-.bookControls .closeButton { margin-left: auto; }
-.bookControls > span { min-width: 8.5rem; text-align: center; }
-.bookControls::before { content: ""; width: 2.75rem; margin-right: auto; }
-
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes route-draw { from { stroke-dashoffset: 1; } }
-  @keyframes route-end { from { opacity: 0; } }
+  @keyframes fade-in { from { opacity: 0; } }
   @keyframes ring { from { opacity: .8; transform: scale(.6); } to { opacity: 0; transform: scale(2.6); } }
   @keyframes wet { 50% { opacity: .55; } }
+  @keyframes book-in { from { opacity: 0; transform: translateY(1.25rem) scale(.96); } }
 
-  .routes path {
-    stroke-dasharray: 1;
-    animation: route-draw 1.1s cubic-bezier(.4, 0, .2, 1) var(--route-delay, 0ms) backwards;
-  }
-  .routes circle { animation: route-end .3s ease-out calc(var(--route-delay, 0ms) + 900ms) backwards; }
   .pin:not([data-stale]) .pinRing { animation: ring 1.8s ease-out infinite; }
   .liveDot::after { animation: ring 1.8s ease-out infinite; }
   .stamp[data-shape="live"]:not([data-stale]) { animation: wet 2.4s ease-in-out infinite; }
-  .bookDialog[open] { animation: route-end .2s ease-out; }
+
+  .bookDialog[open] { animation: book-in .45s cubic-bezier(.2, .8, .2, 1); }
+  .bookDialog[open]::backdrop { animation: fade-in .35s ease-out; }
 }

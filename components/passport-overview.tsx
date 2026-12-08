@@ -1,13 +1,10 @@
 "use client";
 
 import { memo } from "react";
-import type { CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import shapes from "../data/travel-map.json";
-import { countryByCode } from "../lib/travel/model";
-import { CONTINENT_TOTAL, MAP_VIEW, routePaths } from "../lib/travel/passport";
+import { MAP_VIEW } from "../lib/travel/passport";
 import type { Live, PassportSummary } from "../lib/travel/passport";
-import { travelLandmarks } from "../lib/travel/landmarks";
 import styles from "./passport.module.css";
 
 const worldShapes = shapes.filter((shape) => shape.code !== "AQ");
@@ -66,11 +63,7 @@ export default function PassportOverview({
   onOpen?: () => void;
 }) {
   const visitedSet = new Set(summary.visited);
-  const routes = routePaths(summary.visited);
-  const top = summary.groups[0];
-  const latest = summary.latest && countryByCode.get(summary.latest.country);
   const place = live && `${live.city}, ${live.country}`;
-  const rows = summary.recent.slice(0, 3);
 
   return (
     <div className={styles.card}>
@@ -88,17 +81,9 @@ export default function PassportOverview({
           viewBox={`${MAP_VIEW.x} ${MAP_VIEW.y} ${MAP_VIEW.width} ${MAP_VIEW.height}`}
           className={styles.worldMap}
           role="img"
-          aria-label={`World map with ${summary.visited.length} visited countries and routes from Leeds${place ? `. Currently in ${place}` : ""}`}
+          aria-label={`World map with ${summary.visited.length} visited countries${place ? `. Currently in ${place}` : ""}`}
         >
           <World visited={visitedSet} />
-          <g className={styles.routes}>
-            {routes.map(({ code, d, end }, index) => (
-              <g key={code} style={{ "--route-delay": `${index * 45}ms` } as CSSProperties}>
-                <path d={d} pathLength={1} />
-                <circle cx={end[0]} cy={end[1]} r={1.3} />
-              </g>
-            ))}
-          </g>
           {live?.point && (
             <g className={styles.pin} data-stale={live.stale || undefined} transform={`translate(${live.point[0]} ${live.point[1]})`}>
               <circle className={styles.pinRing} r={4} />
@@ -120,26 +105,6 @@ export default function PassportOverview({
         )}
       </div>
 
-      <dl className={styles.statRow}>
-        <div><dt>Countries</dt><dd>{summary.visited.length}</dd></div>
-        <div><dt>Continents</dt><dd>{summary.continents}</dd></div>
-        <div><dt>{top ? `In ${top.continent}` : "Most stamped"}</dt><dd>{top?.codes.length ?? 0}</dd></div>
-        <div><dt>Latest</dt><dd className={styles.statWord}>{latest?.name ?? "–"}</dd></div>
-      </dl>
-
-      <div className={styles.continents}>
-        <div className={styles.continentsHead}>
-          <span>Continents</span>
-          <span>{summary.continents} / {CONTINENT_TOTAL}</span>
-        </div>
-        <div className={styles.continentBar} aria-hidden="true">
-          {Array.from({ length: CONTINENT_TOTAL }, (_, index) => (
-            <span key={index} data-filled={index < summary.continents || undefined} />
-          ))}
-        </div>
-        <p>{summary.groups.map((group) => group.continent).join(" · ")}</p>
-      </div>
-
       {live && place && (
         <div className={styles.liveCard} data-stale={live.stale || undefined} data-status={live.status}>
           <span className={styles.liveDot} aria-hidden="true" />
@@ -157,29 +122,6 @@ export default function PassportOverview({
             Open in Maps <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
-      )}
-
-      <ul className={styles.countryList}>
-        {rows.map((code) => {
-          const country = countryByCode.get(code);
-          return (
-            <li key={code}>
-              <span className={styles.codeChip} aria-hidden="true">{code}</span>
-              <span className={styles.countryText}>
-                <span>{country?.name ?? code}</span>
-                {travelLandmarks[code]?.title && <small>{travelLandmarks[code]?.title}</small>}
-              </span>
-              {code === summary.latest?.country
-                ? <span className={styles.latestTag}>Latest</span>
-                : <span className={styles.continentTag}>{country?.continent}</span>}
-            </li>
-          );
-        })}
-      </ul>
-      {onOpen && summary.visited.length > 0 && (
-        <button type="button" className={styles.viewAll} onClick={onOpen} aria-haspopup="dialog">
-          All {summary.visited.length} countries <ArrowRight size={14} aria-hidden="true" />
-        </button>
       )}
     </div>
   );
