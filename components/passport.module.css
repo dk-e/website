@@ -448,13 +448,79 @@ a.fieldPlace:hover { text-decoration: underline; text-underline-offset: .15em; }
 .dots span { width: .375rem; height: .375rem; border-radius: 999px; background: var(--dot); transition: background-color .2s, width .2s; }
 .dots span[data-on] { width: 1rem; background: var(--dot-on); }
 
-/* Before the passport loads */
-.placeholder { height: 25.5rem; border-radius: .5rem; background: var(--lines), var(--paper); }
-.placeholderMessage { padding: 1rem; font-size: .875rem; }
+/* Before the passport loads: the book's shape, sketched in, with stamps pressing on a blurred page */
+.book { position: relative; }
+.skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  border-radius: .5rem;
+}
+/* One page at a time on narrow screens, like the real book: show the stamps. */
+.skeleton > [data-kind="data"] { display: none; }
+.skeleton > [data-kind="stamps"] { border-radius: 3px .5rem .5rem 3px; box-shadow: inset 14px 0 16px -14px var(--spine); }
+@container (min-width: 520px) {
+  .skeleton > * { grid-row: 1; }
+  .skeleton > [data-kind="data"] { display: flex; grid-column: 1; }
+  .skeleton > [data-kind="stamps"] { grid-column: 2; border-radius: 0 .5rem .5rem 0; box-shadow: inset 16px 0 20px -16px var(--spine); }
+}
+
+.bone {
+  display: block;
+  height: .55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--heading) 13%, transparent);
+}
+.bone[data-big] { height: 1.05rem; margin-top: .3rem; border-radius: .35rem; }
+.boneFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .9rem; }
+.boneMachine { display: grid; gap: .45rem; margin-top: auto; padding-bottom: .9rem; }
+.boneMachine .bone { height: .5rem; }
+.boneMachine .bone:last-child { width: 82%; }
+
+.stampGrid[data-blurred] { filter: blur(5px) saturate(.85); }
+.stampGrid[data-blurred] .stamp { opacity: calc(var(--stamp-opacity) * .7); }
+
+.turnButton[data-ghost] { opacity: .35; }
+
+.skeletonMessage {
+  position: absolute;
+  inset: .5rem;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--cover) 35%, transparent);
+  backdrop-filter: blur(2px);
+  text-align: center;
+  font-size: .875rem;
+}
+.skeletonMessage > * {
+  max-width: 18rem;
+  padding: .75rem 1rem;
+  border-radius: .65rem;
+  background: var(--lines), var(--paper);
+  color: var(--heading);
+  box-shadow: 0 10px 30px -12px #000;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ring { from { opacity: .8; transform: scale(.6); } to { opacity: 0; transform: scale(2.6); } }
   @keyframes wet { 50% { opacity: .5; } }
   .liveDot::after { animation: ring 1.8s ease-out infinite; }
   .stamp[data-shape="live"]:not([data-stale]) { animation: wet 2.4s ease-in-out infinite; }
+
+  /* Loading: each stamp presses onto the page in turn, holds, then lifts for the next round. */
+  @keyframes press {
+    0%, 4% { opacity: 0; transform: scale(1.35); }
+    10% { opacity: 1; transform: scale(.94); }
+    14%, 78% { opacity: 1; transform: scale(1); }
+    90%, 100% { opacity: 0; transform: scale(1); }
+  }
+  @keyframes breathe { 50% { opacity: .45; } }
+  .stampGrid[data-blurred] .stampCell {
+    animation: press 4.2s cubic-bezier(.3, .7, .3, 1) infinite both;
+    animation-delay: calc(var(--i) * 280ms);
+  }
+  .skeleton .bone { animation: breathe 1.6s ease-in-out infinite; }
 }

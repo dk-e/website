@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, ReactNode, KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { ChevronLeft, ChevronRight, House } from "lucide-react";
 import { countryByCode } from "../lib/travel/model";
 import { CONTINENT_TOTAL, HOME, machineLines, stampPages } from "../lib/travel/passport";
@@ -37,7 +37,7 @@ function hash(text: string) {
 
 const SHAPES = ["oval", "ring", "arrived", "arch", "double", "block", "seal"] as const;
 
-function StampMark({ stamp }: { stamp: Stamp }) {
+export function StampMark({ stamp }: { stamp: Stamp }) {
   const live = stamp.live;
   if (live) {
     const pending = live.status === "new";
@@ -512,6 +512,74 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
         </button>
       </div>
       <p className="sr-only" aria-live="polite">{label}</p>
+    </div>
+  );
+}
+
+const SKELETON_STAMPS: Stamp[] = [
+  { code: "JP", name: "Japan", detail: "", date: "Apr 2024", shape: 0, ink: 1, tilt: -6 },
+  { code: "FR", name: "France", detail: "", date: "Aug 2023", shape: 6, ink: 0, tilt: 8 },
+  { code: "TH", name: "Thailand", detail: "", date: "Jan 2025", shape: 5, ink: 3, tilt: 4 },
+  { code: "IT", name: "Italy", detail: "", date: "Jun 2022", shape: 1, ink: 2, tilt: -9 },
+  { code: "US", name: "United States", detail: "", date: "Oct 2023", shape: 3, ink: 4, tilt: -3 },
+  { code: "ES", name: "Spain", detail: "", date: "May 2024", shape: 2, ink: 5, tilt: 7 },
+];
+
+/**
+ * Stands in for the book while the passport loads: the same cover and page size,
+ * with a details page sketched in and stamps pressing onto a blurred page.
+ */
+export function PassportSkeleton({ children }: { children?: ReactNode }) {
+  return (
+    <div className={styles.passport}>
+      <div className={styles.book}>
+        <div className={styles.skeleton} aria-hidden="true">
+          <section className={styles.page} data-kind="data" data-side="left">
+            <div className={styles.pageHead}>
+              <span className={styles.documentTitle}>Travel document</span>
+              <span className={styles.pageMeta}>P · DAN</span>
+            </div>
+            <div className={styles.field} data-kind="home">
+              <span className={styles.bone} style={{ width: "28%" }} />
+              <span className={styles.bone} data-big style={{ width: "52%" }} />
+            </div>
+            <div className={styles.boneFields}>
+              {[40, 55, 70, 60].map((width, index) => (
+                <div key={index}>
+                  <span className={styles.bone} style={{ width: "45%" }} />
+                  <span className={styles.bone} data-big style={{ width: `${width}%` }} />
+                </div>
+              ))}
+            </div>
+            <div className={styles.boneMachine}>
+              <span className={styles.bone} />
+              <span className={styles.bone} />
+            </div>
+          </section>
+          <section className={styles.page} data-kind="stamps" data-side="right">
+            <div className={styles.pageHead}>
+              <span className={styles.bone} style={{ width: "34%" }} />
+            </div>
+            <div className={styles.stampGrid} data-blurred>
+              {SKELETON_STAMPS.map((stamp, index) => (
+                <div
+                  key={stamp.code}
+                  className={styles.stampCell}
+                  style={{ "--i": index } as CSSProperties}
+                >
+                  <StampMark stamp={stamp} />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+        {children && <div className={styles.skeletonMessage}>{children}</div>}
+      </div>
+      <div className={styles.controls} aria-hidden="true">
+        <span className={styles.turnButton} data-ghost><ChevronLeft size={20} /></span>
+        <div className={styles.dots}><span data-on /><span /><span /></div>
+        <span className={styles.turnButton} data-ghost><ChevronRight size={20} /></span>
+      </div>
     </div>
   );
 }

@@ -6,8 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Passport } from "../lib/travel/model";
 import { liveStatus, passportSummary } from "../lib/travel/passport";
 import type { LivePlace } from "../lib/travel/passport";
-import PassportBook from "./passport-book";
-import styles from "./passport.module.css";
+import PassportBook, { PassportSkeleton } from "./passport-book";
 
 type PublicPassport = Pick<Passport, "visits" | "latestCountry">;
 
@@ -56,22 +55,19 @@ export default function Travel() {
           <PassportSection passport={data} place={location?.location} />
         </div>
       ) : (
-        <div className={styles.passport}>
-          <div className={styles.book}>
-            <div className={styles.placeholder}>
-              {error ? (
-                <p className={styles.placeholderMessage} role="status">
-                  Travel details are temporarily unavailable.{" "}
-                  <button className="link-underline" onClick={() => void mutate()}>
-                    Try again <ArrowUpRight aria-hidden="true" className="inline h-3 w-3" />
-                  </button>
-                </p>
-              ) : (
-                <span role="status" className="sr-only">Loading travel passport</span>
-              )}
-            </div>
-          </div>
-        </div>
+        <PassportSkeleton>
+          {error ? (
+            <p role="status">
+              Travel details are temporarily unavailable.{" "}
+              <button className="link-underline" onClick={() => void mutate()}>
+                Try again <ArrowUpRight aria-hidden="true" className="inline h-3 w-3" />
+              </button>
+            </p>
+          ) : null}
+        </PassportSkeleton>
+      )}
+      {!data && !error && (
+        <span role="status" className="sr-only">Loading travel passport</span>
       )}
     </section>
   );
