@@ -6,11 +6,9 @@ import { project } from "./projection";
 import type { MapPoint } from "./projection";
 
 /** Home, for the live location. Matches HOME_AS in app/api/location/route.ts. */
-export const HOME = { code: "GB", city: "Leeds", point: project([-1.55, 53.8]) };
+export const HOME = { code: "GB", city: "Leeds", country: "United Kingdom", point: project([-1.55, 53.8]) };
 export const CONTINENT_TOTAL = 7;
 export const STALE_AFTER_MS = 12 * 60 * 60_000;
-/** The world map's viewBox, cropped above Antarctica. */
-export const MAP_VIEW = { x: 18, y: 8, width: 687, height: 240 };
 
 const anchorByCode = new Map(
   shapes.map((shape) => [shape.code, shape.anchor as MapPoint]),
@@ -146,7 +144,7 @@ function hash(text: string) {
   return value >>> 0;
 }
 
-export const STAMP_SHAPES = 5;
+export const STAMP_SHAPES = 7;
 export const STAMP_INKS = 6;
 
 export type Stamp = {
@@ -158,9 +156,19 @@ export type Stamp = {
   ink: number;
   tilt: number;
   live?: Live;
+  /** The home country's stamp, drawn as a home stamp with the home city. */
+  home?: boolean;
 };
 
-export type StampPage = { continent: string; count: number; part: number; parts: number; stamps: Stamp[] };
+export type StampPage = {
+  continent: string;
+  count: number;
+  part: number;
+  parts: number;
+  stamps: Stamp[];
+  /** A country on the page whose landmark illustration sits faintly behind the stamps. */
+  art?: string | undefined;
+};
 
 export function stampDate(date: string) {
   return date
@@ -183,6 +191,9 @@ export function liveStampDate(at: number) {
 
 function stampFor(code: string, date: string): Stamp {
   const seed = hash(code);
+  if (code === HOME.code) {
+    return { code, name: HOME.country, detail: HOME.city, date: stampDate(date), shape: 0, ink: 0, tilt: 3, home: true };
+  }
   return {
     code,
     name: countryByCode.get(code)?.name ?? code,
@@ -196,7 +207,7 @@ function stampFor(code: string, date: string): Stamp {
 
 /**
  * Stamps grouped by continent, most-stamped continent first, split into pages.
- * A live location adds a "now" stamp at the front of its continent.
+ * A live location away from home adds a "now" stamp at the front of its continent.
  */
 export function stampPages(summary: PassportSummary, live: Live | null, perPage = 6): StampPage[] {
   const groups = summary.groups.map((group) => ({
@@ -206,7 +217,7 @@ export function stampPages(summary: PassportSummary, live: Live | null, perPage 
   }));
 
   const liveContinent = live?.code && countryByCode.get(live.code)?.continent;
-  if (live && live.code && liveContinent) {
+  if (live && live.code && liveContinent && live.status !== "home") {
     const nowStamp: Stamp = { ...stampFor(live.code, ""), detail: live.city, date: liveStampDate(live.at), tilt: -6, live };
     const group = groups.find((entry) => entry.continent === liveContinent);
     if (group) group.stamps.unshift(nowStamp);
@@ -215,13 +226,17 @@ export function stampPages(summary: PassportSummary, live: Live | null, perPage 
 
   return groups.flatMap(({ continent, count, stamps }) => {
     const parts = Math.max(1, Math.ceil(stamps.length / perPage));
-    return Array.from({ length: parts }, (_, part) => ({
-      continent,
-      count,
-      part: part + 1,
-      parts,
-      stamps: stamps.slice(part * perPage, (part + 1) * perPage),
-    }));
+    return Array.from({ length: parts }, (_, part) => {
+      const page = stamps.slice(part * perPage, (part + 1) * perPage);
+      return {
+        continent,
+        count,
+        part: part + 1,
+        parts,
+        stamps: page,
+        art: page.find((stamp) => !stamp.live && travelLandmarks[stamp.code])?.code,
+      };
+    });
   });
 }
 
@@ -233,6 +248,8 @@ export function machineLines(summary: PassportSummary, live: Live | null, width 
   const count = (n: number) => String(n).padStart(2, "0");
   return [
     line(`P ${HOME.code} DAN  TRAVEL  ${count(summary.visited.length)}CTY ${count(summary.continents)}CNT`),
-    line(`${live ? `LIVE ${live.city} ${live.code ?? ""}` : "LIVE OFF"}  LAST ${summary.latest?.country ?? ""}`),
+    line(
+      `${live && live.status !== "home" ? `LIVE ${live.city} ${live.code ?? ""}` : `HOME ${HOME.city} ${HOME.code}`}  LAST ${summary.latest?.country ?? ""}`,
+    ),
   ];
 }
