@@ -43,18 +43,6 @@
 .pinRing, .pinDot { fill: currentColor; }
 .pinDot { stroke: #0f1216; stroke-width: 1.2; }
 .pinRing { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.pinLabel {
-  position: absolute;
-  translate: .6rem -50%;
-  padding: .15rem .5rem;
-  border-radius: 999px;
-  background: #f4f4f5;
-  color: #0f1216;
-  font-size: .7rem;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-}
 
 .liveCard {
   --live: #22c55e;

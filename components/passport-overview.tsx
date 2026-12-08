@@ -51,8 +51,6 @@ function liveDetail(live: Live) {
   return what ? `${what} · ${when}` : when;
 }
 
-const percent = (value: number, start: number, size: number) => `${((value - start) / size) * 100}%`;
-
 export default function PassportOverview({
   summary,
   live,
@@ -91,18 +89,6 @@ export default function PassportOverview({
             </g>
           )}
         </svg>
-        {live?.point && (
-          <span
-            className={styles.pinLabel}
-            aria-hidden="true"
-            style={{
-              left: percent(live.point[0], MAP_VIEW.x, MAP_VIEW.width),
-              top: percent(live.point[1], MAP_VIEW.y, MAP_VIEW.height),
-            }}
-          >
-            {live.city} · {live.stale ? "last seen" : "now"}
-          </span>
-        )}
       </div>
 
       {live && place && (

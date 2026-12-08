@@ -19,7 +19,6 @@ async function fetcher(url: string): Promise<PublicPassport> {
   return response.json();
 }
 
-// Same key and fetcher shape as components/location.tsx, so SWR shares one request.
 const locationFetcher = (url: string) => fetch(url).then((r) => r.json());
 
 function PassportSection({ passport, place }: { passport: PublicPassport; place?: LivePlace | null | undefined }) {
