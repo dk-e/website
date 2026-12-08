@@ -3,21 +3,19 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { travelLandmarks } from "../lib/travel/landmarks";
 import {
+  countries,
   countryByCode,
   INITIAL_PASSPORT,
   travelStats,
 } from "../lib/travel/model";
 import { parseLatestCountry, parseVisits } from "../lib/travel/validation";
 import {
-  anchorOf,
   countryCodeFromName,
   HOME,
   liveStatus,
   passportSummary,
   stampPages,
 } from "../lib/travel/passport";
-import { project } from "../lib/travel/projection";
-import shapes from "../data/travel-map.json";
 import {
   checkPassword,
   createSession,
@@ -59,9 +57,9 @@ describe("travel data", () => {
   });
 });
 
-describe("map geography", () => {
-  it("has a landmark illustration for every selectable map location", () => {
-    for (const { code } of shapes) {
+describe("countries", () => {
+  it("has a landmark illustration for every selectable country", () => {
+    for (const { code } of countries) {
       const landmark = travelLandmarks[code];
       assert.ok(landmark?.title, code);
       if (landmark.credit) assert.ok(landmark.credit.source && landmark.credit.license, code);
@@ -73,25 +71,11 @@ describe("map geography", () => {
     assert.equal(travelLandmarks.SA?.title, "Kaaba, Mecca");
   });
 
-  it("keeps France and French Guiana separate, including continent totals", () => {
-    const france = shapes.find((shape) => shape.code === "FR")!;
-    const guiana = shapes.find((shape) => shape.code === "GF")!;
-    assert.ok(france?.path);
-    assert.ok(guiana?.path);
-    const franceCoordinates = [
-      ...france.path.matchAll(/([\d.]+),([\d.]+)/g),
-    ].map((match) => [Number(match[1]), Number(match[2])]);
-    assert.ok(
-      franceCoordinates.every(([x, y]) => x! > 300 && y! < 120),
-      "France must contain only European map coordinates",
-    );
+  it("keeps overseas territories on their own continent", () => {
     assert.equal(countryByCode.get("FR")?.continent, "Europe");
     assert.equal(countryByCode.get("GF")?.continent, "South America");
     assert.equal(countryByCode.get("RE")?.continent, "Africa");
-    assert.equal(
-      new Set(shapes.map((shape) => shape.code)).size,
-      shapes.length,
-    );
+    assert.equal(new Set(countries.map((country) => country.code)).size, countries.length);
     assert.equal(countryByCode.get("GB")?.name, "United Kingdom");
   });
 });
@@ -165,7 +149,6 @@ describe("passport view", () => {
     const now = Date.parse("2026-12-08T12:00:00Z");
     const at = now - 60_000;
     assert.equal(liveStatus({ city: "Leeds", country: "United Kingdom", at }, visited, now)?.status, "home");
-    assert.deepEqual(liveStatus({ city: "Leeds", country: "United Kingdom", at }, visited, now)?.point, HOME.point);
     assert.equal(liveStatus({ city: "Lisbon", country: "Portugal", at }, visited, now)?.status, "visited");
     assert.equal(liveStatus({ city: "Tokyo", country: "Japan", at }, visited, now)?.status, "new");
     assert.equal(liveStatus({ city: "Leeds", country: "United Kingdom", at: now - 13 * 3_600_000 }, visited, now)?.stale, true);
@@ -197,10 +180,4 @@ describe("passport view", () => {
     assert.equal(stampPages(summary, atHome).flatMap((page) => page.stamps).some((stamp) => stamp.live), false);
   });
 
-  it("projects Leeds next to Great Britain on the map", () => {
-    const [x, y] = HOME.point;
-    const [gx, gy] = anchorOf("GB")!;
-    assert.ok(Math.hypot(x - gx, y - gy) < 6);
-    assert.deepEqual(project([0, 0]), [360, 177]);
-  });
 });

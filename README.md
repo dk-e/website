@@ -7,7 +7,7 @@ bun install
 bun dev          # http://localhost:3000
 bun run build
 bun run lint
-bun run test:travel
+bun run test
 ```
 
 ## Env vars
@@ -29,10 +29,10 @@ Nothing is required; features without their vars just stay quiet. Put them in `.
 ```
 app/         pages and API routes
 components/  UI
-lib/         blog loading, GitHub, Redis, travel model/store/auth
-data/        generated map data and landmark metadata
+lib/         blog loading, GitHub, Redis, location, travel model/store/auth
+data/        countries and landmark metadata
 posts/       blog posts (MDX)
-scripts/     travel password + map generation
+scripts/     travel admin password
 ```
 
 ## Posts
@@ -82,4 +82,4 @@ The homepage shows the passport book open: two pages side by side when there is 
 
 **Storage:** visits live in Redis at `travel:passport:v1`. Until the first save, the 16-country list in `lib/travel/model.ts` is shown. Saves are compare-and-set on a revision, so two tabs can't silently overwrite each other. The public `GET /api/travel` is CDN-cached for about a minute. Sign-in is rate limited to 20 attempts per 15 minutes.
 
-**Map:** paths come from [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/releases/tag/v5.1.2) (public domain), regenerated with `bun run travel:map` and bundled locally. Overseas territories have their own codes; UK nations count together as GB. Each location has a landmark in `data/travel-landmarks.json` and an illustration at `public/travel-landmarks/<code>.svg`, drawn faintly behind the stamps on the page that has that country.
+**Countries:** `data/travel-countries.json` lists every selectable country and territory with its continent. Overseas territories have their own codes; UK nations count together as GB. Each one has a landmark in `data/travel-landmarks.json` and an illustration at `public/travel-landmarks/<code>.svg`, drawn faintly behind the stamps on the page that has that country.
