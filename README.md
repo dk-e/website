@@ -55,8 +55,9 @@ The homepage lists three public, non-fork repos by most recent push, refreshed h
 
 The passport card on the homepage shows the live location as a pin on its map and a "Currently in City, Country" card linking to Apple Maps, which says "Last seen in" once the update is over 12 hours old. An iOS Shortcut sends it, so no paid API is needed.
 
-- The server rounds coordinates to one decimal place (about 11 km) before doing anything else with them.
-- The city is looked up from that rounded point with [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/) at city level, so a village name can't reveal more than the rounding. If the lookup fails, no city is stored and the line stays hidden until the next update.
+- The server rounds coordinates to one decimal place (about 11 km) before storing or looking them up.
+- Anywhere within a big city's radius (London, Manchester, Bangkok, Tokyo… listed in `lib/location/metros.ts`) is published as that city, with no lookup, so suburbs and neighbouring boroughs like Salford read as the city itself.
+- Elsewhere, the city is looked up from the rounded point with [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/) at city level, so a village name can't reveal more than the rounding. If the lookup fails, no city is stored and the line stays hidden until the next update.
 - `GET /api/location` returns only city, country and the update time, never coordinates.
 - The line is hidden when there's no city or country, and after 30 days without an update.
 - If `LOCATION_HOME` is set, any update within `LOCATION_HOME_RADIUS_KM` of it is published as Leeds instead (`HOME_AS` in the route), with no lookup.

@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "travel:password": "bun scripts/travel-password.ts",
     "travel:map": "bun scripts/generate-travel-map.ts",
-    "test:travel": "bun test tests/travel.test.ts"
+    "test:travel": "bun test tests/travel.test.ts tests/metros.test.ts"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",

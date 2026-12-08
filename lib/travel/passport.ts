@@ -41,6 +41,7 @@ const aliases: Record<string, string> = {
   wales: "GB",
   "northern ireland": "GB",
   turkey: "TR",
+  china: "CN",
   "czech republic": "CZ",
   myanmar: "MM",
   "democratic republic of the congo": "CD",

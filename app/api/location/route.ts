@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cdnCache } from "../../../lib/cache";
+import { distanceKm, metroAt } from "../../../lib/location/metros";
 import { redis } from "../../../lib/redis";
 
 const KEY = "location";
@@ -49,16 +50,6 @@ const HOME_RADIUS_KM = Number(process.env.LOCATION_HOME_RADIUS_KM) || 20;
 function home() {
   const [latitude = NaN, longitude = NaN] = (process.env.LOCATION_HOME ?? "").split(",").map(Number);
   return Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : null;
-}
-
-function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
-  const rad = Math.PI / 180;
-  const dLat = (b.latitude - a.latitude) * rad;
-  const dLng = (b.longitude - a.longitude) * rad;
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLng / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
 }
 
 async function placeAt(latitude: number, longitude: number) {
@@ -128,7 +119,10 @@ export async function POST(request: Request) {
     location = { ...HOME_AS, at: Date.now() };
   } else {
     const rounded = { latitude: round(latitude), longitude: round(longitude) };
-    const found = await placeAt(rounded.latitude, rounded.longitude);
+    // Big cities are matched on the exact point, so a neighbouring borough
+    // (Salford for central Manchester) never shows instead.
+    const metro = metroAt({ latitude, longitude });
+    const found = metro ?? (await placeAt(rounded.latitude, rounded.longitude));
     location = {
       city: found?.city ?? null,
       country: found?.country ?? country ?? null,
