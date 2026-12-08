@@ -186,6 +186,17 @@ describe("passport view", () => {
     assert.equal(asia.stamps[0]?.code, "JP");
   });
 
+  it("stamps home as a home stamp, skips a live stamp at home, and picks page art", () => {
+    const pages = stampPages(summary, null);
+    const home = pages.flatMap((page) => page.stamps).find((stamp) => stamp.code === HOME.code);
+    assert.equal(home?.home, true);
+    assert.equal(home?.detail, HOME.city);
+    for (const page of pages) assert.ok(page.art && page.stamps.some((stamp) => stamp.code === page.art));
+
+    const atHome = liveStatus({ city: "Leeds", country: "United Kingdom", at: Date.now() }, new Set(summary.visited));
+    assert.equal(stampPages(summary, atHome).flatMap((page) => page.stamps).some((stamp) => stamp.live), false);
+  });
+
   it("projects Leeds next to Great Britain on the map", () => {
     const [x, y] = HOME.point;
     const [gx, gy] = anchorOf("GB")!;

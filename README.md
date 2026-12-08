@@ -53,7 +53,7 @@ The homepage lists three public, non-fork repos by most recent push, refreshed h
 
 ## Live location
 
-The passport card on the homepage shows the live location as a pin on its map and a "Currently in City, Country" card linking to Apple Maps, which says "Last seen in" once the update is over 12 hours old. An iOS Shortcut sends it, so no paid API is needed.
+The passport on the homepage shows the live location on its first page as a "Current location" field linking to Apple Maps, which says "Last seen" once the update is over 12 hours old. In Leeds it shows "Here now" on the home field instead. An iOS Shortcut sends it, so no paid API is needed.
 
 - The server rounds coordinates to one decimal place (about 11 km) before doing anything else with them.
 - The city is looked up from that rounded point with [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/) at city level, so a village name can't reveal more than the rounding. If the lookup fails, no city is stored and the line stays hidden until the next update.
@@ -75,10 +75,10 @@ Then in **Automation**, run it on whatever triggers you like (for example *Time 
 
 ## Travel passport
 
-The homepage shows a passport card: a world map with visited countries filled in, and your live location as a pin and a "Currently in" card. "Open passport" opens the passport book, which you turn with the side arrows, a trackpad or touch swipe, or the arrow keys: a details page, then stamp pages grouped by continent. The live location also appears as a stamp; a country that isn't in your visits yet shows as a pending stamp until you add it in the editor. Nothing is saved automatically. The view logic lives in `lib/travel/passport.ts`.
+The homepage shows the passport book open: two pages side by side when there is room, one page on phones. Turn it with the arrows under it, a trackpad swipe, by dragging the page (it follows your finger), or the arrow keys. The first page has the live location, home (Leeds) and the counts; then come stamp pages grouped by continent, with the home country as a home stamp. Away from home, the live location also appears as a stamp; a country that isn't in your visits yet shows as a pending stamp until you add it in the editor. It follows the system light or dark theme. Nothing is saved automatically. The view logic lives in `lib/travel/passport.ts`.
 
 **Editing:** run `bun run travel:password` once (stores a generated password in `.env.local`), restart, and open `/admin/travel`. Add, edit or remove visits, pick the most recent country, preview, then save. In production, set `TRAVEL_ADMIN_PASSWORD` in the host's environment; changing it signs out existing sessions.
 
 **Storage:** visits live in Redis at `travel:passport:v1`. Until the first save, the 16-country list in `lib/travel/model.ts` is shown. Saves are compare-and-set on a revision, so two tabs can't silently overwrite each other. The public `GET /api/travel` is CDN-cached for about a minute. Sign-in is rate limited to 20 attempts per 15 minutes.
 
-**Map:** paths come from [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/releases/tag/v5.1.2) (public domain), regenerated with `bun run travel:map` and bundled locally. Overseas territories have their own codes; UK nations count together as GB. Each location has a landmark in `data/travel-landmarks.json` and an illustration at `public/travel-landmarks/<code>.svg`, with photo credits shown in the map's info popover.
+**Map:** paths come from [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/releases/tag/v5.1.2) (public domain), regenerated with `bun run travel:map` and bundled locally. Overseas territories have their own codes; UK nations count together as GB. Each location has a landmark in `data/travel-landmarks.json` and an illustration at `public/travel-landmarks/<code>.svg`, drawn faintly behind the stamps on the page that has that country.
