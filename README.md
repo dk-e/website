@@ -53,7 +53,7 @@ The homepage lists three public, non-fork repos by most recent push, refreshed h
 
 ## Live location
 
-The homepage shows "Currently in City, Country" as a text line linking to Apple Maps, with "as of …" once the update is over 12 hours old. An iOS Shortcut sends it, so no paid API is needed.
+The passport card on the homepage shows the live location as a pin on its map and a "Currently in City, Country" card linking to Apple Maps, which says "Last seen in" once the update is over 12 hours old. An iOS Shortcut sends it, so no paid API is needed.
 
 - The server rounds coordinates to one decimal place (about 11 km) before doing anything else with them.
 - The city is looked up from that rounded point with [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/) at city level, so a village name can't reveal more than the rounding. If the lookup fails, no city is stored and the line stays hidden until the next update.
@@ -74,6 +74,8 @@ The homepage shows "Currently in City, Country" as a text line linking to Apple 
 Then in **Automation**, run it on whatever triggers you like (for example *Time of Day* every morning, or *Arrive* at an airport), set to **Run Immediately**. To hide the location, send the same request with Method `DELETE` and no body.
 
 ## Travel passport
+
+The homepage shows a passport card: a world map with visited countries filled in, and your live location as a pin and a "Currently in" card. "Open passport" opens the passport book, which you turn with the side arrows, a trackpad or touch swipe, or the arrow keys: a details page, then stamp pages grouped by continent. The live location also appears as a stamp; a country that isn't in your visits yet shows as a pending stamp until you add it in the editor. Nothing is saved automatically. The view logic lives in `lib/travel/passport.ts`.
 
 **Editing:** run `bun run travel:password` once (stores a generated password in `.env.local`), restart, and open `/admin/travel`. Add, edit or remove visits, pick the most recent country, preview, then save. In production, set `TRAVEL_ADMIN_PASSWORD` in the host's environment; changing it signs out existing sessions.
 

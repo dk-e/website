@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import { ViewTransitions } from "next-view-transitions";
 import Footer from "../components/footer";
 import "./globals.css";
@@ -14,6 +14,12 @@ const serif = IBM_Plex_Serif({
   subsets: ["latin"],
   weight: ["400", "600"],
   variable: "--font-plex-serif",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -33,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <ViewTransitions>
       <html
         lang="en"
-        className={`${sans.variable} ${serif.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
+        className={`${sans.variable} ${serif.variable} ${mono.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
       >
         {/* 8.5rem = mt-10 + mb-24 */}
         <body className="mx-4 mb-24 mt-10 flex min-h-[calc(100dvh-8.5rem)] max-w-2xl flex-col antialiased lg:mx-auto">

@@ -8,6 +8,15 @@ import {
   travelStats,
 } from "../lib/travel/model";
 import { parseLatestCountry, parseVisits } from "../lib/travel/validation";
+import {
+  anchorOf,
+  countryCodeFromName,
+  HOME,
+  liveStatus,
+  passportSummary,
+  stampPages,
+} from "../lib/travel/passport";
+import { project } from "../lib/travel/projection";
 import shapes from "../data/travel-map.json";
 import {
   checkPassword,
@@ -128,5 +137,59 @@ describe("admin sessions", () => {
       sameOrigin(new Request("https://dann.my/api/admin/travel")),
       false,
     );
+  });
+});
+
+describe("passport view", () => {
+  const summary = passportSummary(INITIAL_PASSPORT.visits, INITIAL_PASSPORT.latestCountry);
+
+  it("puts the latest country first and the most-stamped continent first", () => {
+    assert.equal(summary.recent[0], "FR");
+    assert.deepEqual(summary.groups.map((group) => [group.continent, group.codes.length]), [
+      ["Europe", 11],
+      ["Asia", 4],
+      ["North America", 1],
+    ]);
+  });
+
+  it("matches OpenStreetMap country names to codes", () => {
+    assert.equal(countryCodeFromName("United Kingdom"), "GB");
+    assert.equal(countryCodeFromName("United States of America"), "US");
+    assert.equal(countryCodeFromName("Türkiye"), "TR");
+    assert.equal(countryCodeFromName("Cote d'Ivoire"), "CI");
+    assert.equal(countryCodeFromName("Atlantis"), undefined);
+  });
+
+  it("reads the live location as home, already stamped or new, and stale after 12 hours", () => {
+    const visited = new Set(summary.visited);
+    const now = Date.parse("2026-12-08T12:00:00Z");
+    const at = now - 60_000;
+    assert.equal(liveStatus({ city: "Leeds", country: "United Kingdom", at }, visited, now)?.status, "home");
+    assert.deepEqual(liveStatus({ city: "Leeds", country: "United Kingdom", at }, visited, now)?.point, HOME.point);
+    assert.equal(liveStatus({ city: "Lisbon", country: "Portugal", at }, visited, now)?.status, "visited");
+    assert.equal(liveStatus({ city: "Tokyo", country: "Japan", at }, visited, now)?.status, "new");
+    assert.equal(liveStatus({ city: "Leeds", country: "United Kingdom", at: now - 13 * 3_600_000 }, visited, now)?.stale, true);
+    assert.equal(liveStatus({ city: null, country: "Japan", at }, visited, now), null);
+  });
+
+  it("pages stamps by continent and adds a live stamp to its continent", () => {
+    const pages = stampPages(summary, null);
+    assert.deepEqual(pages.map((page) => `${page.continent} ${page.part}/${page.parts}`), [
+      "Europe 1/2", "Europe 2/2", "Asia 1/1", "North America 1/1",
+    ]);
+    assert.equal(pages.flatMap((page) => page.stamps).length, 16);
+
+    const live = liveStatus({ city: "Tokyo", country: "Japan", at: Date.now() }, new Set(summary.visited));
+    const withLive = stampPages(summary, live);
+    const asia = withLive.find((page) => page.continent === "Asia")!;
+    assert.equal(asia.stamps[0]?.live?.status, "new");
+    assert.equal(asia.stamps[0]?.code, "JP");
+  });
+
+  it("projects Leeds next to Great Britain on the map", () => {
+    const [x, y] = HOME.point;
+    const [gx, gy] = anchorOf("GB")!;
+    assert.ok(Math.hypot(x - gx, y - gy) < 6);
+    assert.deepEqual(project([0, 0]), [360, 177]);
   });
 });

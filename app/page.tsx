@@ -5,7 +5,6 @@ import Manchester from "../components/manchester";
 import Music from "../components/music";
 import { ArrowUpRight } from "lucide-react";
 import Presence from "../components/presence";
-import CurrentLocation from "../components/location";
 import Travel from "../components/travel";
 import { Suspense } from "react";
 import { preload } from "react-dom";
@@ -40,7 +39,6 @@ export default function Home() {
             clever. Away from the computer, I love to travel.
           </p>
           <div className="home-live-status grid gap-1.5 pt-2">
-            <CurrentLocation />
             <div className="min-h-5"><Presence /></div>
             <div className="min-h-5"><Music /></div>
           </div>
