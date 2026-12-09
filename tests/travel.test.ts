@@ -180,4 +180,28 @@ describe("passport view", () => {
     assert.equal(stampPages(summary, atHome).flatMap((page) => page.stamps).some((stamp) => stamp.live), false);
   });
 
+  it("shows future-dated visits as upcoming stamps that don't count yet", () => {
+    const visits = [
+      { id: "a", country: "FR", date: "2026-05-01", city: "Paris" },
+      { id: "b", country: "JP", date: "2027-04-02", city: "Tokyo" },
+      { id: "c", country: "FR", date: "2027-06-01", city: "Nice" },
+    ];
+    const today = "2026-12-09";
+    const upcoming = passportSummary(visits, "", today);
+    assert.deepEqual(upcoming.visited, ["FR"]);
+    assert.equal(upcoming.latest?.country, "FR");
+    assert.deepEqual(upcoming.upcoming.map((visit) => visit.id), ["b", "c"]);
+
+    const stamps = stampPages(upcoming, null).flatMap((page) => page.stamps);
+    assert.deepEqual(stamps.map((stamp) => [stamp.code, stamp.upcoming ?? ""]), [
+      ["FR", ""],
+      ["FR", "c"],
+      ["JP", "b"],
+    ]);
+    assert.equal(stamps.find((stamp) => stamp.upcoming === "b")?.detail, "Tokyo");
+
+    const later = passportSummary(visits, "", "2027-05-01");
+    assert.deepEqual([...later.visited].sort(), ["FR", "JP"]);
+    assert.deepEqual(later.upcoming.map((visit) => visit.id), ["c"]);
+  });
 });
