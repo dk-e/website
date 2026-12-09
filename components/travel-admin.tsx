@@ -9,6 +9,8 @@ import {
   currentVisitDate,
   flag,
   formatVisitDate,
+  isUpcoming,
+  latestAllowedDate,
   travelStats,
 } from "../lib/travel/model";
 import type { Passport, Visit } from "../lib/travel/model";
@@ -132,7 +134,7 @@ export default function TravelAdmin({
     setDraft({
       ...draft,
       visits,
-      latestCountry: visits.some((item) => item.country === draft.latestCountry)
+      latestCountry: visits.some((item) => item.country === draft.latestCountry && !isUpcoming(item))
         ? draft.latestCountry
         : "",
     });
@@ -372,14 +374,16 @@ export default function TravelAdmin({
                 value={date ?? currentVisitDate()}
                 onChange={(event) => setDate(event.target.value)}
                 min="1900-01-01"
-                max={currentVisitDate()}
+                max={latestAllowedDate()}
                 className={field}
               />
             </label>
           </div>
           <p className="text-xs leading-relaxed text-zinc-500">
             New visits default to today. Change the date for an earlier trip, or
-            clear it if you don&apos;t remember. Each country is counted once.
+            clear it if you don&apos;t remember. Pick a future date to add a
+            planned trip: it shows as a faint &ldquo;upcoming&rdquo; stamp until
+            the day arrives. Each country is counted once.
           </p>
           <div className="flex gap-3">
             <button className={primary}>
@@ -443,7 +447,11 @@ export default function TravelAdmin({
                     {countryByCode.get(visit.country)?.name}
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-500">
-                    {[visit.city, formatVisitDate(visit.date)]
+                    {[
+                      isUpcoming(visit) && "Upcoming",
+                      visit.city,
+                      formatVisitDate(visit.date),
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
@@ -477,7 +485,8 @@ export default function TravelAdmin({
                       ...draft,
                       visits,
                       latestCountry: visits.some(
-                        (item) => item.country === draft.latestCountry,
+                        (item) =>
+                          item.country === draft.latestCountry && !isUpcoming(item),
                       )
                         ? draft.latestCountry
                         : "",

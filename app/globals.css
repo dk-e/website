@@ -833,6 +833,14 @@ html {
     &[data-shape="live"] { --ink: var(--ink-live); border-style: dashed; border-radius: .7rem; }
     &[data-shape="live"][data-pending] { --ink: var(--pending); }
     &[data-shape="live"][data-stale] { --ink: var(--stale); }
+    /* A planned trip: pencilled in, not inked yet. */
+    &[data-shape="upcoming"] {
+      --ink: var(--stale);
+      border-style: dotted;
+      border-radius: .7rem;
+      opacity: calc(var(--stamp-opacity) * .7);
+      filter: none;
+    }
     &[data-shape="home"] { --ink: var(--home); padding-top: .25rem; border-radius: .4rem; }
   }
   .stamp-ring,

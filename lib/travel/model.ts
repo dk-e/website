@@ -74,7 +74,20 @@ export function currentVisitDate(now = new Date()) {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-export function travelStats(visits: Visit[], latestCountry = "") {
+/** How far ahead a planned trip can be dated. */
+export const UPCOMING_YEARS = 5;
+
+export function latestAllowedDate(today = currentVisitDate()) {
+  return `${Number(today.slice(0, 4)) + UPCOMING_YEARS}${today.slice(4)}`;
+}
+
+/** A visit dated after today is a planned trip, not a stamp yet. */
+export function isUpcoming(visit: Pick<Visit, "date">, today = currentVisitDate()) {
+  return visit.date > today;
+}
+
+export function travelStats(allVisits: Visit[], latestCountry = "", today = currentVisitDate()) {
+  const visits = allVisits.filter((visit) => !isUpcoming(visit, today));
   const visited = [...new Set(visits.map((visit) => visit.country))];
   const continents = new Set(
     visited.map((code) => countryByCode.get(code)?.continent).filter(Boolean),

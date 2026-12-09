@@ -48,6 +48,16 @@ function StampMark({ stamp }: { stamp: Stamp }) {
       </div>
     );
   }
+  if (stamp.upcoming) {
+    return (
+      <div className="stamp" data-shape="upcoming" style={{ rotate }} title={`Upcoming · ${stamp.name}`}>
+        <span className="stamp-top">Upcoming</span>
+        {code}
+        {stamp.detail && <span className="stamp-sub">{stamp.detail}</span>}
+        {date}
+      </div>
+    );
+  }
   if (stamp.home) {
     return (
       <div className="stamp" data-shape="home" style={{ rotate }} title={`Home · ${stamp.detail}`}>
@@ -248,7 +258,10 @@ function StampPage({ page, side }: { page: StampPageData; side: Side }) {
       </div>
       <div className="stamp-grid">
         {page.stamps.map((stamp) => (
-          <div key={`${stamp.code}${stamp.live ? "-live" : ""}`} className="stamp-cell">
+          <div
+            key={stamp.upcoming ? `upcoming-${stamp.upcoming}` : `${stamp.code}${stamp.live ? "-live" : ""}`}
+            className="stamp-cell"
+          >
             <StampMark stamp={stamp} />
           </div>
         ))}

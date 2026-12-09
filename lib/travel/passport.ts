@@ -1,5 +1,5 @@
 import { travelLandmarks } from "./landmarks";
-import { countries, countryByCode, travelStats } from "./model";
+import { countries, countryByCode, currentVisitDate, isUpcoming, travelStats } from "./model";
 import type { Visit } from "./model";
 
 /** Matches HOME_AS in app/api/location/route.ts. */
@@ -97,8 +97,13 @@ export function liveStatus(
   };
 }
 
-export function passportSummary(visits: Visit[], latestCountry = "") {
-  const { visited, continents, latest } = travelStats(visits, latestCountry);
+export function passportSummary(allVisits: Visit[], latestCountry = "", today = currentVisitDate()) {
+  const { visited, continents, latest } = travelStats(allVisits, latestCountry, today);
+  const visits = allVisits.filter((visit) => !isUpcoming(visit, today));
+  /** Planned trips, soonest first. */
+  const upcoming = allVisits
+    .filter((visit) => isUpcoming(visit, today))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.country.localeCompare(b.country));
   const last = new Map<string, string>();
   for (const { country, date } of visits) {
     if (date >= (last.get(country) ?? "")) last.set(country, date);
@@ -119,7 +124,7 @@ export function passportSummary(visits: Visit[], latestCountry = "") {
     .map(([continent, codes]) => ({ continent, codes }))
     .sort((a, b) => b.codes.length - a.codes.length || a.continent.localeCompare(b.continent));
 
-  return { visited, continents, latest, recent, groups, lastVisit: (code: string) => last.get(code) ?? "" };
+  return { visited, continents, latest, recent, groups, upcoming, lastVisit: (code: string) => last.get(code) ?? "" };
 }
 
 export type PassportSummary = ReturnType<typeof passportSummary>;
@@ -137,6 +142,8 @@ export type Stamp = {
   tilt: number;
   live?: Live;
   home?: boolean;
+  /** A planned trip: drawn faint and dotted until its date arrives. */
+  upcoming?: string;
 };
 
 export type StampPage = {
@@ -174,7 +181,8 @@ export function stampFor(code: string, date: string): Stamp {
 
 /**
  * Stamps grouped by continent, most-stamped first, split into pages.
- * A live location away from home leads its continent with a "now" stamp.
+ * A live location away from home leads its continent with a "now" stamp,
+ * and planned trips trail their continent as faint "upcoming" stamps.
  */
 export function stampPages(summary: PassportSummary, live: Live | null, perPage = 6): StampPage[] {
   const groups = summary.groups.map(({ continent, codes }) => ({
@@ -197,6 +205,21 @@ export function stampPages(summary: PassportSummary, live: Live | null, perPage 
     else groups.push({ continent: liveContinent, count: 0, stamps: [now] });
   }
 
+  for (const visit of summary.upcoming) {
+    const continent = countryByCode.get(visit.country)?.continent ?? "Elsewhere";
+    const base = stampFor(visit.country, visit.date);
+    const stamp: Stamp = {
+      ...base,
+      detail: visit.city || (base.home ? base.detail : ""),
+      tilt: -2,
+      home: false,
+      upcoming: visit.id,
+    };
+    const group = groups.find((entry) => entry.continent === continent);
+    if (group) group.stamps.push(stamp);
+    else groups.push({ continent, count: 0, stamps: [stamp] });
+  }
+
   return groups.flatMap(({ continent, count, stamps }) => {
     const parts = Math.max(1, Math.ceil(stamps.length / perPage));
     return Array.from({ length: parts }, (_, part) => {
@@ -207,7 +230,7 @@ export function stampPages(summary: PassportSummary, live: Live | null, perPage 
         part: part + 1,
         parts,
         stamps: page,
-        art: page.find((stamp) => !stamp.live && travelLandmarks[stamp.code])?.code,
+        art: page.find((stamp) => !stamp.live && !stamp.upcoming && travelLandmarks[stamp.code])?.code,
       };
     });
   });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { countryByCode, currentVisitDate } from "./model";
+import { countryByCode, currentVisitDate, isUpcoming, latestAllowedDate } from "./model";
 import type { Visit } from "./model";
 
 const INVALID_VISIT = "Invalid visit.";
@@ -8,9 +8,9 @@ const INVALID_COUNTRY = "Choose a country from the list.";
 const INVALID_CITY = "City must be 100 characters or fewer.";
 const INVALID_DATE = "Invalid visit date.";
 const INVALID_DATE_RANGE =
-  "Use a real visit date between 1900 and today, or leave it blank.";
+  "Use a real visit date between 1900 and five years from now, or leave it blank.";
 const INVALID_LATEST_COUNTRY =
-  "Most recent country must be one of your visited countries.";
+  "Most recent country must be one you've already visited.";
 
 const visitSchema = z.object(
   {
@@ -33,7 +33,7 @@ const visitSchema = z.object(
           Number.isNaN(parsed.valueOf()) ||
           parsed.toISOString().slice(0, 10) !== date ||
           date < "1900-01-01" ||
-          date > currentVisitDate()
+          date > latestAllowedDate()
         ) {
           context.addIssue({ code: "custom", message: INVALID_DATE_RANGE });
         }
@@ -84,12 +84,13 @@ export function parseVisits(value: unknown): Visit[] {
   return result.data;
 }
 
-export function parseLatestCountry(value: unknown, visits: Visit[]) {
+export function parseLatestCountry(value: unknown, visits: Visit[], today = currentVisitDate()) {
   const result = z
     .string({ error: INVALID_LATEST_COUNTRY })
     .refine(
       (country) =>
-        country === "" || visits.some((visit) => visit.country === country),
+        country === "" ||
+        visits.some((visit) => visit.country === country && !isUpcoming(visit, today)),
       { message: INVALID_LATEST_COUNTRY },
     )
     .safeParse(value);
