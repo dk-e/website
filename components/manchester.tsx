@@ -1,23 +1,31 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import useSWR from "swr";
-import { useClock } from "./sky/use-clock";
-import { formatHour, localHour, type Weather, zoneName } from "../lib/sky";
+import { clockTime, relativeToReader, zoneName } from "../lib/sky";
 
-const fetcher = (url: string) => fetch(url).then((response) => response.json());
+// The time there, to the second, while it's showing.
+function LocalTime({ id }: { id: string }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span id={id} role="tooltip" className="glass-tip">
+      <span className="block text-[0.95rem] font-medium tracking-tight">Manchester, England</span>
+      <span className="mt-1 block font-mono text-[1.05rem] font-medium tabular-nums tracking-wide">
+        {clockTime(now)} {zoneName(now)}
+      </span>
+      <span className="mt-1 block text-[0.8rem] opacity-60">{relativeToReader(now)}</span>
+    </span>
+  );
+}
 
-/** "Manchester, UK": hover, focus or tap it for the time there and the weather. */
+/** "Manchester, UK": hover, focus or tap it for the time there. */
 export default function Manchester() {
-  const now = useClock();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const tipId = useId();
-  // Shares the sky's request.
-  const { data: weather } = useSWR<Weather>("/api/weather", fetcher, {
-    refreshInterval: 15 * 60_000,
-    revalidateOnFocus: false,
-  });
 
   // A tap elsewhere, or Escape, closes it.
   useEffect(() => {
@@ -55,21 +63,7 @@ export default function Manchester() {
       }}
     >
       Manchester, UK
-      {open && now && (
-        <span
-          id={tipId}
-          role="tooltip"
-          className="place-tip flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 shadow-lg shadow-black/20 ring-1 ring-white/10 dark:bg-zinc-800"
-        >
-          <span className="relative flex size-1.5">
-            <span className="absolute inset-0 animate-ping rounded-full bg-red-500 opacity-60 motion-reduce:animate-none" />
-            <span className="relative size-1.5 rounded-full bg-red-500" />
-          </span>
-          <span className="font-medium tabular-nums text-zinc-50">{formatHour(localHour(now))}</span>
-          {zoneName(now)}
-          {weather?.label && <span className="text-zinc-400">· {weather.label}</span>}
-        </span>
-      )}
+      {open && <LocalTime id={tipId} />}
     </span>
   );
 }

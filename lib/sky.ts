@@ -114,6 +114,37 @@ export function formatHour(hour: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
+const clockWithSeconds = new Intl.DateTimeFormat("en-GB", {
+  timeZone: MANCHESTER.timeZone,
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+/** The time in Manchester, to the second: "05:30:22". */
+export function clockTime(date = new Date()) {
+  return clockWithSeconds.format(date);
+}
+
+/** How far Manchester's clocks are ahead of the reader's, in hours. */
+export function hoursAhead(date = new Date()) {
+  const here = date.getHours() + date.getMinutes() / 60;
+  const there = Math.floor(localHour(date) * 60) / 60;
+  return Math.round(((there - here + 36) % 24 - 12) * 4) / 4;
+}
+
+/** "Same time as you", "1 hour ahead of you", "5½ hours behind you". */
+export function relativeToReader(date = new Date()) {
+  const ahead = hoursAhead(date);
+  if (ahead === 0) return "Same time as you";
+  const size = Math.abs(ahead);
+  const whole = Math.floor(size);
+  const part = size - whole === 0.5 ? "½" : size - whole === 0.25 ? "¼" : size - whole === 0.75 ? "¾" : "";
+  const amount = `${whole || ""}${part}`;
+  return `${amount} ${size === 1 ? "hour" : "hours"} ${ahead > 0 ? "ahead of" : "behind"} you`;
+}
+
 /** GMT or BST. */
 export function zoneName(date = new Date()) {
   return zone.formatToParts(date).find((part) => part.type === "timeZoneName")?.value ?? "";

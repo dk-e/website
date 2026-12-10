@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { localHour, moonPhase, palette, sunAt, sunTimes } from "../lib/sky";
+import { localHour, moonPhase, palette, relativeToReader, sunAt, sunTimes } from "../lib/sky";
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 
@@ -48,4 +48,24 @@ test("the palette goes from night to day", () => {
   expect(palette(-30).night).toBe(1);
   expect(palette(45).night).toBe(0);
   expect(palette(-4).night).toBeGreaterThan(palette(1).night);
+});
+
+test("says how far Manchester is from the reader", () => {
+  const zone = process.env.TZ;
+  const winter = new Date("2026-12-10T12:00:00Z");
+  try {
+    process.env.TZ = "Asia/Tokyo";
+    expect(relativeToReader(winter)).toBe("9 hours behind you");
+    process.env.TZ = "America/New_York";
+    expect(relativeToReader(winter)).toBe("5 hours ahead of you");
+    process.env.TZ = "Asia/Kolkata";
+    expect(relativeToReader(winter)).toBe("5½ hours behind you");
+    process.env.TZ = "Europe/Paris";
+    expect(relativeToReader(winter)).toBe("1 hour behind you");
+    process.env.TZ = "Europe/London";
+    expect(relativeToReader(winter)).toBe("Same time as you");
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
 });
