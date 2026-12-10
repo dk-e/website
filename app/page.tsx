@@ -81,7 +81,7 @@ export default function Home() {
 
         <Link
           href="/blog"
-          className="home-reveal home-writing-more group inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+          className="home-reveal home-writing-more group inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-accent"
         >
           <span>All posts</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

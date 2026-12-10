@@ -22,7 +22,7 @@ export default function BlogPage() {
         {getBlogPosts().map((post) => (
           <Link key={post.slug} href={`/blog/${post.slug}`} className="group block py-5 first:pt-0">
             <div className="flex flex-col gap-y-1.5">
-              <p className="text-base text-zinc-900 transition-colors group-hover:text-zinc-600 dark:text-zinc-100 dark:group-hover:text-zinc-300">
+              <p className="text-base text-zinc-900 transition-colors group-hover:text-zinc-600 dark:text-zinc-100 dark:group-hover:text-accent">
                 {post.metadata.title}
               </p>
               <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">

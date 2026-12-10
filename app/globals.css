@@ -5,6 +5,23 @@
    The light styles are kept; remove the class from app/layout.tsx to bring them back. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Catppuccin Mocha. The greys are retinted so every zinc-* class on the site lands
+   on a Mocha shade, and lavender is the one accent: links, hovers, focus. */
+@theme {
+  --color-zinc-50: #e4e8fb;
+  --color-zinc-100: #cdd6f4; /* text */
+  --color-zinc-200: #bac2de; /* subtext 1 */
+  --color-zinc-300: #a6adc8; /* subtext 0 */
+  --color-zinc-400: #9399b2; /* overlay 2 */
+  --color-zinc-500: #7f849c; /* overlay 1 */
+  --color-zinc-600: #6c7086; /* overlay 0 */
+  --color-zinc-700: #45475a; /* surface 1 */
+  --color-zinc-800: #313244; /* surface 0 */
+  --color-zinc-900: #181825; /* mantle */
+  --color-zinc-950: #1e1e2e; /* base */
+  --color-accent: #b4befe;   /* lavender */
+}
+
 @theme inline {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
@@ -19,7 +36,7 @@ html {
 }
 
 ::selection {
-  @apply bg-zinc-300 text-zinc-950 dark:bg-zinc-700 dark:text-zinc-50;
+  @apply bg-zinc-300 text-zinc-950 dark:bg-accent/30 dark:text-zinc-50;
 }
 
 .dark {
@@ -34,7 +51,7 @@ html {
 }
 
 .prose a:not(.anchor) {
-  @apply decoration-zinc-400 decoration-[0.1em] underline-offset-2 dark:decoration-zinc-600;
+  @apply decoration-zinc-400 decoration-[0.1em] underline-offset-2 transition-colors dark:decoration-zinc-600 dark:hover:text-accent dark:hover:decoration-accent;
 }
 
 .prose a.anchor {
@@ -70,7 +87,7 @@ html {
 .link-underline {
   @apply text-zinc-900 underline decoration-zinc-400 decoration-[1px] underline-offset-[3px]
          transition-colors hover:decoration-zinc-900
-         dark:text-zinc-100 dark:decoration-zinc-500 dark:hover:decoration-zinc-200;
+         dark:text-zinc-100 dark:decoration-zinc-500 dark:hover:text-accent dark:hover:decoration-accent;
 }
 
 .section-kicker {
@@ -79,7 +96,7 @@ html {
 
 .nav-back {
   @apply inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors
-         hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
+         hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-accent;
 }
 
 /* "Manchester": hover, focus or tap for the time there */
@@ -89,12 +106,12 @@ html {
   color: inherit;
   text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 4px;
-  transition: text-decoration-color 150ms ease;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
   outline: none;
 }
 .place-trigger:hover,
 .place-trigger:focus-visible,
-.place-trigger[aria-expanded="true"] { text-decoration-color: currentColor; }
+.place-trigger[aria-expanded="true"] { color: var(--color-accent); text-decoration-color: currentColor; }
 /* Liquid glass: frosted and saturated, lit along its rim, bright where the light catches it */
 .glass-tip {
   position: absolute;
@@ -214,7 +231,8 @@ html {
   position: relative;
   isolation: isolate;
 }
-.index-row:hover .index-title { text-decoration: underline; text-underline-offset: .23em; }
+.index-title { transition: color 150ms ease, text-decoration-color 150ms ease; }
+.index-row:hover .index-title { color: var(--color-accent); text-decoration: underline; text-underline-offset: .23em; }
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
 .homepage h2.section-kicker {
   /* the same face as "Dan Keenan" over the sky */
@@ -231,7 +249,7 @@ html {
 .repo-row .index-title { flex-shrink: 0; }
 .index-leader { min-width: .65rem; flex: 1; height: 1px; background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 5px); }
 .dark {
-  .homepage { --muted: #c0beb8; }
+  .homepage { --muted: var(--color-zinc-300); }
 }
 @media (max-width: 480px) {
   .index-leader { background: none; }
@@ -277,7 +295,8 @@ html {
 }
 .repo-row:hover .index-title,
 .repo-row:focus-visible .index-title,
-.repo-more:hover { text-decoration-color: currentColor; }
+.repo-more:hover { color: var(--color-accent); text-decoration-color: currentColor; }
+.repo-more { transition: color 150ms ease, text-decoration-color 150ms ease; }
 .repo-row .index-leader {
   min-width: 1rem;
   height: 3px;
@@ -336,43 +355,44 @@ html {
   color: var(--text);
 
   &:where(.dark *) {
-    --cover: #1c1c1f;
-    --cover-edge: #27272a;
-    --stack: #18181b;
-    --stack-edge: #2e2e33;
-    --paper: linear-gradient(170deg, #17171a, #131315 60%, #111113);
-    --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23232327' stroke-width='.7'/%3E%3C/svg%3E");
-    --ghost: #3f3f46;
+    /* Catppuccin Mocha: mantle and crust paper, the palette's own colours as inks */
+    --cover: #181825;
+    --cover-edge: #313244;
+    --stack: #11111b;
+    --stack-edge: #313244;
+    --paper: linear-gradient(170deg, #1b1b2a, #171724 60%, #141420);
+    --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23252536' stroke-width='.7'/%3E%3C/svg%3E");
+    --ghost: #45475a;
     --ghost-opacity: .55;
-    --heading: #f4f4f5;
-    --muted: #8b8b93;
-    --text: #c0beb8;
-    --machine: #a1a1aa;
+    --heading: #cdd6f4;
+    --muted: #7f849c;
+    --text: #bac2de;
+    --machine: #a6adc8;
     --field: transparent;
-    --field-border: #3f3f46;
+    --field-border: #45475a;
     --spine: #00000080;
-    --button: #18181b;
-    --button-hover: #27272a;
-    --button-text: #d4d4d8;
-    --dot: #3f3f46;
-    --dot-on: #d4d4d8;
-    --live: #34d399;
-    --live-text: #34d399b3;
-    --pending: #fbbf24b3;
-    --stale: #71717a;
-    --home: #d4d4d8;
+    --button: #181825;
+    --button-hover: #313244;
+    --button-text: #cdd6f4;
+    --dot: #45475a;
+    --dot-on: #b4befe;
+    --live: #a6e3a1;
+    --live-text: #a6e3a1b3;
+    --pending: #f9e2afb3;
+    --stale: #6c7086;
+    --home: #cdd6f4;
     --blend: normal;
     --stamp-opacity: .8;
     --glow: none;
-    --on-ink: #131315;
+    --on-ink: #11111b;
     --confetti: 0;
-    --ink-0: #d4937f;
-    --ink-1: #93adc7;
-    --ink-2: #b4afa8;
-    --ink-3: #94b89f;
-    --ink-4: #d1b07a;
-    --ink-5: #b99bb4;
-    --ink-live: #34d399;
+    --ink-0: #eba0ac;
+    --ink-1: #89b4fa;
+    --ink-2: #f5e0dc;
+    --ink-3: #a6e3a1;
+    --ink-4: #f9e2af;
+    --ink-5: #cba6f7;
+    --ink-live: #a6e3a1;
   }
 
   .book {
