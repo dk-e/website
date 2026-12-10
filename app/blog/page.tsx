@@ -13,7 +13,7 @@ export default function BlogPage() {
     <div className="space-y-10">
       <section className="space-y-4">
         <BackLink href="/" />
-        <h1 className="font-serif text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h1 className="page-title">
           Blog
         </h1>
       </section>

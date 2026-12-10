@@ -53,7 +53,7 @@ export default async function Post({ params }: Props) {
       <BackLink href="/blog" />
 
       <section className="space-y-3">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
+        <h1 className="page-title">
           {title}
         </h1>
         <p className="text-sm tabular-nums text-zinc-500">

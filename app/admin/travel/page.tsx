@@ -15,12 +15,12 @@ export default async function TravelAdminPage() {
   const configured = authConfigured() && storageConfigured();
   return (
     <div className="space-y-8">
-      <Link href="/" className="nav-back">
+      <Link href="/" className="more-link">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Back to site
       </Link>
       <header>
         <p className="section-kicker">Just for you</p>
-        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">
+        <h1 className="page-title mt-3">
           Your travel passport
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-zinc-500">

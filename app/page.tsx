@@ -26,7 +26,7 @@ export default function Home() {
   return (
     <div className="homepage">
       <ManchesterSky>
-        <h1 className="home-reveal font-semibold leading-tight tracking-[0.03em] text-zinc-50">Dan Keenan</h1>
+        <h1 className="page-title home-reveal">Dan Keenan</h1>
       </ManchesterSky>
       <section>
         <div className="space-y-3">
@@ -81,7 +81,7 @@ export default function Home() {
 
         <Link
           href="/blog"
-          className="home-reveal home-writing-more group inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-accent"
+          className="more-link home-reveal home-writing-more group"
         >
           <span>All posts</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
