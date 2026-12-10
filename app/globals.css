@@ -243,7 +243,7 @@ html {
   .index-leader { background: none; }
 }
 
-.repo-list { min-block-size: 6.78rem; }
+.repo-list { min-block-size: 9.04rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes home-rise {
@@ -293,7 +293,7 @@ html {
 }
 .repo-caption { flex: 0 1 auto; min-width: 0; color: var(--muted); text-align: right; text-wrap: balance; }
 @media (max-width: 480px) {
-  .repo-list { min-block-size: 12.21rem; }
+  .repo-list { min-block-size: 17.63rem; }
   .repo-row { flex-direction: column; gap: .12rem; padding-block: .55rem; }
   .repo-row .index-leader { display: none; }
   .repo-caption { text-align: left; text-wrap: pretty; font-size: .9rem; }
