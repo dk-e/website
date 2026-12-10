@@ -2,7 +2,13 @@
 
 import useSWR from "swr";
 
-type NowPlaying = { isPlaying: boolean; title?: string; artist?: string; trackUrl?: string | null };
+type NowPlaying = {
+  isPlaying: boolean;
+  title?: string;
+  artist?: string;
+  trackUrl?: string | null;
+  albumArt?: string | null;
+};
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -11,19 +17,29 @@ export default function Music() {
     refreshInterval: 10_000,
     keepPreviousData: true,
   });
+  // Paused or stopped: the line goes away.
   if (!data?.isPlaying) return null;
 
   return (
-    <p className="text-sm text-zinc-400">
-      Listening to{" "}
-      {data.trackUrl ? (
-        <a href={data.trackUrl} target="_blank" rel="noopener noreferrer" className="link-underline">
-          {data.title}
-        </a>
-      ) : (
-        data.title
-      )}{" "}
-      by {data.artist}.
+    <p className="live-line">
+      <span className="live-icon">
+        {data.albumArt ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 16px Spotify thumbnail; not worth the image optimiser.
+          <img src={data.albumArt} alt="" width={16} height={16} className="live-art" />
+        ) : (
+          <span className="live-art" />
+        )}
+      </span>
+      <span className="truncate">
+        {data.trackUrl ? (
+          <a href={data.trackUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-zinc-900 dark:text-zinc-100">
+            {data.title}
+          </a>
+        ) : (
+          <span className="text-zinc-900 dark:text-zinc-100">{data.title}</span>
+        )}{" "}
+        · {data.artist}
+      </span>
     </p>
   );
 }

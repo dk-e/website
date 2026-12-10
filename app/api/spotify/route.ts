@@ -64,8 +64,12 @@ async function getNowPlaying() {
     ? item.artists.map((a: { name: string }) => a.name).join(", ")
     : (item.show?.name ?? "");
 
+  // Spotify lists covers largest first; the last one (64px) is plenty for a 16px thumbnail.
+  const images: { url: string }[] = item.album?.images ?? item.images ?? item.show?.images ?? [];
+
   return {
     isPlaying: data.is_playing,
+    albumArt: images.at(-1)?.url ?? null,
     title: item.name,
     artist,
     trackUrl: item.external_urls?.spotify ?? null,
