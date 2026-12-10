@@ -1,30 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
-<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e9ee"/></linearGradient>
-<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#1c1c21"/></linearGradient>
-<radialGradient id="face" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#0b0b0f"/><stop offset="1" stop-color="#000"/></radialGradient>
-<linearGradient id="lap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e4e8"/><stop offset="1" stop-color="#a9a9b2"/></linearGradient>
-<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#000" flood-opacity=".25"/></filter>
-<filter id="glow" x="-100%" y="-200%" width="300%" height="500%"><feGaussianBlur stdDeviation="1"/></filter>
-<clipPath id="c"><rect x="12" y="4" width="40" height="56" rx="8"/></clipPath>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c25"/><stop offset="1" stop-color="#0b0b0f"/></linearGradient>
+<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40404d"/><stop offset="1" stop-color="#18181e"/></linearGradient>
+<filter id="glow" x="-100%" y="-300%" width="300%" height="700%"><feGaussianBlur stdDeviation="1.2"/></filter>
+<clipPath id="c"><rect x="12" y="4" width="40" height="56" rx="7"/></clipPath>
 </defs>
-<g filter="url(#sh)"><rect x="12" y="4" width="40" height="56" rx="8" fill="url(#card)"/></g>
-<rect x="12.4" y="4.4" width="39.2" height="55.2" rx="7.6" fill="none" stroke="#000" stroke-opacity=".08" stroke-width=".8"/>
-<g font-family="-apple-system,'SF Pro Display','Helvetica Neue',Inter,Arial,sans-serif" font-weight="700" font-size="9" fill="#1c1c21" text-anchor="middle">
-<text x="18.5" y="14">D</text>
-<text x="0" y="0" transform="translate(45.5 51) rotate(180)">D</text>
-</g>
+<g transform="translate(32 32) scale(1.075 1.07) translate(-32 -32)">
+<rect x="12" y="4" width="40" height="56" rx="7" fill="url(#card)"/>
 <g clip-path="url(#c)">
-<g transform="translate(32 34) scale(.82) translate(-32 -34)">
-<path d="M19 52c0-8.5 5.5-12.5 13-12.5S45 43.5 45 52v2a2 2 0 0 1-2 2H21a2 2 0 0 1-2-2z" fill="url(#hood)"/>
-<path d="M21.5 33c0-9 4.5-15 10.5-15s10.5 6 10.5 15c0 4.5-2.3 7-4.5 7.5h-12c-2.2-.5-4.5-3-4.5-7.5z" fill="url(#hood)"/>
-<path d="M25.8 33.2c0-6 2.8-9.6 6.2-9.6s6.2 3.6 6.2 9.6c0 2.4-1 3.9-2.4 3.9h-7.6c-1.4 0-2.4-1.5-2.4-3.9z" fill="url(#face)"/>
-<g fill="#34c759"><rect x="27.6" y="29.2" width="3" height="1.6" rx=".8" filter="url(#glow)" opacity=".9"/><rect x="33.4" y="29.2" width="3" height="1.6" rx=".8" filter="url(#glow)" opacity=".9"/><rect x="27.6" y="29.2" width="3" height="1.6" rx=".8"/><rect x="33.4" y="29.2" width="3" height="1.6" rx=".8"/></g>
-<rect x="23" y="43" width="18" height="11" rx="2" fill="url(#lap)"/>
-<rect x="23" y="43" width="18" height="11" rx="2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/>
-<circle cx="32" cy="48.5" r="1.3" fill="#fff" opacity=".85"/>
+<path d="M32 14c-8 0-12.6 8-12.6 18 0 4 1 7 2.6 9.2C15.6 43.6 12.4 48.5 11.4 60h41.2c-1-11.5-4.2-16.4-10.6-18.8 1.6-2.2 2.6-5.2 2.6-9.2 0-10-4.6-18-12.6-18z" fill="url(#hood)"/>
+<path d="M32 21c-4.8 0-7.6 4.8-7.6 10.9 0 3.8 1.7 6.9 4 8h7.2c2.3-1.1 4-4.2 4-8 0-6.1-2.8-10.9-7.6-10.9z" fill="#040406"/>
+<g fill="#c4ccff">
+<path d="M26.8 29.8l4.6 1v1.6l-4.6-.7z" filter="url(#glow)"/>
+<path d="M37.2 29.8l-4.6 1v1.6l4.6-.7z" filter="url(#glow)"/>
+<path d="M26.8 29.8l4.6 1v1.6l-4.6-.7z"/>
+<path d="M37.2 29.8l-4.6 1v1.6l4.6-.7z"/>
 </g>
-<rect x="12" y="4" width="40" height="56" fill="url(#sheen)" opacity=".5"/>
+</g>
+<g font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" font-weight="700" font-size="9" fill="#b4befe" text-anchor="middle">
+<text x="18.6" y="14.2">D</text>
+<text transform="translate(45.4 49.8) rotate(180)">D</text>
+</g>
+<rect x="12.6" y="4.6" width="38.8" height="54.8" rx="6.4" fill="none" stroke="#b4befe" stroke-opacity=".75" stroke-width="1.2"/>
 </g>
 </svg>
