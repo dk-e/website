@@ -244,7 +244,7 @@ export function machineLines(summary: PassportSummary, live: Live | null, width 
   const where =
     live && live.status !== "home" ? `LIVE ${live.city} ${live.code ?? ""}` : `HOME ${HOME.city} ${HOME.code}`;
   return [
-    line(`P ${HOME.code} DAN  TRAVEL  ${count(summary.visited.length)}CTY ${count(summary.continents)}CNT`),
+    line(`P ${HOME.code} KEENAN  DAN  ${count(summary.visited.length)}CTY ${count(summary.continents)}CNT`),
     line(`${where}  LAST ${summary.latest?.country ?? ""}`),
   ];
 }

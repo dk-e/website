@@ -45,7 +45,7 @@ export default async function Post({ params }: Props) {
             datePublished: date,
             description,
             url: `https://dann.my/blog/${post.slug}`,
-            author: { "@type": "Person", name: "Dan" },
+            author: { "@type": "Person", name: "Dan Keenan" },
           }),
         }}
       />
@@ -53,10 +53,12 @@ export default async function Post({ params }: Props) {
       <BackLink href="/blog" />
 
       <section className="space-y-3">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
+        <h1 className="page-title">
           {title}
         </h1>
-        <p className="text-sm tabular-nums text-zinc-500">{formatDate(date, "long")}</p>
+        <p className="text-sm tabular-nums text-zinc-500">
+          {formatDate(date, "long")}
+        </p>
       </section>
 
       <article className="prose prose-zinc max-w-none dark:prose-invert">

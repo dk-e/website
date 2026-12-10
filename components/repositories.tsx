@@ -42,7 +42,7 @@ export async function RepositoryList() {
             {(captions.has(repo.name) || repo.description) && (
               <>
                 <span className="index-leader" aria-hidden="true" />
-                <span className="repo-caption">{captions.get(repo.name) ?? repo.description}</span>
+                <span className="repo-caption">{(captions.get(repo.name) ?? repo.description)?.replace(/\.$/, "")}</span>
               </>
             )}
           </a>
@@ -58,7 +58,7 @@ export function AllRepositoriesLink() {
       href={`https://github.com/${githubUsername}?tab=repositories`}
       target="_blank"
       rel="noopener noreferrer"
-      className="repo-more group inline-flex items-center gap-1"
+      className="more-link group"
     >
       <span>All repositories</span>
       <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

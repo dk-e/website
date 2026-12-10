@@ -28,16 +28,19 @@ async function githubFetch<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+/** How many repositories the homepage lists. */
+const SHOWN = 4;
+
 async function getLatestRepositories() {
   const repositories: Repository[] = [];
-  for (let page = 1; repositories.length < 3; page++) {
+  for (let page = 1; repositories.length < SHOWN; page++) {
     const batch = await githubFetch<Repository[]>(
       `/users/${githubUsername}/repos?sort=pushed&direction=desc&per_page=100&page=${page}`,
     );
     repositories.push(...batch.filter((repo) => !repo.fork));
     if (batch.length < 100) break;
   }
-  return repositories.slice(0, 3);
+  return repositories.slice(0, SHOWN);
 }
 
 export async function getRepositories() {
@@ -57,5 +60,5 @@ export async function getRepositories() {
   return [
     ...(pinned ? [pinned] : []),
     ...latest.filter((repo) => repo.name !== pinned?.name),
-  ].slice(0, 3);
+  ].slice(0, SHOWN);
 }

@@ -1,11 +1,34 @@
 "use client";
 
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+  ReactNode,
+} from "react";
 import { ChevronLeft, ChevronRight, House } from "lucide-react";
 import { countryByCode } from "../lib/travel/model";
-import { CONTINENT_TOTAL, HOME, hash, machineLines, stampFor, stampPages } from "../lib/travel/passport";
-import type { Live, PassportSummary, Stamp, StampPage as StampPageData } from "../lib/travel/passport";
+import {
+  CONTINENT_TOTAL,
+  HOME,
+  hash,
+  machineLines,
+  stampFor,
+  stampPages,
+} from "../lib/travel/passport";
+import type {
+  Live,
+  PassportSummary,
+  Stamp,
+  StampPage as StampPageData,
+} from "../lib/travel/passport";
 
 const relative = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
 const londonTime = new Intl.DateTimeFormat("en-GB", {
@@ -50,7 +73,12 @@ function StampMark({ stamp }: { stamp: Stamp }) {
   }
   if (stamp.upcoming) {
     return (
-      <div className="stamp" data-shape="upcoming" style={{ rotate }} title={`Upcoming · ${stamp.name}`}>
+      <div
+        className="stamp"
+        data-shape="upcoming"
+        style={{ rotate }}
+        title={`Upcoming · ${stamp.name}`}
+      >
         <span className="stamp-top">Upcoming</span>
         {code}
         {stamp.detail && <span className="stamp-sub">{stamp.detail}</span>}
@@ -60,7 +88,12 @@ function StampMark({ stamp }: { stamp: Stamp }) {
   }
   if (stamp.home) {
     return (
-      <div className="stamp" data-shape="home" style={{ rotate }} title={`Home · ${stamp.detail}`}>
+      <div
+        className="stamp"
+        data-shape="home"
+        style={{ rotate }}
+        title={`Home · ${stamp.detail}`}
+      >
         <svg className="roof" viewBox="0 0 26 9" aria-hidden="true">
           <path d="M1 8.5 13 1l12 7.5" />
         </svg>
@@ -116,13 +149,19 @@ function StampMark({ stamp }: { stamp: Stamp }) {
       {date}
     </>
   );
-  return <div {...props}>{shape === "ring" ? <span className="stamp-ring">{inner}</span> : inner}</div>;
+  return (
+    <div {...props}>
+      {shape === "ring" ? <span className="stamp-ring">{inner}</span> : inner}
+    </div>
+  );
 }
 
 /** Nine seeded flecks, so a page always gets the same ones. */
 function flecks(seed: string) {
   let value = hash(seed);
-  const random = () => ((value = Math.imul(value ^ (value >>> 15), 2246822507) >>> 0) % 1000) / 1000;
+  const random = () =>
+    ((value = Math.imul(value ^ (value >>> 15), 2246822507) >>> 0) % 1000) /
+    1000;
   return Array.from({ length: 9 }, () => ({
     x: 4 + random() * 92,
     y: 8 + random() * 86,
@@ -134,7 +173,12 @@ function flecks(seed: string) {
 /** Ink flecks over a stamp page, shown in dark mode only. */
 function Confetti({ seed }: { seed: string }) {
   return (
-    <svg className="confetti" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      className="confetti"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       {flecks(seed).map(({ x, y, turn, ink }, index) => (
         <path
           key={index}
@@ -150,6 +194,11 @@ function Confetti({ seed }: { seed: string }) {
 
 type Side = "left" | "right" | undefined;
 
+/** Opens the place in Apple Maps (and in the browser off Apple devices). */
+function appleMaps(city: string, country: string) {
+  return `https://maps.apple.com/?q=${encodeURIComponent(`${city}, ${country}`)}`;
+}
+
 function HomeField({ here }: { here: boolean }) {
   return (
     <div className="field" data-kind="home" data-here={here || undefined}>
@@ -157,9 +206,9 @@ function HomeField({ here }: { here: boolean }) {
         <House size={12} strokeWidth={2.4} aria-hidden="true" /> Home
       </span>
       <div className="home-row">
-        <span className="field-place" data-small>
+        <a className="field-place" data-small href={appleMaps(HOME.city, HOME.country)} target="_blank" rel="noopener noreferrer">
           {HOME.city}
-        </span>
+        </a>
         {here ? (
           <span className="here-now">
             <span className="live-dot" aria-hidden="true" /> Here now
@@ -173,19 +222,36 @@ function HomeField({ here }: { here: boolean }) {
   );
 }
 
-function DataPage({ summary, live, side }: { summary: PassportSummary; live: Live | null; side: Side }) {
+function DataPage({
+  summary,
+  live,
+  side,
+}: {
+  summary: PassportSummary;
+  live: Live | null;
+  side: Side;
+}) {
   const latest = summary.latest && countryByCode.get(summary.latest.country);
   const [first, second] = machineLines(summary, live);
   const atHome = live?.status === "home" && !live.stale;
   const away = live && !atHome;
   return (
-    <section className="page" data-kind="data" data-side={side} aria-label="Passport details">
+    <section
+      className="page"
+      data-kind="data"
+      data-side={side}
+      aria-label="Passport details"
+    >
       <div className="page-head">
         <span className="document-title">Passport</span>
-        <span className="page-meta">P · DAN</span>
+        <span className="page-meta">P · DAN KEENAN</span>
       </div>
       {away && (
-        <div className="field" data-kind="live" data-stale={live.stale || undefined}>
+        <div
+          className="field"
+          data-kind="live"
+          data-stale={live.stale || undefined}
+        >
           <span className="field-label">
             <span className="live-dot" aria-hidden="true" />
             {live.stale
@@ -194,7 +260,7 @@ function DataPage({ summary, live, side }: { summary: PassportSummary; live: Liv
           </span>
           <a
             className="field-place"
-            href={`https://maps.apple.com/?q=${encodeURIComponent(`${live.city}, ${live.country}`)}`}
+            href={appleMaps(live.city, live.country)}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -245,7 +311,11 @@ function StampPage({ page, side }: { page: StampPageData; side: Side }) {
       {page.art && (
         <div
           className="ghost"
-          style={{ "--art": `url("/travel-landmarks/${page.art.toLowerCase()}.svg")` } as CSSProperties}
+          style={
+            {
+              "--art": `url("/travel-landmarks/${page.art.toLowerCase()}.svg")`,
+            } as CSSProperties
+          }
           aria-hidden="true"
         />
       )}
@@ -259,7 +329,11 @@ function StampPage({ page, side }: { page: StampPageData; side: Side }) {
       <div className="stamp-grid">
         {page.stamps.map((stamp) => (
           <div
-            key={stamp.upcoming ? `upcoming-${stamp.upcoming}` : `${stamp.code}${stamp.live ? "-live" : ""}`}
+            key={
+              stamp.upcoming
+                ? `upcoming-${stamp.upcoming}`
+                : `${stamp.code}${stamp.live ? "-live" : ""}`
+            }
             className="stamp-cell"
           >
             <StampMark stamp={stamp} />
@@ -277,12 +351,27 @@ const SWIPE = 40;
 /** Pointer travel before a drag starts. */
 const DRAG_START = 8;
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const ease = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 type Turn = { dir: 1 | -1; p: number; frame?: number | undefined };
-type Drag = { x: number; y: number; id: number; active: boolean; dx: number; t: number; speed: number };
+type Drag = {
+  x: number;
+  y: number;
+  id: number;
+  active: boolean;
+  dx: number;
+  t: number;
+  speed: number;
+};
 
-export default function PassportBook({ summary, live }: { summary: PassportSummary; live: Live | null }) {
+export default function PassportBook({
+  summary,
+  live,
+}: {
+  summary: PassportSummary;
+  live: Live | null;
+}) {
   const spread = useRef<HTMLDivElement>(null);
   const turnRef = useRef<Turn | null>(null);
   const drag = useRef<Drag | null>(null);
@@ -300,7 +389,8 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
   useLayoutEffect(() => {
     const element = spread.current;
     if (!element) return;
-    const measure = () => setPerView(element.clientWidth >= SPREAD_WIDTH ? 2 : 1);
+    const measure = () =>
+      setPerView(element.clientWidth >= SPREAD_WIDTH ? 2 : 1);
     measure();
     const observer = new ResizeObserver(() => {
       if (!turnRef.current) measure();
@@ -323,16 +413,33 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
       // The top sheet slides off left over the next one. 2D only: mobile Safari draws it reliably.
       const moving = turn ? start + (turn.dir === 1 ? 0 : -1) : -1;
       const under = turn ? start + (turn.dir === 1 ? 1 : 0) : -1;
-      element.querySelectorAll<HTMLElement>("[data-sheet]").forEach((sheet, index) => {
-        const isMoving = index === moving;
-        sheet.style.visibility = index === start || isMoving || index === under ? "visible" : "hidden";
-        sheet.style.zIndex = isMoving ? "3" : index === start && !turn ? "2" : index === under ? "1" : "0";
-        sheet.style.transform = isMoving
-          ? `translate3d(${(-o * 112).toFixed(2)}%, ${(-o * 10).toFixed(1)}px, 0) rotate(${(-o * 6).toFixed(2)}deg)`
-          : "";
-        sheet.style.setProperty("--lift", isMoving ? Math.min(1, o * 4).toFixed(3) : "0");
-        sheet.style.setProperty("--dim", index === under ? ((1 - o) * 0.3).toFixed(3) : "0");
-      });
+      element
+        .querySelectorAll<HTMLElement>("[data-sheet]")
+        .forEach((sheet, index) => {
+          const isMoving = index === moving;
+          sheet.style.visibility =
+            index === start || isMoving || index === under
+              ? "visible"
+              : "hidden";
+          sheet.style.zIndex = isMoving
+            ? "3"
+            : index === start && !turn
+              ? "2"
+              : index === under
+                ? "1"
+                : "0";
+          sheet.style.transform = isMoving
+            ? `translate3d(${(-o * 112).toFixed(2)}%, ${(-o * 10).toFixed(1)}px, 0) rotate(${(-o * 6).toFixed(2)}deg)`
+            : "";
+          sheet.style.setProperty(
+            "--lift",
+            isMoving ? Math.min(1, o * 4).toFixed(3) : "0",
+          );
+          sheet.style.setProperty(
+            "--dim",
+            index === under ? ((1 - o) * 0.3).toFixed(3) : "0",
+          );
+        });
       return;
     }
 
@@ -340,14 +447,21 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
     const cast = element.querySelector<HTMLElement>("[data-cast]");
     if (!leaf || !cast) return;
     leaf.style.transform = `rotateY(${(-180 * o).toFixed(2)}deg)`;
-    leaf.style.setProperty("--shade", (Math.sin(Math.PI * o) * 0.55).toFixed(3));
-    cast.style.setProperty("--cast", (Math.sin(Math.PI * Math.min(o, 0.5)) * (1 - o) * 0.9).toFixed(3));
+    leaf.style.setProperty(
+      "--shade",
+      (Math.sin(Math.PI * o) * 0.55).toFixed(3),
+    );
+    cast.style.setProperty(
+      "--cast",
+      (Math.sin(Math.PI * Math.min(o, 0.5)) * (1 - o) * 0.9).toFixed(3),
+    );
   }
 
   useLayoutEffect(paint);
 
   function begin(direction: 1 | -1) {
-    if (turnRef.current || (direction === 1 ? !canNext : !canPrev)) return false;
+    if (turnRef.current || (direction === 1 ? !canNext : !canPrev))
+      return false;
     turnRef.current = { dir: direction, p: 0 };
     setTurning(direction);
     return true;
@@ -358,7 +472,9 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
     if (!turn) return;
     if (turn.frame) cancelAnimationFrame(turn.frame);
     const from = turn.p;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const time = reduce ? 0 : duration * Math.abs(target - from) + 120;
     const began = performance.now();
     const step = (now: number) => {
@@ -418,7 +534,11 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
   );
 
   function pointerDown(event: PointerEvent) {
-    if (turnRef.current || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (
+      turnRef.current ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    )
+      return;
     drag.current = {
       x: event.clientX,
       y: event.clientY,
@@ -451,7 +571,8 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
     current.speed = current.speed * 0.4 + ((dx - current.dx) / elapsed) * 0.6;
     current.dx = dx;
     current.t = event.timeStamp;
-    const travel = (spread.current?.clientWidth ?? 1) * (perView === 2 ? 0.9 : 1.12);
+    const travel =
+      (spread.current?.clientWidth ?? 1) * (perView === 2 ? 0.9 : 1.12);
     turn.p = Math.max(0, Math.min(1, (turn.dir === 1 ? -dx : dx) / travel));
     paint();
   }
@@ -467,7 +588,8 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
   }
 
   function keys(event: KeyboardEvent) {
-    const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const direction =
+      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (!direction) return;
     event.preventDefault();
     flip(direction);
@@ -541,7 +663,10 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
   }
 
   const last = Math.min(total, start + perView);
-  const label = last > start + 1 ? `Pages ${start + 1}–${last} of ${total}` : `Page ${start + 1} of ${total}`;
+  const label =
+    last > start + 1
+      ? `Pages ${start + 1}–${last} of ${total}`
+      : `Page ${start + 1} of ${total}`;
 
   return (
     <div className="passport">
@@ -574,7 +699,10 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
         </button>
         <div className="dots" aria-hidden="true">
           {Array.from({ length: Math.ceil(total / perView) }, (_, index) => (
-            <span key={index} data-on={index === start / perView || undefined} />
+            <span
+              key={index}
+              data-on={index === start / perView || undefined}
+            />
           ))}
         </div>
         <button
@@ -594,7 +722,9 @@ export default function PassportBook({ summary, live }: { summary: PassportSumma
   );
 }
 
-const SKELETON_STAMPS = ["JP", "TH", "US", "ES", "DE", "AU"].map((code) => stampFor(code, ""));
+const SKELETON_STAMPS = ["JP", "TH", "US", "ES", "DE", "AU"].map((code) =>
+  stampFor(code, ""),
+);
 
 /** Placeholder book while the passport loads, with stamps pressing onto a blurred page. */
 export function PassportSkeleton({ children }: { children?: ReactNode }) {
@@ -605,7 +735,7 @@ export function PassportSkeleton({ children }: { children?: ReactNode }) {
           <section className="page" data-kind="data" data-side="left">
             <div className="page-head">
               <span className="document-title">Passport</span>
-              <span className="page-meta">P · DAN</span>
+              <span className="page-meta">P · DAN KEENAN</span>
             </div>
             <div className="field" data-kind="home">
               <span className="bone" style={{ width: "28%" }} />
@@ -615,7 +745,11 @@ export function PassportSkeleton({ children }: { children?: ReactNode }) {
               {[40, 55, 70, 60].map((width) => (
                 <div key={width}>
                   <span className="bone" style={{ width: "45%" }} />
-                  <span className="bone" data-big style={{ width: `${width}%` }} />
+                  <span
+                    className="bone"
+                    data-big
+                    style={{ width: `${width}%` }}
+                  />
                 </div>
               ))}
             </div>
@@ -630,7 +764,11 @@ export function PassportSkeleton({ children }: { children?: ReactNode }) {
             </div>
             <div className="stamp-grid" data-blurred>
               {SKELETON_STAMPS.map((stamp, index) => (
-                <div key={stamp.code} className="stamp-cell" style={{ "--i": index } as CSSProperties}>
+                <div
+                  key={stamp.code}
+                  className="stamp-cell"
+                  style={{ "--i": index } as CSSProperties}
+                >
                   <StampMark stamp={stamp} />
                 </div>
               ))}

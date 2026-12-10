@@ -1,85 +1,84 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { clockTime, relativeToReader, zoneName } from "../lib/sky";
 
-// Matches the scene-life animation in globals.css.
-const SCENE_MS = 7200;
-
-export default function Manchester() {
-  const [run, setRun] = useState(0);
-  const [active, setActive] = useState(false);
-  const beeRef = useRef<HTMLSpanElement>(null);
-  const sceneRef = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const bee = beeRef.current;
-    const trigger = bee?.parentElement;
-    const scene = sceneRef.current;
-    if (!bee || !trigger || !scene) return;
-
-    const city = scene.getBoundingClientRect();
-    const label = trigger.getBoundingClientRect();
-    const launchX = city.left + city.width * 0.53 - 50 - (label.left + label.width / 2);
-    const launchY = city.top + 40 - label.top;
-    const climbX = launchX * 0.55 + 18;
-    const climbY = launchY * 0.48;
-
-    const path = [
-      `M ${launchX} ${launchY}`,
-      `C ${launchX + 24} ${launchY - 9} ${climbX - 12} ${climbY + 33} ${climbX} ${climbY}`,
-      `C ${climbX + 12} ${climbY - 33} 50 0 24 -16`,
-      "C 11 -24 -22 -10 -32 -29",
-      "C -45 -54 -9 -62 13 -56",
-      "C 42 -48 50 -32 24 -16",
-      "C 11 -8 -2 -15 -14 -18",
-      "C -22 -20 -27 -15 -30 -16",
-    ];
-    bee.style.offsetPath = `path("${path.join(" ")}")`;
-  }, [active, run]);
-
-  // The scene plays once over the intro, then clears so the text stays readable.
+// The time there, to the second, while it's showing.
+function LocalTime({ id }: { id: string }) {
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    if (!active) return;
-    const timer = setTimeout(() => setActive(false), SCENE_MS);
-    return () => clearTimeout(timer);
-  }, [active, run]);
-
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   return (
     <>
-      <button
-        type="button"
-        className="place-trigger"
-        aria-pressed={active}
-        title="Manchester after rain"
-        onClick={() => {
-          setRun((n) => n + 1);
-          setActive(true);
-        }}
-      >
-        Manchester, UK
-        {active && <span key={run} ref={beeRef} aria-hidden="true" className="worker-bee" />}
-      </button>
-      {active && (
-        <span key={run} ref={sceneRef} aria-hidden="true" className="manchester-scene">
-          <span className="roofline" />
-          <span className="deansgate-towers">
-            <span className="deansgate-tower" />
-            <span className="deansgate-tower" />
-            <span className="deansgate-tower" />
-            <span className="deansgate-tower" />
-          </span>
-          <span className="etihad-stadium">
-            <span className="etihad-masts" />
-          </span>
-          <span className="tram-track" />
-          <span className="tram-run">
-            <span className="tram">
-              <span className="tram-car" />
-              <span className="tram-car" />
-            </span>
-          </span>
+      {/* on phones it's a sheet from the bottom, over a dimmed page */}
+      <span aria-hidden="true" className="glass-scrim" />
+      <span id={id} role="tooltip" className="glass-tip">
+        <span className="glass-place">Manchester, England</span>
+        <span className="glass-clock">
+          {clockTime(now)} {zoneName(now)}
         </span>
-      )}
+        <span className="glass-relative">{relativeToReader(now)}</span>
+      </span>
     </>
+  );
+}
+
+/** "Manchester, UK": hover, focus or tap it for the time there. */
+export default function Manchester() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const tipId = useId();
+  const swipeFrom = useRef<number | null>(null);
+
+  // A tap elsewhere, or Escape, closes it.
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const key = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+
+  return (
+    <span
+      ref={ref}
+      role="button"
+      tabIndex={0}
+      aria-expanded={open}
+      aria-describedby={open ? tipId : undefined}
+      className="place-trigger"
+      onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setOpen(false)}
+      onClick={() => setOpen((was) => !was)}
+      // keyboard focus only: a tap focuses too, and its click toggles
+      onFocus={(event) => event.currentTarget.matches(":focus-visible") && setOpen(true)}
+      onBlur={() => setOpen(false)}
+      // on the sheet, a swipe down puts it away
+      onTouchStart={(event) => (swipeFrom.current = event.touches[0]?.clientY ?? null)}
+      onTouchMove={(event) => {
+        const from = swipeFrom.current;
+        const y = event.touches[0]?.clientY;
+        if (from !== null && y !== undefined && y - from > 40) {
+          swipeFrom.current = null;
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        setOpen((was) => !was);
+      }}
+    >
+      Manchester, UK
+      {open && <LocalTime id={tipId} />}
+    </span>
   );
 }

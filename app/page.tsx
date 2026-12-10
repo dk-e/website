@@ -1,7 +1,9 @@
+import type React from "react";
 import { Link } from "next-view-transitions";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
 import Manchester from "../components/manchester";
+import ManchesterSky from "../components/sky/manchester-sky";
 import Music from "../components/music";
 import { ArrowUpRight } from "lucide-react";
 import Presence from "../components/presence";
@@ -24,8 +26,21 @@ export default function Home() {
 
   return (
     <div className="homepage">
-      <section className="relative isolate">
-        <h1 className="home-reveal">Hi, I’m Dan.</h1>
+      <ManchesterSky>
+        <h1 className="page-title home-reveal">
+          {/* hover, focus or tap and "Dan" spells itself out as "Daniel" */}
+          <span className="full-name" tabIndex={0} aria-label="Dan Keenan">
+            Dan
+            {["i", "e", "l"].map((letter, i) => (
+              <span key={letter} className="name-extra" aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>
+                {letter}
+              </span>
+            ))}{" "}
+            Keenan
+          </span>
+        </h1>
+      </ManchesterSky>
+      <section>
         <div className="space-y-3">
           <p className="intro-copy home-reveal home-reveal-first-line">
             I’m a {age} y/o cyber security student @{" "}
@@ -45,8 +60,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section
+        aria-label="Building"
+        className="home-reveal home-repositories space-y-4"
+      >
+        <h2 className="section-kicker">Building</h2>
+        <Suspense fallback={<RepositoryListPlaceholder />}>
+          <RepositoryList />
+        </Suspense>
+        <AllRepositoriesLink />
+      </section>
       <section className="home-writing space-y-3">
-        <h2 className="section-kicker home-reveal">Writing</h2>
+        <h2 className="section-kicker home-reveal">Blog</h2>
 
         <div className="home-writing-list">
           {posts.map((post) => (
@@ -68,21 +93,11 @@ export default function Home() {
 
         <Link
           href="/blog"
-          className="home-reveal home-writing-more group inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
+          className="more-link home-reveal home-writing-more group"
         >
           <span>All posts</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
-      </section>
-      <section
-        aria-label="Repositories"
-        className="home-reveal home-repositories space-y-4"
-      >
-        <h2 className="section-kicker">Repositories</h2>
-        <Suspense fallback={<RepositoryListPlaceholder />}>
-          <RepositoryList />
-        </Suspense>
-        <AllRepositoriesLink />
       </section>
       <Travel />
     </div>
