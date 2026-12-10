@@ -23,8 +23,10 @@ html {
   overflow-x: clip;
 }
 
+/* Selected text takes the hover accent, with dark text on it to stay readable. */
 ::selection {
-  @apply bg-zinc-300 text-zinc-950 dark:bg-accent/30 dark:text-zinc-50;
+  background: var(--color-accent);
+  color: var(--color-zinc-950);
 }
 
 .dark {
