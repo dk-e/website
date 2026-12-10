@@ -102,15 +102,20 @@ html {
   --stadium-blue: #6696b4;
   --stadium-steel: #718798;
   --tram-width: 86px;
+  /* Plays behind the intro text (the section is isolated, so z-index -1 stays above the page). */
   position: absolute;
-  inset: auto 0 -4.25rem;
+  inset: auto 0 -1.5rem;
   z-index: -1;
-  height: 4rem;
+  height: 4.5rem;
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 100%, #91abc72b, transparent 72%);
-  mask-image: linear-gradient(to right, transparent, black 9% 93%, transparent);
-  animation: scene-in .8s ease-out;
+  mask-image:
+    linear-gradient(to right, transparent, black 9% 93%, transparent),
+    linear-gradient(to bottom, transparent, black 45%);
+  mask-composite: intersect;
+  opacity: .75;
+  animation: scene-life 7.2s ease-in-out both;
 }
 
 .deansgate-towers {
@@ -288,7 +293,10 @@ html {
   from { transform: translateX(calc(-100% - var(--tram-width))); }
   to { transform: translateX(0); }
 }
-@keyframes scene-in { from { opacity: 0; } }
+@keyframes scene-life {
+  0%, 100% { opacity: 0; }
+  10%, 82% { opacity: .75; }
+}
 
 @media (prefers-color-scheme: dark) {
   .manchester-scene {
@@ -324,7 +332,6 @@ html {
 }
 .index-row:hover .index-title { text-decoration: underline; text-underline-offset: .23em; }
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
-.homepage > section:first-of-type + section { margin-top: 4.75rem; }
 .homepage h1 {
   font-size: clamp(2rem, 4.5vw, 2.625rem);
   font-weight: 600;

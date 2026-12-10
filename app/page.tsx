@@ -18,7 +18,8 @@ import {
 const LIVE_STATUS = ["/api/location", "/api/presence", "/api/spotify"];
 
 export default function Home() {
-  for (const href of LIVE_STATUS) preload(href, { as: "fetch", crossOrigin: "anonymous" });
+  for (const href of LIVE_STATUS)
+    preload(href, { as: "fetch", crossOrigin: "anonymous" });
   const posts = getBlogPosts().slice(0, 4);
 
   return (
@@ -33,14 +34,13 @@ export default function Home() {
             </a>
             , based in <Manchester />.
           </p>
-          <p className="intro-copy home-reveal home-reveal-second-line">
-            I’m interested in how the internet works behind the scenes. Sometimes it’s cybercrime that
-            catches my interest, sometimes it’s just a site that does something
-            clever. Away from the computer, I love to travel.
-          </p>
           <div className="home-live-status grid gap-1.5 pt-2">
-            <div className="min-h-5"><Presence /></div>
-            <div className="min-h-5"><Music /></div>
+            <div className="min-h-5">
+              <Presence />
+            </div>
+            <div className="min-h-5">
+              <Music />
+            </div>
           </div>
         </div>
       </section>
@@ -50,7 +50,11 @@ export default function Home() {
 
         <div className="home-writing-list">
           {posts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`} className="home-reveal block">
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="home-reveal block"
+            >
               <div className="index-row">
                 <p className="index-title">{post.metadata.title}</p>
                 <span className="index-leader" aria-hidden="true" />
@@ -70,7 +74,10 @@ export default function Home() {
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </section>
-      <section aria-label="Repositories" className="home-reveal home-repositories space-y-4">
+      <section
+        aria-label="Repositories"
+        className="home-reveal home-repositories space-y-4"
+      >
         <h2 className="section-kicker">Repositories</h2>
         <Suspense fallback={<RepositoryListPlaceholder />}>
           <RepositoryList />
