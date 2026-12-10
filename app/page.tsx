@@ -26,7 +26,7 @@ export default function Home() {
   return (
     <div className="homepage">
       <ManchesterSky />
-      <section className="relative isolate">
+      <section>
         <h1 className="home-reveal">Hi, I’m Dan.</h1>
         <div className="space-y-3">
           <p className="intro-copy home-reveal home-reveal-first-line">

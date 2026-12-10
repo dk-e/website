@@ -1,25 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import SkyDial from "./dial";
 import { startSky } from "./renderer";
-import { dateAtHour, FAIR_WEATHER, formatHour, localHour, skyAt, type Weather, zoneName } from "../../lib/sky";
+import { useClock } from "./use-clock";
+import { dateAtHour, FAIR_WEATHER, localHour, skyAt, type Weather } from "../../lib/sky";
 
 const fetcher = (url: string) => fetch(url).then((response) => response.json());
-
-// The clock, ticking every 15 s; null while rendering on the server.
-const TICK_MS = 15_000;
-const subscribe = (onTick: () => void) => {
-  const id = setInterval(onTick, TICK_MS);
-  return () => clearInterval(id);
-};
-const useTick = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => Math.floor(Date.now() / TICK_MS),
-    () => null,
-  );
 
 const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value * 255)).join(",")})`;
 
@@ -29,7 +17,7 @@ const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value 
  * the viaduct. Hover to bring it up, and turn the dial to see another time.
  */
 export default function ManchesterSky() {
-  const tick = useTick();
+  const now = useClock();
   const [hour, setHour] = useState<number | null>(null);
   const [hovering, setHovering] = useState(false);
   const [dialOpen, setDialOpen] = useState(false);
@@ -113,13 +101,10 @@ export default function ManchesterSky() {
     };
   }, [dialOpen]);
 
-  const now = tick === null ? null : new Date();
   const shown = now && (hour === null ? now : dateAtHour(hour, now));
   const sky = shown && skyAt(shown);
   // Dusk and night are the best of it: show them in full.
   const vivid = !!sky && sky.night > 0.15;
-  const time = !now ? "--:--" : formatHour(hour ?? localHour(now));
-  const live = hour === null;
   const fallback = sky ? `linear-gradient(to bottom, ${rgb(sky.top)}, ${rgb(sky.horizon)} 70%, ${rgb(sky.shade)})` : undefined;
 
   return (
@@ -141,18 +126,8 @@ export default function ManchesterSky() {
         <div className="sky-grain absolute -inset-1/2" />
       </div>
 
-      {/* holds the page's place under the sky, with where and when in the corner */}
-      <div className="relative flex h-[calc(var(--sky-h)-5.5rem)] items-end justify-end">
-        <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-zinc-500 tabular-nums transition-colors duration-700 group-data-open/sky:text-zinc-700 dark:group-data-open/sky:text-zinc-300">
-          <span className="relative flex size-1.5">
-            {live && <span className="absolute inset-0 animate-ping rounded-full bg-red-500 opacity-60 motion-reduce:animate-none" />}
-            <span className={`relative size-1.5 rounded-full ${live ? "bg-red-500" : "bg-zinc-400"}`} />
-          </span>
-          Manchester · {time}
-          {now && ` ${zoneName(now)}`}
-          {weather.label && ` · ${weather.label}`}
-        </span>
-      </div>
+      {/* holds the page's place under the sky: the heading starts where it fades out */}
+      <div className="h-[calc(var(--sky-h)*0.86-4rem)]" />
 
       <div className="pointer-events-none absolute left-1/2 top-[-4rem] z-10 w-[min(100vw,calc(var(--sky-h)*4.5))] -translate-x-1/2">
         <div ref={dialRef} data-dial className="absolute left-3 top-3">
