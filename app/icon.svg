@@ -1,42 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
-<clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cbff"/><stop offset="1" stop-color="#a3aef3"/></linearGradient>
 <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b404b"/><stop offset=".5" stop-color="#15171c"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
-<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5439"/><stop offset="1" stop-color="#4f3423"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d573b"/><stop offset="1" stop-color="#4c3222"/></linearGradient>
+<linearGradient id="lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e4ea"/><stop offset="1" stop-color="#a2a6b0"/></linearGradient>
+<radialGradient id="glow" cx="0" cy="1" r="1"><stop offset="0" stop-color="#b4befe" stop-opacity=".45"/><stop offset=".6" stop-color="#b4befe" stop-opacity="0"/></radialGradient>
 <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>
+<clipPath id="face"><path id="fp" d="M20.6 26c0-7 5.4-11 12.4-11s12 4 12 11v7c0 8-5.2 13.6-12 13.6-6.8 0-12.4-5.6-12.4-13.6z"/></clipPath>
 </defs>
-<g clip-path="url(#tile)">
-<rect width="64" height="64" fill="url(#bg)"/>
-<!-- hoodie, tee -->
-<path d="M4 64c1.5-8.5 8-12.5 17-14h22c9 1.5 15.5 5.5 17 14z" fill="#2a2225"/>
-<path d="M26 50l6 7.5 6-7.5z" fill="#f4f1ec"/>
-<path d="M22.5 50c2.4 4 5.8 6.6 9.5 8 3.7-1.4 7.1-4 9.5-8" fill="none" stroke="#17121a" stroke-width="1.8"/>
-<path d="M32 57.6V64" stroke="#463a3f" stroke-width="1.1"/>
+<!-- hoodie, shoulders turned a little -->
+<path d="M8 64c1.4-8.6 7.6-13 16.4-14.4h20.6c8.6 1.2 14.4 5.4 16 14.4z" fill="#2e2528" stroke="#6b5a61" stroke-width="1"/>
+<path d="M25.6 49.6l5.6 7.2 5.6-7.2z" fill="#f4f1ec"/>
+<path d="M22.6 49.8c2.4 3.8 5.4 6.2 8.6 7.6 3.2-1.4 6.2-3.8 8.6-7.6" fill="none" stroke="#17121a" stroke-width="1.7"/>
 <!-- neck -->
-<path d="M26.6 42h10.8v8.6c-1.6 1.8-3.6 2.7-5.4 2.7s-3.8-.9-5.4-2.7z" fill="#dea286"/>
-<!-- ears -->
-<ellipse cx="18.4" cy="31.5" rx="2.6" ry="4" fill="#ea9a82"/>
-<ellipse cx="45.6" cy="31.5" rx="2.6" ry="4" fill="#ea9a82"/>
-<!-- face: long, narrowing to the chin -->
-<path d="M19.6 25c0-7 5.4-11 12.4-11s12.4 4 12.4 11v7.4c0 8-5.4 14-12.4 14s-12.4-6-12.4-14z" fill="#f3c6aa"/>
-<!-- stubble: a soft shadow over the lip and chin -->
-<g fill="#9a7058" opacity=".38" filter="url(#soft)">
-<path d="M27.4 36.2c1.6-1.2 3.2-1.4 4.6-.8 1.4-.6 3-.4 4.6.8-.4 1-1.2 1.2-2 .9-.9-.4-1.8-.4-2.6-.2-.8-.2-1.7-.2-2.6.2-.8.3-1.6.1-2-.9z"/>
-<path d="M28.6 41.4c1 .5 2.2.7 3.4.7s2.4-.2 3.4-.7c-.2 2.6-1.6 4.2-3.4 4.2s-3.2-1.6-3.4-4.2z"/>
+<path d="M26.4 42h10.6v8c-1.6 1.8-3.6 2.6-5.3 2.6s-3.7-.8-5.3-2.6z" fill="#dc9f84"/>
+<!-- near ear only -->
+<ellipse cx="45" cy="31.6" rx="2.6" ry="4" fill="#e8977f"/>
+<path d="M44.8 30c.9.4 1.3 1.5 1.1 2.6" fill="none" stroke="#c97a64" stroke-width=".8" stroke-linecap="round"/>
+<!-- face -->
+<use href="#fp" fill="#f2c4a8"/>
+<g clip-path="url(#face)"><rect x="18" y="14" width="30" height="34" fill="url(#glow)"/></g>
+<!-- nose, pointing toward the laptop -->
+<path d="M26.6 31.6c-.8 1.6-1.4 3-1.2 3.8.2.6 1 .8 2 .6" fill="none" stroke="#c98d72" stroke-width="1" stroke-linecap="round"/>
+<!-- stubble -->
+<g fill="#9a7058" opacity=".36" filter="url(#soft)">
+<path d="M24.4 37.6c1.4-.9 2.8-1.1 4-.6 1.2-.5 2.6-.3 4 .6-.3 1-1 1.2-1.8.9-.8-.4-1.5-.4-2.2-.2-.7-.2-1.4-.2-2.2.2-.8.3-1.5.1-1.8-.9z"/>
+<path d="M25 42.4c1 .5 2.2.7 3.4.7s2.4-.2 3.4-.7c-.2 2.4-1.6 4-3.4 4s-3.2-1.6-3.4-4z"/>
 </g>
 <!-- smirk -->
-<path d="M28.8 38.8c1.2.7 2.4 1 3.6.9 1-.1 1.9-.5 2.6-1.3" fill="none" stroke="#a5604c" stroke-width="1" stroke-linecap="round"/>
-<!-- sunglasses: clear frame, dark lenses -->
-<path d="M18.6 27.6H45.4" stroke="#c2c6cc" stroke-width="1.3"/>
-<rect x="20.4" y="26" width="10.6" height="6.8" rx="1.8" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
-<rect x="33" y="26" width="10.6" height="6.8" rx="1.8" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
-<path d="M22.4 27.8h3M35 27.8h3" stroke="#b4befe" stroke-width="1" stroke-linecap="round"/>
-<!-- hair: a tousled mop, swept up and over -->
-<path fill="url(#hair)" d="M18.2 27c-1.6-4.6-1-9.4 1.8-12.6-.8-2.6.6-5 2.8-5.4.8-2.8 3.6-4.2 6.2-3.2 2.2-2 5.4-2 7.6-.2 2.6-1 5.6.4 6.2 3 2.8.6 4.4 3.4 3.4 6.2 2.2 3 2.2 7.2.2 12.2-.6-2.8-1.6-5-3-6.4l-1.2 1.4c-.6-1.4-1.4-2.4-2.6-3l-.6 1.8c-1.4-1.2-3.4-1.8-5.4-1.6l-.2 1.4c-1.4-.8-3.4-1-5.2-.6l-.4 1.4c-1.8-.4-3.6 0-5 1l.2-1.6c-1.6 1.4-2.6 3.4-3 6l-.6.2z"/>
-<g fill="none" stroke="#a37a59" stroke-width="1.1" stroke-linecap="round">
-<path d="M22.6 12c1.6-1.8 4-2.4 6-1.6"/><path d="M30.4 8.2c2.2-.8 4.6-.4 6.2 1"/><path d="M38.6 10.6c2 .4 3.4 1.8 3.8 3.6"/>
-<path d="M25 16.6c1.8-1.6 4.2-2 6.2-1.2"/><path d="M33.6 14.4c1.8 0 3.4 1 4 2.4"/><path d="M20.4 19.6c.6-1.6 1.6-2.8 3-3.4"/><path d="M41.8 17.6c1 .8 1.6 2 1.8 3.2"/>
+<path d="M25 39.8c1.1.7 2.2 1 3.4.9 1-.1 1.9-.5 2.6-1.2" fill="none" stroke="#a5604c" stroke-width="1" stroke-linecap="round"/>
+<!-- sunglasses, turned: far lens narrower, frame arm to the ear -->
+<path d="M20.4 28h1.4M28.6 28h3.4M42.6 28.2l2.4.6" stroke="#c2c6cc" stroke-width="1.2"/>
+<rect x="21.4" y="26" width="7.4" height="6.6" rx="1.6" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
+<rect x="31.6" y="26" width="11" height="6.8" rx="1.8" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
+<path d="M22.8 31h3M33.4 31.2h4" stroke="#b4befe" stroke-width=".9" stroke-linecap="round"/>
+<!-- sideburns: hair meets the face at the temples -->
+<path d="M41.8 20.6c2.4.2 4.2 1.8 4.6 4l-.6 5.4c-1.4-.2-2.6-1-3.4-2.2z" fill="#5a3c28"/>
+<path d="M21.8 21.4c-1.6.4-2.6 1.6-2.8 3.2l.2 5.2c.8-.2 1.6-.8 2-1.6z" fill="#5a3c28"/>
+<!-- hair -->
+<path fill="url(#hair)" d="M19 27c-1.6-4.6-1-9.4 1.8-12.6-.8-2.6.6-5 2.8-5.4.8-2.8 3.6-4.2 6.2-3.2 2.2-2 5.4-2 7.6-.2 2.6-1 5.6.4 6.2 3 2.8.6 4.4 3.4 3.4 6.2 2.2 3 2.2 7.2.2 12.2-.6-2.8-1.6-5-3-6.4l-1.2 1.4c-.6-1.4-1.4-2.4-2.6-3l-.6 1.8c-1.4-1.2-3.4-1.8-5.4-1.6l-.2 1.4c-1.4-.8-3.4-1-5.2-.6l-.4 1.4c-1.8-.4-3.6 0-5 1l.2-1.6c-1.6 1.4-2.6 3.4-3 6l-.6.2z"/>
+<g fill="none" stroke="#a87e5c" stroke-width="1.1" stroke-linecap="round">
+<path d="M23.4 12c1.6-1.8 4-2.4 6-1.6"/><path d="M31.2 8.2c2.2-.8 4.6-.4 6.2 1"/><path d="M39.4 10.6c2 .4 3.4 1.8 3.8 3.6"/>
+<path d="M25.8 16.6c1.8-1.6 4.2-2 6.2-1.2"/><path d="M34.4 14.4c1.8 0 3.4 1 4 2.4"/><path d="M21.2 19.6c.6-1.6 1.6-2.8 3-3.4"/><path d="M42.6 17.6c1 .8 1.6 2 1.8 3.2"/>
 </g>
-</g>
+<!-- laptop: we see the back of the lid, screen facing him -->
+<path d="M.5 50.5 17.5 46.2l1.6 17.8H1.6z" fill="url(#lid)"/>
+<path d="M.5 50.5 17.5 46.2" stroke="#f4f5f8" stroke-width=".8" stroke-linecap="round"/>
+<path d="M17.5 46.2l1.6 17.8" stroke="#b4befe" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="9.4" cy="56" r="1.5" fill="#fafbfc" opacity=".9"/>
 </svg>
