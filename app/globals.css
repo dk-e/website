@@ -80,14 +80,14 @@ html {
          dark:text-zinc-100 dark:decoration-zinc-500 dark:hover:text-accent dark:hover:decoration-accent;
 }
 
-/* Type, in three steps, all IBM Plex Sans semibold with the same open tracking:
-   .page-title for a page's name ("Dan Keenan", "Blog", a post's title),
-   .section-kicker for a section on it, and .more-link for "All …" and "Back". */
+/* Type, in three steps: .page-title for a page's name ("Dan Keenan", "Blog", a post's
+   title), .section-kicker for a quiet grey label over each section ("BUILDING"),
+   and .more-link for "All …" and "Back". */
 .page-title {
   @apply text-lg font-semibold leading-tight tracking-[0.03em] text-zinc-900 dark:text-zinc-50;
 }
 .section-kicker {
-  @apply text-base font-semibold leading-tight tracking-[0.03em] text-zinc-900 dark:text-zinc-50;
+  @apply text-xs font-medium uppercase leading-tight tracking-[0.14em] text-zinc-500;
 }
 .more-link {
   @apply inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors
@@ -304,10 +304,10 @@ html {
 
 .repo-caption { flex: 0 1 auto; min-width: 0; color: var(--muted); text-align: right; text-wrap: balance; }
 @media (max-width: 480px) {
-  .repo-list { min-block-size: 17.63rem; }
-  .repo-row { flex-direction: column; gap: .12rem; padding-block: .55rem; }
+  .repo-list { min-block-size: 15.96rem; }
+  .repo-row { flex-direction: column; gap: .05rem; padding-block: .4rem; }
   .repo-row .index-leader { display: none; }
-  .repo-caption { text-align: left; text-wrap: pretty; font-size: .9rem; }
+  .repo-caption { text-align: left; text-wrap: pretty; font-size: .875rem; color: var(--color-zinc-500); }
 }
 
 /* Travel passport, printed in the site's own ink: paper close to the page, a faint
