@@ -1,3 +1,4 @@
+import type React from "react";
 import { Link } from "next-view-transitions";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
@@ -26,7 +27,18 @@ export default function Home() {
   return (
     <div className="homepage">
       <ManchesterSky>
-        <h1 className="page-title home-reveal">Dan Keenan</h1>
+        <h1 className="page-title home-reveal">
+          {/* hover, focus or tap and "Dan" spells itself out as "Daniel" */}
+          <span className="full-name" tabIndex={0} aria-label="Dan Keenan">
+            Dan
+            {["i", "e", "l"].map((letter, i) => (
+              <span key={letter} className="name-extra" aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>
+                {letter}
+              </span>
+            ))}{" "}
+            Keenan
+          </span>
+        </h1>
       </ManchesterSky>
       <section>
         <div className="space-y-3">

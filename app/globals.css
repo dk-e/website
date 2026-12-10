@@ -93,6 +93,28 @@ html {
 }
 
 
+/* "Dan" grows into "Daniel" a letter at a time, pushing "Keenan" along, and shrinks back
+   in reverse when the pointer leaves. */
+.full-name { outline: none; cursor: default; }
+.name-extra {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  vertical-align: bottom;
+  transition: max-width 160ms ease, opacity 120ms ease;
+  transition-delay: calc((2 - var(--i)) * 45ms);
+}
+.full-name:hover .name-extra,
+.full-name:focus .name-extra {
+  max-width: .7em;
+  opacity: 1;
+  transition-delay: calc(var(--i) * 55ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-extra { transition: none; }
+}
+
 /* "Manchester": hover, focus or tap for the time there */
 .place-trigger {
   position: relative;
