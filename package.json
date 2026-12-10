@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "bun --bun next start",
     "lint": "eslint .",
-    "travel:password": "bun scripts/travel-password.ts",
-    "test": "bun test"
+    "travel:password": "bun scripts/travel-password.ts"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",
