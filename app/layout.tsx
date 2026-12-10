@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 // Dark only: tints the browser's own toolbars to match.
-export const viewport: Viewport = { themeColor: "#1e1e2e", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" };
 
 export default function RootLayout({
   children,
