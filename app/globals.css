@@ -253,6 +253,18 @@ html {
 .index-row:focus-visible .index-title { color: var(--color-accent); }
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
 .intro-copy { line-height: 1.65; color: var(--muted); }
+
+/* Live status lines: a 16px icon column (status dot or album cover), then the text. */
+.live-line { display: flex; align-items: center; gap: .625rem; min-width: 0; font-size: .875rem; color: var(--color-zinc-500); }
+.dark .live-line { color: var(--color-zinc-400); }
+.live-icon { display: flex; width: 1rem; flex: none; justify-content: center; }
+.live-art { display: block; width: 1rem; height: 1rem; border-radius: 3px; background: var(--color-zinc-800); box-shadow: 0 0 0 1px rgb(255 255 255 / .08); object-fit: cover; }
+.status-dot { position: relative; width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-zinc-500); }
+.status-dot-online { background: var(--color-emerald-400); }
+.status-dot-idle { background: var(--color-amber-400); }
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot-online::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: live-ring 1.8s ease-out infinite; }
+}
 .index-row { display: flex; align-items: baseline; gap: .65rem; padding: .38rem 0; }
 .index-title { overflow-wrap: anywhere; }
 .repo-row .index-title { flex-shrink: 0; }

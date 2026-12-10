@@ -7,11 +7,7 @@ type Presence = { status: "online" | "idle" | "offline"; app: string | null; las
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 const relative = new Intl.RelativeTimeFormat("en", { style: "long" });
 
-const statusClass = {
-  online: "text-emerald-800/80 dark:text-emerald-400/70",
-  idle: "text-amber-800/80 dark:text-amber-400/70",
-  offline: "",
-};
+const label = { online: "Online", idle: "Away", offline: "Offline" };
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -33,11 +29,18 @@ export default function Presence() {
   if (!data) return null;
   const { status, app, lastSeen } = data;
 
+  const detail =
+    status === "online" && app ? `in ${app}` : status === "offline" && lastSeen ? `last online ${ago(lastSeen)}` : null;
+
   return (
-    <p className="text-sm text-zinc-400">
-      I&apos;m currently <span className={statusClass[status]}>{status}</span>
-      {status === "online" && app && <> in {app}</>}
-      {status === "offline" && lastSeen && <>, last online {ago(lastSeen)}</>}.
+    <p className="live-line">
+      <span className="live-icon">
+        <span className={`status-dot status-dot-${status}`} />
+      </span>
+      <span className="truncate">
+        <span className="text-zinc-900 dark:text-zinc-100">{label[status]}</span>
+        {detail && <> · {detail}</>}
+      </span>
     </p>
   );
 }
