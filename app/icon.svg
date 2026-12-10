@@ -1,26 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
-<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c25"/><stop offset="1" stop-color="#0b0b0f"/></linearGradient>
-<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40404d"/><stop offset="1" stop-color="#18181e"/></linearGradient>
-<filter id="glow" x="-100%" y="-300%" width="300%" height="700%"><feGaussianBlur stdDeviation="1.2"/></filter>
-<clipPath id="c"><rect x="12" y="4" width="40" height="56" rx="7"/></clipPath>
+<clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cbff"/><stop offset="1" stop-color="#a3aef3"/></linearGradient>
+<linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b404b"/><stop offset=".5" stop-color="#15171c"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5439"/><stop offset="1" stop-color="#4f3423"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>
 </defs>
-<g transform="translate(32 32) scale(1.075 1.07) translate(-32 -32)">
-<rect x="12" y="4" width="40" height="56" rx="7" fill="url(#card)"/>
-<g clip-path="url(#c)">
-<path d="M32 14c-8 0-12.6 8-12.6 18 0 4 1 7 2.6 9.2C15.6 43.6 12.4 48.5 11.4 60h41.2c-1-11.5-4.2-16.4-10.6-18.8 1.6-2.2 2.6-5.2 2.6-9.2 0-10-4.6-18-12.6-18z" fill="url(#hood)"/>
-<path d="M32 21c-4.8 0-7.6 4.8-7.6 10.9 0 3.8 1.7 6.9 4 8h7.2c2.3-1.1 4-4.2 4-8 0-6.1-2.8-10.9-7.6-10.9z" fill="#040406"/>
-<g fill="#c4ccff">
-<path d="M26.8 29.8l4.6 1v1.6l-4.6-.7z" filter="url(#glow)"/>
-<path d="M37.2 29.8l-4.6 1v1.6l4.6-.7z" filter="url(#glow)"/>
-<path d="M26.8 29.8l4.6 1v1.6l-4.6-.7z"/>
-<path d="M37.2 29.8l-4.6 1v1.6l4.6-.7z"/>
+<g clip-path="url(#tile)">
+<rect width="64" height="64" fill="url(#bg)"/>
+<!-- hoodie, tee -->
+<path d="M4 64c1.5-8.5 8-12.5 17-14h22c9 1.5 15.5 5.5 17 14z" fill="#2a2225"/>
+<path d="M26 50l6 7.5 6-7.5z" fill="#f4f1ec"/>
+<path d="M22.5 50c2.4 4 5.8 6.6 9.5 8 3.7-1.4 7.1-4 9.5-8" fill="none" stroke="#17121a" stroke-width="1.8"/>
+<path d="M32 57.6V64" stroke="#463a3f" stroke-width="1.1"/>
+<!-- neck -->
+<path d="M26.6 42h10.8v8.6c-1.6 1.8-3.6 2.7-5.4 2.7s-3.8-.9-5.4-2.7z" fill="#dea286"/>
+<!-- ears -->
+<ellipse cx="18.4" cy="31.5" rx="2.6" ry="4" fill="#ea9a82"/>
+<ellipse cx="45.6" cy="31.5" rx="2.6" ry="4" fill="#ea9a82"/>
+<!-- face: long, narrowing to the chin -->
+<path d="M19.6 25c0-7 5.4-11 12.4-11s12.4 4 12.4 11v7.4c0 8-5.4 14-12.4 14s-12.4-6-12.4-14z" fill="#f3c6aa"/>
+<!-- stubble: a soft shadow over the lip and chin -->
+<g fill="#9a7058" opacity=".38" filter="url(#soft)">
+<path d="M27.4 36.2c1.6-1.2 3.2-1.4 4.6-.8 1.4-.6 3-.4 4.6.8-.4 1-1.2 1.2-2 .9-.9-.4-1.8-.4-2.6-.2-.8-.2-1.7-.2-2.6.2-.8.3-1.6.1-2-.9z"/>
+<path d="M28.6 41.4c1 .5 2.2.7 3.4.7s2.4-.2 3.4-.7c-.2 2.6-1.6 4.2-3.4 4.2s-3.2-1.6-3.4-4.2z"/>
 </g>
+<!-- smirk -->
+<path d="M28.8 38.8c1.2.7 2.4 1 3.6.9 1-.1 1.9-.5 2.6-1.3" fill="none" stroke="#a5604c" stroke-width="1" stroke-linecap="round"/>
+<!-- sunglasses: clear frame, dark lenses -->
+<path d="M18.6 27.6H45.4" stroke="#c2c6cc" stroke-width="1.3"/>
+<rect x="20.4" y="26" width="10.6" height="6.8" rx="1.8" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
+<rect x="33" y="26" width="10.6" height="6.8" rx="1.8" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
+<path d="M22.4 27.8h3M35 27.8h3" stroke="#b4befe" stroke-width="1" stroke-linecap="round"/>
+<!-- hair: a tousled mop, swept up and over -->
+<path fill="url(#hair)" d="M18.2 27c-1.6-4.6-1-9.4 1.8-12.6-.8-2.6.6-5 2.8-5.4.8-2.8 3.6-4.2 6.2-3.2 2.2-2 5.4-2 7.6-.2 2.6-1 5.6.4 6.2 3 2.8.6 4.4 3.4 3.4 6.2 2.2 3 2.2 7.2.2 12.2-.6-2.8-1.6-5-3-6.4l-1.2 1.4c-.6-1.4-1.4-2.4-2.6-3l-.6 1.8c-1.4-1.2-3.4-1.8-5.4-1.6l-.2 1.4c-1.4-.8-3.4-1-5.2-.6l-.4 1.4c-1.8-.4-3.6 0-5 1l.2-1.6c-1.6 1.4-2.6 3.4-3 6l-.6.2z"/>
+<g fill="none" stroke="#a37a59" stroke-width="1.1" stroke-linecap="round">
+<path d="M22.6 12c1.6-1.8 4-2.4 6-1.6"/><path d="M30.4 8.2c2.2-.8 4.6-.4 6.2 1"/><path d="M38.6 10.6c2 .4 3.4 1.8 3.8 3.6"/>
+<path d="M25 16.6c1.8-1.6 4.2-2 6.2-1.2"/><path d="M33.6 14.4c1.8 0 3.4 1 4 2.4"/><path d="M20.4 19.6c.6-1.6 1.6-2.8 3-3.4"/><path d="M41.8 17.6c1 .8 1.6 2 1.8 3.2"/>
 </g>
-<g font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" font-weight="700" font-size="9" fill="#b4befe" text-anchor="middle">
-<text x="18.6" y="14.2">D</text>
-<text transform="translate(45.4 49.8) rotate(180)">D</text>
-</g>
-<rect x="12.6" y="4.6" width="38.8" height="54.8" rx="6.4" fill="none" stroke="#b4befe" stroke-opacity=".75" stroke-width="1.2"/>
 </g>
 </svg>
