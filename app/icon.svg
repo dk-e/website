@@ -1,50 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs>
-<linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b404b"/><stop offset=".5" stop-color="#15171c"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
-<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d573b"/><stop offset="1" stop-color="#4c3222"/></linearGradient>
-<linearGradient id="lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e4ea"/><stop offset="1" stop-color="#a2a6b0"/></linearGradient>
-<radialGradient id="glow" cx="0" cy="1" r="1"><stop offset="0" stop-color="#b4befe" stop-opacity=".45"/><stop offset=".6" stop-color="#b4befe" stop-opacity="0"/></radialGradient>
-<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>
-<clipPath id="face"><path id="fp" d="M20.6 26c0-7 5.4-11 12.4-11s12 4 12 11v7c0 8-5.2 13.6-12 13.6-6.8 0-12.4-5.6-12.4-13.6z"/></clipPath>
-</defs>
-<!-- hoodie, shoulders turned a little -->
-<path d="M8 64c1.4-8.6 7.6-13 16.4-14.4h20.6c8.6 1.2 14.4 5.4 16 14.4z" fill="#2e2528" stroke="#6b5a61" stroke-width="1"/>
-<path d="M25.6 49.6l5.6 7.2 5.6-7.2z" fill="#f4f1ec"/>
-<path d="M22.6 49.8c2.4 3.8 5.4 6.2 8.6 7.6 3.2-1.4 6.2-3.8 8.6-7.6" fill="none" stroke="#17121a" stroke-width="1.7"/>
-<!-- neck -->
-<path d="M26.4 42h10.6v8c-1.6 1.8-3.6 2.6-5.3 2.6s-3.7-.8-5.3-2.6z" fill="#dc9f84"/>
-<!-- near ear only -->
-<ellipse cx="45" cy="31.6" rx="2.6" ry="4" fill="#e8977f"/>
-<path d="M44.8 30c.9.4 1.3 1.5 1.1 2.6" fill="none" stroke="#c97a64" stroke-width=".8" stroke-linecap="round"/>
-<!-- face -->
-<use href="#fp" fill="#f2c4a8"/>
-<g clip-path="url(#face)"><rect x="18" y="14" width="30" height="34" fill="url(#glow)"/></g>
-<!-- nose, pointing toward the laptop -->
-<path d="M26.6 31.6c-.8 1.6-1.4 3-1.2 3.8.2.6 1 .8 2 .6" fill="none" stroke="#c98d72" stroke-width="1" stroke-linecap="round"/>
-<!-- stubble -->
-<g fill="#9a7058" opacity=".36" filter="url(#soft)">
-<path d="M24.4 37.6c1.4-.9 2.8-1.1 4-.6 1.2-.5 2.6-.3 4 .6-.3 1-1 1.2-1.8.9-.8-.4-1.5-.4-2.2-.2-.7-.2-1.4-.2-2.2.2-.8.3-1.5.1-1.8-.9z"/>
-<path d="M25 42.4c1 .5 2.2.7 3.4.7s2.4-.2 3.4-.7c-.2 2.4-1.6 4-3.4 4s-3.2-1.6-3.4-4z"/>
-</g>
-<!-- smirk -->
-<path d="M25 39.8c1.1.7 2.2 1 3.4.9 1-.1 1.9-.5 2.6-1.2" fill="none" stroke="#a5604c" stroke-width="1" stroke-linecap="round"/>
-<!-- sunglasses, turned: far lens narrower, frame arm to the ear -->
-<path d="M20.4 28h1.4M28.6 28h3.4M42.6 28.2l2.4.6" stroke="#c2c6cc" stroke-width="1.2"/>
-<rect x="21.4" y="26" width="7.4" height="6.6" rx="1.6" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
-<rect x="31.6" y="26" width="11" height="6.8" rx="1.8" fill="url(#lens)" stroke="#d3d6dc" stroke-width="1"/>
-<path d="M22.8 31h3M33.4 31.2h4" stroke="#b4befe" stroke-width=".9" stroke-linecap="round"/>
-<!-- sideburns: hair meets the face at the temples -->
-<path d="M41.8 20.6c2.4.2 4.2 1.8 4.6 4l-.6 5.4c-1.4-.2-2.6-1-3.4-2.2z" fill="#5a3c28"/>
-<path d="M21.8 21.4c-1.6.4-2.6 1.6-2.8 3.2l.2 5.2c.8-.2 1.6-.8 2-1.6z" fill="#5a3c28"/>
-<!-- hair -->
-<path fill="url(#hair)" d="M19 27c-1.6-4.6-1-9.4 1.8-12.6-.8-2.6.6-5 2.8-5.4.8-2.8 3.6-4.2 6.2-3.2 2.2-2 5.4-2 7.6-.2 2.6-1 5.6.4 6.2 3 2.8.6 4.4 3.4 3.4 6.2 2.2 3 2.2 7.2.2 12.2-.6-2.8-1.6-5-3-6.4l-1.2 1.4c-.6-1.4-1.4-2.4-2.6-3l-.6 1.8c-1.4-1.2-3.4-1.8-5.4-1.6l-.2 1.4c-1.4-.8-3.4-1-5.2-.6l-.4 1.4c-1.8-.4-3.6 0-5 1l.2-1.6c-1.6 1.4-2.6 3.4-3 6l-.6.2z"/>
-<g fill="none" stroke="#a87e5c" stroke-width="1.1" stroke-linecap="round">
-<path d="M23.4 12c1.6-1.8 4-2.4 6-1.6"/><path d="M31.2 8.2c2.2-.8 4.6-.4 6.2 1"/><path d="M39.4 10.6c2 .4 3.4 1.8 3.8 3.6"/>
-<path d="M25.8 16.6c1.8-1.6 4.2-2 6.2-1.2"/><path d="M34.4 14.4c1.8 0 3.4 1 4 2.4"/><path d="M21.2 19.6c.6-1.6 1.6-2.8 3-3.4"/><path d="M42.6 17.6c1 .8 1.6 2 1.8 3.2"/>
-</g>
-<!-- laptop: we see the back of the lid, screen facing him -->
-<path d="M.5 50.5 17.5 46.2l1.6 17.8H1.6z" fill="url(#lid)"/>
-<path d="M.5 50.5 17.5 46.2" stroke="#f4f5f8" stroke-width=".8" stroke-linecap="round"/>
-<path d="M17.5 46.2l1.6 17.8" stroke="#b4befe" stroke-width="1.4" stroke-linecap="round"/>
-<circle cx="9.4" cy="56" r="1.5" fill="#fafbfc" opacity=".9"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="s"/>
+<feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 3.55" result="m"/>
+<feComposite in="d" in2="m" operator="in"/></filter></defs><g transform="rotate(-8 32 32)" filter="url(#ink)"><rect x="5" y="14" width="54" height="36" rx="4" fill="#b4befe"/><path d="M14.39 40L14.39 21L21.55 21Q23.42 21 24.98 21.60Q26.53 22.20 27.62 23.38Q28.70 24.57 29.30 26.35Q29.90 28.13 29.90 30.50L29.90 30.50Q29.90 32.87 29.30 34.65Q28.70 36.43 27.62 37.62Q26.53 38.80 24.98 39.40Q23.42 40 21.55 40L21.55 40L14.39 40ZM18.52 36.33L21.55 36.33Q23.40 36.33 24.46 35.29Q25.52 34.26 25.52 31.97L25.52 31.97L25.52 29.03Q25.52 26.74 24.46 25.71Q23.40 24.67 21.55 24.67L21.55 24.67L18.52 24.67L18.52 36.33ZM46.51 40L41.47 31.72L39.00 34.72L39.00 40L34.86 40L34.86 21L39.00 21L39.00 30.04L39.16 30.04L41.86 26.36L46.13 21L50.81 21L44.41 28.81L51.38 40L46.51 40Z" fill="#0b0b0f"/><rect x="5" y="44.5" width="54" height="1.6" fill="#0b0b0f" opacity=".55"/></g></svg>
