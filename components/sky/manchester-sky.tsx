@@ -116,7 +116,7 @@ export default function ManchesterSky() {
       <div
         ref={bannerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[-4rem] h-(--sky-h) w-[min(100vw,calc(var(--sky-h)*4.5))] -translate-x-1/2 overflow-hidden opacity-70 transition-opacity duration-700 ease-out [mask-image:linear-gradient(to_bottom,#000_62%,transparent_90%)] group-data-open/sky:opacity-100 group-data-vivid/sky:opacity-100 motion-reduce:transition-none min-[100rem]:[mask-image:linear-gradient(to_bottom,#000_62%,transparent_90%),linear-gradient(to_right,transparent,#000_10%_90%,transparent)] min-[100rem]:[mask-composite:intersect]"
+        className="sky-banner sky-frame pointer-events-none absolute left-1/2 top-[-4rem] h-(--sky-h) -translate-x-1/2 overflow-hidden"
       >
         <div className="absolute inset-0" style={{ background: fallback }} />
         <canvas
@@ -126,10 +126,11 @@ export default function ManchesterSky() {
         <div className="sky-grain absolute -inset-1/2" />
       </div>
 
-      {/* holds the page's place under the sky: the heading starts where it fades out */}
-      <div className="h-[calc(var(--sky-h)*0.86-4rem)]" />
+      {/* holds the page's place under the sky: below its edge in light mode,
+          where it fades out in dark */}
+      <div className="h-[calc(var(--sky-h)-1.5rem)] dark:h-[calc(var(--sky-h)*0.86-4rem)]" />
 
-      <div className="pointer-events-none absolute left-1/2 top-[-4rem] z-10 w-[min(100vw,calc(var(--sky-h)*4.5))] -translate-x-1/2">
+      <div className="sky-frame pointer-events-none absolute left-1/2 top-[-4rem] z-10 -translate-x-1/2">
         <div ref={dialRef} data-dial className="absolute left-3 top-3">
           <button
             ref={dialButtonRef}
