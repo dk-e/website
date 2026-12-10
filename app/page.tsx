@@ -1,5 +1,5 @@
 import type React from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
 import Manchester from "../components/manchester";

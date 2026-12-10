@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { Undo2 } from "lucide-react";
 
 export default function BackLink({ href }: { href: string }) {
