@@ -1,25 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
-import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
+import { Karla } from "next/font/google";
 import Footer from "../components/footer";
 import "./globals.css";
 
-const sans = IBM_Plex_Sans({
+// Karla, as on phin.jp: one variable font for everything; code uses the system mono.
+const sans = Karla({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-sans",
-});
-
-const serif = IBM_Plex_Serif({
-  subsets: ["latin"],
-  weight: ["600"],
-  variable: "--font-plex-serif",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-plex-mono",
+  variable: "--font-karla",
 });
 
 export const metadata: Metadata = {
@@ -45,7 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} ${serif.variable} ${mono.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
+      className={`dark ${sans.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
     >
       {/* 8.5rem = mt-10 + mb-24 */}
       <body className="mx-4 mb-24 mt-10 flex min-h-[calc(100dvh-8.5rem)] max-w-3xl flex-col antialiased lg:mx-auto">

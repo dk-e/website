@@ -34,7 +34,7 @@ export default function Presence() {
   const { status, app, lastSeen } = data;
 
   return (
-    <p className="text-sm text-zinc-500">
+    <p className="text-sm text-zinc-400">
       I&apos;m currently <span className={statusClass[status]}>{status}</span>
       {status === "online" && app && <> in {app}</>}
       {status === "offline" && lastSeen && <>, last online {ago(lastSeen)}</>}.

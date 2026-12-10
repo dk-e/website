@@ -32,7 +32,12 @@ export default function Home() {
           <span className="full-name" tabIndex={0} aria-label="Dan Keenan">
             Dan
             {["i", "e", "l"].map((letter, i) => (
-              <span key={letter} className="name-extra" aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>
+              <span
+                key={letter}
+                className="name-extra"
+                aria-hidden="true"
+                style={{ "--i": i } as React.CSSProperties}
+              >
                 {letter}
               </span>
             ))}{" "}
@@ -43,11 +48,7 @@ export default function Home() {
       <section>
         <div className="space-y-3">
           <p className="intro-copy home-reveal home-reveal-first-line">
-            I’m a {age} y/o cyber security student @{" "}
-            <a className="link-underline" href="https://www.mmu.ac.uk/">
-              MMU
-            </a>
-            , based in <Manchester />.
+            I’m a {age} y/o cyber security student & developer based in <Manchester />.
           </p>
           <div className="home-live-status grid gap-1.5 pt-2">
             <div className="min-h-5">

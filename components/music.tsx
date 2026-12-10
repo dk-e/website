@@ -14,7 +14,7 @@ export default function Music() {
   if (!data?.isPlaying) return null;
 
   return (
-    <p className="text-sm text-zinc-500">
+    <p className="text-sm text-zinc-400">
       Listening to{" "}
       {data.trackUrl ? (
         <a href={data.trackUrl} target="_blank" rel="noopener noreferrer" className="link-underline">

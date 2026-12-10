@@ -11,9 +11,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html {
@@ -265,7 +264,9 @@ html {
   transform: translateY(-.12em);
 }
 .dark {
-  .homepage { --muted: #c0beb8; }
+  .homepage { --muted: var(--color-zinc-400); }
+  /* the intro reads in the page's near-white, like phin.jp */
+  .intro-copy { color: var(--color-zinc-100); }
 }
 @media (max-width: 480px) {
   .index-leader { background: none; }
@@ -552,7 +553,7 @@ html {
     color: var(--muted);
   }
   .document-title {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: .95rem;
     font-weight: 600;
     color: var(--heading);
@@ -583,7 +584,7 @@ html {
   .field[data-kind="live"][data-stale] .field-label { color: var(--stale); }
   .field[data-kind="home"] .field-label { color: var(--home); }
   .field-place {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: 1.3rem;
     font-weight: 600;
     line-height: 1.2;

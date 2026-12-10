@@ -38,7 +38,8 @@ export default function Manchester() {
     const outside = (event: PointerEvent) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false);
     };
-    const key = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const key = (event: KeyboardEvent) =>
+      event.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", key);
     return () => {
@@ -56,13 +57,19 @@ export default function Manchester() {
       aria-describedby={open ? tipId : undefined}
       className="place-trigger"
       onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(true)}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setOpen(false)}
+      onPointerLeave={(event) =>
+        event.pointerType === "mouse" && setOpen(false)
+      }
       onClick={() => setOpen((was) => !was)}
       // keyboard focus only: a tap focuses too, and its click toggles
-      onFocus={(event) => event.currentTarget.matches(":focus-visible") && setOpen(true)}
+      onFocus={(event) =>
+        event.currentTarget.matches(":focus-visible") && setOpen(true)
+      }
       onBlur={() => setOpen(false)}
       // on the sheet, a swipe down puts it away
-      onTouchStart={(event) => (swipeFrom.current = event.touches[0]?.clientY ?? null)}
+      onTouchStart={(event) =>
+        (swipeFrom.current = event.touches[0]?.clientY ?? null)
+      }
       onTouchMove={(event) => {
         const from = swipeFrom.current;
         const y = event.touches[0]?.clientY;
@@ -77,7 +84,7 @@ export default function Manchester() {
         setOpen((was) => !was);
       }}
     >
-      Manchester, UK
+      Manchester
       {open && <LocalTime id={tipId} />}
     </span>
   );
