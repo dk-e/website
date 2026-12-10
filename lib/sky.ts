@@ -21,7 +21,7 @@ const DAY_MS = 86_400_000;
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const SYNODIC_DAYS = 29.530588;
 
-export type Rgb = [number, number, number];
+type Rgb = [number, number, number];
 
 export type Weather = {
   /** 0 clear … 1 overcast */
@@ -74,7 +74,7 @@ export function moonPhase(date: Date) {
  * Roughly where the moon is: it trails the sun by its phase, and swings to
  * the other side of the equator when full (high in winter, low in summer).
  */
-export function moonAt(date: Date) {
+function moonAt(date: Date) {
   const sun = sunAt(date);
   const phase = moonPhase(date);
   const angle = phase * 2 * Math.PI;
@@ -128,7 +128,7 @@ export function clockTime(date = new Date()) {
 }
 
 /** How far Manchester's clocks are ahead of the reader's, in hours. */
-export function hoursAhead(date = new Date()) {
+function hoursAhead(date = new Date()) {
   const here = date.getHours() + date.getMinutes() / 60;
   const there = Math.floor(localHour(date) * 60) / 60;
   return Math.round(((there - here + 36) % 24 - 12) * 4) / 4;

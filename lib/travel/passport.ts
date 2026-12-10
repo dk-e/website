@@ -17,7 +17,7 @@ function normalize(text: string) {
     .trim();
 }
 
-export function hash(text: string) {
+function hash(text: string) {
   let value = 2166136261;
   for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
   return value >>> 0;

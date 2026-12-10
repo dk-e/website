@@ -3,7 +3,7 @@
  * published as that city, so suburbs and neighbouring boroughs (Salford,
  * Westminster, Shibuya…) read as the place people know.
  */
-export type Metro = {
+type Metro = {
   city: string;
   country: string;
   latitude: number;

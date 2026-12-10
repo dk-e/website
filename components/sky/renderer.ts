@@ -1,7 +1,7 @@
 import { BUILDINGS, FRAGMENT, VERTEX } from "./shader";
 import { FAIR_WEATHER, skyAt, VIEW, type Weather } from "../../lib/sky";
 
-export type SkyInput = { date: () => Date; weather: () => Weather };
+type SkyInput = { date: () => Date; weather: () => Weather };
 
 const FRAME_MS = 1000 / 30;
 

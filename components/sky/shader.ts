@@ -4,7 +4,7 @@
  * drawing is 1600 × 400, and the city stands on y = 300.
  */
 
-export const KIND = {
+const KIND = {
   glass: 0,
   deansgate: 1,
   beetham: 2,

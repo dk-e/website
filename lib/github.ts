@@ -1,6 +1,6 @@
 export const githubUsername = "dk-e";
 
-export const pinnedRepository: string | null = "website";
+const pinnedRepository: string | null = "website";
 
 type Repository = {
   name: string;
