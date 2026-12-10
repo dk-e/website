@@ -151,8 +151,58 @@ html {
   }
   .glass-tip::before { opacity: .45; }
 }
+.glass-place { display: block; font-size: .95rem; font-weight: 500; letter-spacing: -.01em; }
+.glass-clock {
+  display: block;
+  margin-top: .25rem;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
+}
+.glass-relative { display: block; margin-top: .25rem; font-size: .8rem; opacity: .6; }
+.glass-scrim { display: none; }
+
+/* Phones: a big sheet from the bottom, in reach of a thumb, the page dimmed behind */
+@media (hover: none) and (max-width: 40rem) {
+  .glass-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(0 0 0 / .45);
+  }
+  .glass-tip {
+    position: fixed;
+    inset: auto .75rem calc(.75rem + env(safe-area-inset-bottom));
+    z-index: 50;
+    min-width: 0;
+    padding: 1.6rem 1.75rem 1.7rem;
+    border-radius: 2rem;
+    translate: none;
+    transform-origin: 50% 100%;
+    pointer-events: auto;
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+  }
+  .glass-place { font-size: 1.15rem; }
+  .glass-clock { margin-top: .4rem; font-size: 1.6rem; }
+  .glass-relative { margin-top: .4rem; font-size: 1rem; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .glass-tip { animation: glass-in .32s cubic-bezier(.2, .9, .3, 1.2); }
+  @media (hover: none) and (max-width: 40rem) {
+    .glass-tip { animation: sheet-in .38s cubic-bezier(.2, .9, .3, 1.05); }
+    .glass-scrim { animation: scrim-in .25s ease-out; }
+  }
+}
+@keyframes sheet-in {
+  from { translate: 0 calc(100% + 1rem); }
+}
+@keyframes scrim-in {
+  from { opacity: 0; }
 }
 @keyframes glass-in {
   from { opacity: 0; scale: .92; filter: blur(4px); translate: -50% 4px; }

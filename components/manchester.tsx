@@ -11,13 +11,17 @@ function LocalTime({ id }: { id: string }) {
     return () => clearInterval(timer);
   }, []);
   return (
-    <span id={id} role="tooltip" className="glass-tip">
-      <span className="block text-[0.95rem] font-medium tracking-tight">Manchester, England</span>
-      <span className="mt-1 block font-mono text-[1.05rem] font-medium tabular-nums tracking-wide">
-        {clockTime(now)} {zoneName(now)}
+    <>
+      {/* on phones it's a sheet from the bottom, over a dimmed page */}
+      <span aria-hidden="true" className="glass-scrim" />
+      <span id={id} role="tooltip" className="glass-tip">
+        <span className="glass-place">Manchester, England</span>
+        <span className="glass-clock">
+          {clockTime(now)} {zoneName(now)}
+        </span>
+        <span className="glass-relative">{relativeToReader(now)}</span>
       </span>
-      <span className="mt-1 block text-[0.8rem] opacity-60">{relativeToReader(now)}</span>
-    </span>
+    </>
   );
 }
 
@@ -26,6 +30,7 @@ export default function Manchester() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const tipId = useId();
+  const swipeFrom = useRef<number | null>(null);
 
   // A tap elsewhere, or Escape, closes it.
   useEffect(() => {
@@ -56,6 +61,16 @@ export default function Manchester() {
       // keyboard focus only: a tap focuses too, and its click toggles
       onFocus={(event) => event.currentTarget.matches(":focus-visible") && setOpen(true)}
       onBlur={() => setOpen(false)}
+      // on the sheet, a swipe down puts it away
+      onTouchStart={(event) => (swipeFrom.current = event.touches[0]?.clientY ?? null)}
+      onTouchMove={(event) => {
+        const from = swipeFrom.current;
+        const y = event.touches[0]?.clientY;
+        if (from !== null && y !== undefined && y - from > 40) {
+          swipeFrom.current = null;
+          setOpen(false);
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
