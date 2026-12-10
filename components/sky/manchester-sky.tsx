@@ -16,7 +16,7 @@ const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value 
  * or moon where they really are, today's weather, trams and trains along
  * the viaduct. Hover to bring it up, and turn the dial to see another time.
  */
-export default function ManchesterSky() {
+export default function ManchesterSky({ children }: { children?: React.ReactNode }) {
   const now = useClock();
   const [hour, setHour] = useState<number | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -125,6 +125,9 @@ export default function ManchesterSky() {
         />
         <div className="sky-grain absolute -inset-1/2" />
       </div>
+
+      {/* the page's header, over the top of the sky */}
+      <header className="absolute inset-x-0 top-0 z-[5] [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">{children}</header>
 
       {/* holds the page's place under the sky: below its edge in light mode,
           where it fades out in dark */}

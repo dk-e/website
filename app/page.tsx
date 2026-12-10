@@ -25,9 +25,10 @@ export default function Home() {
 
   return (
     <div className="homepage">
-      <ManchesterSky />
+      <ManchesterSky>
+        <h1 className="home-reveal font-semibold leading-tight tracking-[0.03em] text-zinc-50">Dan Keenan</h1>
+      </ManchesterSky>
       <section>
-        <h1 className="home-reveal">Hi, I’m Dan.</h1>
         <div className="space-y-3">
           <p className="intro-copy home-reveal home-reveal-first-line">
             I’m a {age} y/o cyber security student @{" "}

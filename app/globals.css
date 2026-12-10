@@ -216,13 +216,6 @@ html {
 }
 .index-row:hover .index-title { text-decoration: underline; text-underline-offset: .23em; }
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
-.homepage h1 {
-  font-size: clamp(2rem, 4.5vw, 2.625rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -.045em;
-  margin-bottom: 1rem;
-}
 .homepage h2.section-kicker {
   color: inherit;
   font-size: 1.375rem;

@@ -24,10 +24,10 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://dann.my"),
-  title: { default: "Dan", template: "%s | Dan" },
+  title: { default: "Dan Keenan", template: "%s | Dan Keenan" },
   description: "Cyber security student.",
   openGraph: {
-    siteName: "Dan",
+    siteName: "Dan Keenan",
     locale: "en_GB",
     type: "website",
   },
@@ -37,7 +37,11 @@ export const metadata: Metadata = {
 // Dark only: tints the browser's own toolbars to match.
 export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <ViewTransitions>
       <html
