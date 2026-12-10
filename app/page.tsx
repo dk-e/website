@@ -48,8 +48,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section
+        aria-label="Building"
+        className="home-reveal home-repositories space-y-4"
+      >
+        <h2 className="section-kicker">Building</h2>
+        <Suspense fallback={<RepositoryListPlaceholder />}>
+          <RepositoryList />
+        </Suspense>
+        <AllRepositoriesLink />
+      </section>
       <section className="home-writing space-y-3">
-        <h2 className="section-kicker home-reveal">Writing</h2>
+        <h2 className="section-kicker home-reveal">Blog</h2>
 
         <div className="home-writing-list">
           {posts.map((post) => (
@@ -76,16 +86,6 @@ export default function Home() {
           <span>All posts</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
-      </section>
-      <section
-        aria-label="Repositories"
-        className="home-reveal home-repositories space-y-4"
-      >
-        <h2 className="section-kicker">Repositories</h2>
-        <Suspense fallback={<RepositoryListPlaceholder />}>
-          <RepositoryList />
-        </Suspense>
-        <AllRepositoriesLink />
       </section>
       <Travel />
     </div>

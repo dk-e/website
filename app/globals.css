@@ -217,16 +217,18 @@ html {
 .index-row:hover .index-title { text-decoration: underline; text-underline-offset: .23em; }
 .homepage > section + section { margin-top: clamp(2.25rem, 5vw, 3.6rem); scroll-margin-top: 1.5rem; }
 .homepage h2.section-kicker {
-  color: inherit;
-  font-size: 1.375rem;
+  /* the same face as "Dan Keenan" over the sky */
+  color: var(--color-zinc-50);
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -.025em;
+  letter-spacing: .03em;
   text-transform: none;
 }
 .intro-copy { line-height: 1.65; color: var(--muted); }
 .index-row { display: flex; align-items: baseline; gap: .65rem; padding: .38rem 0; }
 .index-title { overflow-wrap: anywhere; }
+.repo-row .index-title { flex-shrink: 0; }
 .index-leader { min-width: .65rem; flex: 1; height: 1px; background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 5px); }
 .dark {
   .homepage { --muted: #c0beb8; }
@@ -252,13 +254,13 @@ html {
 
   .home-reveal-first-line { --home-delay: 60ms; }
   .home-reveal-second-line { --home-delay: 120ms; }
-  .home-writing { --home-delay: 180ms; }
-  .home-writing-list > :nth-child(1) { --home-delay: 225ms; }
-  .home-writing-list > :nth-child(2) { --home-delay: 270ms; }
-  .home-writing-list > :nth-child(3) { --home-delay: 315ms; }
-  .home-writing-list > :nth-child(4) { --home-delay: 360ms; }
-  .home-writing-more { --home-delay: 405ms; }
-  .home-repositories { --home-delay: 450ms; }
+  .home-repositories { --home-delay: 180ms; }
+  .home-writing { --home-delay: 270ms; }
+  .home-writing-list > :nth-child(1) { --home-delay: 315ms; }
+  .home-writing-list > :nth-child(2) { --home-delay: 360ms; }
+  .home-writing-list > :nth-child(3) { --home-delay: 405ms; }
+  .home-writing-list > :nth-child(4) { --home-delay: 450ms; }
+  .home-writing-more { --home-delay: 495ms; }
   .home-travel { --home-delay: 510ms; }
 
   .home-live-status p,
@@ -282,12 +284,12 @@ html {
   background: radial-gradient(circle, var(--rule) 1px, transparent 1.2px) left center / 6px 3px repeat-x;
   transform: translateY(-.12em);
 }
-.repo-caption { max-width: 66%; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.repo-caption { flex: 0 1 auto; min-width: 0; color: var(--muted); text-align: right; text-wrap: balance; }
 @media (max-width: 480px) {
   .repo-list { min-block-size: 12.21rem; }
   .repo-row { flex-direction: column; gap: .12rem; padding-block: .55rem; }
   .repo-row .index-leader { display: none; }
-  .repo-caption { max-width: 100%; text-align: left; font-size: .9rem; }
+  .repo-caption { text-align: left; text-wrap: pretty; font-size: .9rem; }
 }
 
 /* Travel passport, printed in the site's own ink: paper close to the page, a faint

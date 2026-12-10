@@ -49,7 +49,7 @@ export default function RootLayout({
         className={`dark ${sans.variable} ${serif.variable} ${mono.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
       >
         {/* 8.5rem = mt-10 + mb-24 */}
-        <body className="mx-4 mb-24 mt-10 flex min-h-[calc(100dvh-8.5rem)] max-w-2xl flex-col antialiased lg:mx-auto">
+        <body className="mx-4 mb-24 mt-10 flex min-h-[calc(100dvh-8.5rem)] max-w-3xl flex-col antialiased lg:mx-auto">
           <main className="mt-6 flex min-w-0 flex-auto flex-col px-2 md:px-0">
             {children}
             <Footer />

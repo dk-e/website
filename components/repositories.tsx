@@ -42,7 +42,7 @@ export async function RepositoryList() {
             {(captions.has(repo.name) || repo.description) && (
               <>
                 <span className="index-leader" aria-hidden="true" />
-                <span className="repo-caption">{captions.get(repo.name) ?? repo.description}</span>
+                <span className="repo-caption">{(captions.get(repo.name) ?? repo.description)?.replace(/\.$/, "")}</span>
               </>
             )}
           </a>
