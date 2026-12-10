@@ -285,7 +285,6 @@ html {
   }
 
   .home-reveal-first-line { --home-delay: 60ms; }
-  .home-reveal-second-line { --home-delay: 120ms; }
   .home-repositories { --home-delay: 180ms; }
   .home-writing { --home-delay: 270ms; }
   .home-writing-list > :nth-child(1) { --home-delay: 315ms; }
@@ -339,9 +338,7 @@ html {
   --home: #52525b;
   --blend: multiply;
   --stamp-opacity: .78;
-  --glow: none;
   --on-ink: #fbfbfa;
-  --confetti: 0;
   /* brick, slate, stone, moss, ochre, plum: real inks, not highlighters */
   --ink-0: #9b4434;
   --ink-1: #3f5d7a;
@@ -380,9 +377,7 @@ html {
     --home: #d4d4d8;
     --blend: normal;
     --stamp-opacity: .9;
-    --glow: none;
     --on-ink: #131315;
-    --confetti: 0;
     --ink-0: #e98d72;
     --ink-1: #80a9e6;
     --ink-2: #b4befe;
@@ -540,18 +535,6 @@ html {
     opacity: var(--ghost-opacity);
     pointer-events: none;
   }
-  .page > .confetti {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: var(--confetti);
-    pointer-events: none;
-    fill: none;
-    stroke-width: 1;
-    stroke-linecap: round;
-    stroke-opacity: .75;
-  }
 
   .page-head {
     display: flex;
@@ -701,7 +684,6 @@ html {
     text-transform: uppercase;
     mix-blend-mode: var(--blend);
     opacity: var(--stamp-opacity);
-    filter: var(--glow);
     &[data-shape="oval"] { aspect-ratio: 1.55; border-radius: 50%; }
     &[data-shape="ring"] {
       width: min(6.5rem, 100%);

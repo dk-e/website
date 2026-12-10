@@ -18,7 +18,6 @@ import { countryByCode } from "../lib/travel/model";
 import {
   CONTINENT_TOTAL,
   HOME,
-  hash,
   machineLines,
   stampFor,
   stampPages,
@@ -156,42 +155,6 @@ function StampMark({ stamp }: { stamp: Stamp }) {
   );
 }
 
-/** Nine seeded flecks, so a page always gets the same ones. */
-function flecks(seed: string) {
-  let value = hash(seed);
-  const random = () =>
-    ((value = Math.imul(value ^ (value >>> 15), 2246822507) >>> 0) % 1000) /
-    1000;
-  return Array.from({ length: 9 }, () => ({
-    x: 4 + random() * 92,
-    y: 8 + random() * 86,
-    turn: random() * 360,
-    ink: Math.floor(random() * 6),
-  }));
-}
-
-/** Ink flecks over a stamp page, shown in dark mode only. */
-function Confetti({ seed }: { seed: string }) {
-  return (
-    <svg
-      className="confetti"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {flecks(seed).map(({ x, y, turn, ink }, index) => (
-        <path
-          key={index}
-          d="M0 0q3 -2 7 -1"
-          style={{ stroke: `var(--ink-${ink})` }}
-          transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(0)}) scale(.9)`}
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </svg>
-  );
-}
-
 type Side = "left" | "right" | undefined;
 
 /** Opens the place in Apple Maps (and in the browser off Apple devices). */
@@ -319,7 +282,6 @@ function StampPage({ page, side }: { page: StampPageData; side: Side }) {
           aria-hidden="true"
         />
       )}
-      <Confetti seed={`${page.continent}${page.part}`} />
       <div className="page-head">
         <span className="page-meta">
           {page.continent} · {page.count}
