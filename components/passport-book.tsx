@@ -194,6 +194,11 @@ function Confetti({ seed }: { seed: string }) {
 
 type Side = "left" | "right" | undefined;
 
+/** Opens the place in Apple Maps (and in the browser off Apple devices). */
+function appleMaps(city: string, country: string) {
+  return `https://maps.apple.com/?q=${encodeURIComponent(`${city}, ${country}`)}`;
+}
+
 function HomeField({ here }: { here: boolean }) {
   return (
     <div className="field" data-kind="home" data-here={here || undefined}>
@@ -201,9 +206,9 @@ function HomeField({ here }: { here: boolean }) {
         <House size={12} strokeWidth={2.4} aria-hidden="true" /> Home
       </span>
       <div className="home-row">
-        <span className="field-place" data-small>
+        <a className="field-place" data-small href={appleMaps(HOME.city, HOME.country)} target="_blank" rel="noopener noreferrer">
           {HOME.city}
-        </span>
+        </a>
         {here ? (
           <span className="here-now">
             <span className="live-dot" aria-hidden="true" /> Here now
@@ -255,7 +260,7 @@ function DataPage({
           </span>
           <a
             className="field-place"
-            href={`https://maps.apple.com/?q=${encodeURIComponent(`${live.city}, ${live.country}`)}`}
+            href={appleMaps(live.city, live.country)}
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -584,7 +584,8 @@ html {
     overflow-wrap: anywhere;
     &[data-small] { font-size: 1.05rem; }
   }
-  a.field-place:hover { text-decoration: underline; text-underline-offset: .15em; }
+  a.field-place { transition: color 150ms ease; }
+  a.field-place:hover, a.field-place:focus-visible { color: var(--color-accent); text-decoration: underline; text-underline-offset: .15em; }
   .home-row {
     display: flex;
     align-items: baseline;
