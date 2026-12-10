@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import { ViewTransitions } from "next-view-transitions";
 import Footer from "../components/footer";
@@ -34,12 +34,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary", creator: "@lootings" },
 };
 
+// Dark only: tints the browser's own toolbars to match.
+export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ViewTransitions>
       <html
         lang="en"
-        className={`${sans.variable} ${serif.variable} ${mono.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
+        className={`dark ${sans.variable} ${serif.variable} ${mono.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
       >
         {/* 8.5rem = mt-10 + mb-24 */}
         <body className="mx-4 mb-24 mt-10 flex min-h-[calc(100dvh-8.5rem)] max-w-2xl flex-col antialiased lg:mx-auto">
