@@ -1,8 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+// Matches the scene-life animation in globals.css.
+const SCENE_MS = 7200;
 
 export default function Manchester() {
+  const [run, setRun] = useState(0);
   const [active, setActive] = useState(false);
   const beeRef = useRef<HTMLSpanElement>(null);
   const sceneRef = useRef<HTMLSpanElement>(null);
@@ -31,7 +35,14 @@ export default function Manchester() {
       "C -22 -20 -27 -15 -30 -16",
     ];
     bee.style.offsetPath = `path("${path.join(" ")}")`;
-  }, [active]);
+  }, [active, run]);
+
+  // The scene plays once over the intro, then clears so the text stays readable.
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(() => setActive(false), SCENE_MS);
+    return () => clearTimeout(timer);
+  }, [active, run]);
 
   return (
     <>
@@ -40,13 +51,16 @@ export default function Manchester() {
         className="place-trigger"
         aria-pressed={active}
         title="Manchester after rain"
-        onClick={() => setActive((wasActive) => !wasActive)}
+        onClick={() => {
+          setRun((n) => n + 1);
+          setActive(true);
+        }}
       >
         Manchester, UK
-        {active && <span ref={beeRef} aria-hidden="true" className="worker-bee" />}
+        {active && <span key={run} ref={beeRef} aria-hidden="true" className="worker-bee" />}
       </button>
       {active && (
-        <span ref={sceneRef} aria-hidden="true" className="manchester-scene">
+        <span key={run} ref={sceneRef} aria-hidden="true" className="manchester-scene">
           <span className="roofline" />
           <span className="deansgate-towers">
             <span className="deansgate-tower" />
