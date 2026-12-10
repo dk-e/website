@@ -1,7 +1,7 @@
 import { Children, createElement, isValidElement } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { codeToHtml } from "shiki";
 
 function Anchor({ href = "", ...props }: ComponentProps<"a">) {

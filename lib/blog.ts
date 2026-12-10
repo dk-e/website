@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export type Post = {
+type Post = {
   slug: string;
   content: string;
   metadata: { title: string; description: string; date: string };

@@ -75,7 +75,7 @@ export function currentVisitDate(now = new Date()) {
 }
 
 /** How far ahead a planned trip can be dated. */
-export const UPCOMING_YEARS = 5;
+const UPCOMING_YEARS = 5;
 
 export function latestAllowedDate(today = currentVisitDate()) {
   return `${Number(today.slice(0, 4)) + UPCOMING_YEARS}${today.slice(4)}`;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import BackLink from "../../components/back-link";
 import { formatDate, getBlogPosts } from "../../lib/blog";
 
