@@ -1,6 +1,6 @@
 import type { RedisClient } from "bun";
 
-// Upstash's REST token is also the TCP password. REST is the non-Bun fallback.
+// Upstash's REST token is also the TCP password.
 
 export function redisConfigured() {
   return Boolean(
@@ -18,30 +18,12 @@ function tcpUrl() {
 
 let client: RedisClient | null = null;
 
-function bunClient() {
-  if (typeof Bun === "undefined") return null;
+function tcpClient() {
   client ??= new Bun.RedisClient(tcpUrl(), {
     connectionTimeout: 5_000,
     enableOfflineQueue: true,
   });
   return client;
-}
-
-async function viaRest(command: (string | number)[]) {
-  const response = await fetch(process.env.UPSTASH_REDIS_REST_URL!, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(command),
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new Error("Redis is unavailable.");
-  const body = await response.json();
-  if (body.error) throw new Error("Redis rejected the request.");
-  return body.result;
 }
 
 function timeout(ms: number) {
@@ -53,13 +35,10 @@ function timeout(ms: number) {
 export async function redis(command: (string | number)[]): Promise<unknown> {
   if (!redisConfigured()) throw new Error("Redis is not configured.");
 
-  const tcp = bunClient();
-  if (!tcp) return viaRest(command);
-
   const [name, ...args] = command;
   try {
     return await Promise.race([
-      tcp.send(String(name), args.map(String)),
+      tcpClient().send(String(name), args.map(String)),
       timeout(8000),
     ]);
   } catch {

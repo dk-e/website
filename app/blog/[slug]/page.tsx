@@ -6,12 +6,12 @@ import { MDX } from "./mdx";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getBlogPosts().map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getBlogPosts()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = getBlogPost((await params).slug);
+  const post = await getBlogPost((await params).slug);
   if (!post) return {};
   const { title, description, date } = post.metadata;
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Post({ params }: Props) {
-  const post = getBlogPost((await params).slug);
+  const post = await getBlogPost((await params).slug);
   if (!post) notFound();
   const { title, description, date } = post.metadata;
 

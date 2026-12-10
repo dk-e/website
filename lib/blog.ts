@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 
 type Post = {
   slug: string;
@@ -7,10 +5,10 @@ type Post = {
   metadata: { title: string; description: string; date: string };
 };
 
-const dir = path.join(process.cwd(), "posts");
+const dir = `${process.cwd()}/posts`;
 
-function parse(file: string): Post {
-  const raw = fs.readFileSync(path.join(dir, file), "utf-8");
+async function parse(file: string): Promise<Post> {
+  const raw = await Bun.file(`${dir}/${file}`).text();
   const match = /^---\s*([\s\S]*?)\s*---/.exec(raw);
   if (!match?.[1]) throw new Error(`Missing front matter in posts/${file}`);
 
@@ -22,22 +20,20 @@ function parse(file: string): Post {
   }
 
   return {
-    slug: path.basename(file, ".mdx"),
+    slug: file.slice(0, -".mdx".length),
     content: raw.slice(match[0].length).trim(),
     metadata: metadata as Post["metadata"],
   };
 }
 
-export function getBlogPosts(): Post[] {
-  return fs
-    .readdirSync(dir)
-    .filter((file) => file.endsWith(".mdx"))
-    .map(parse)
-    .sort((a, b) => Date.parse(b.metadata.date) - Date.parse(a.metadata.date));
+export async function getBlogPosts(): Promise<Post[]> {
+  const files = await Array.fromAsync(new Bun.Glob("*.mdx").scan(dir));
+  const posts = await Promise.all(files.map(parse));
+  return posts.sort((a, b) => Date.parse(b.metadata.date) - Date.parse(a.metadata.date));
 }
 
-export function getBlogPost(slug: string): Post | undefined {
-  return getBlogPosts().find((post) => post.slug === slug);
+export async function getBlogPost(slug: string): Promise<Post | undefined> {
+  return (await getBlogPosts()).find((post) => post.slug === slug);
 }
 
 export function formatDate(date: string, month: "short" | "long" = "short") {

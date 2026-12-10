@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "bun --bun next dev",
-    "build": "next build",
+    "build": "bun --bun next build",
     "start": "bun --bun next start",
-    "lint": "eslint .",
+    "lint": "bun --bun eslint .",
     "travel:password": "bun scripts/travel-password.ts"
   },
   "dependencies": {

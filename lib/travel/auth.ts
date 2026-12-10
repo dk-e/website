@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 export const COOKIE_NAME = "travel-admin";
@@ -10,8 +10,8 @@ export function authConfigured() {
 
 function equal(a: string, b: string) {
   return timingSafeEqual(
-    createHash("sha256").update(a).digest(),
-    createHash("sha256").update(b).digest(),
+    Bun.SHA256.hash(a) as Uint8Array,
+    Bun.SHA256.hash(b) as Uint8Array,
   );
 }
 
@@ -22,7 +22,7 @@ export function checkPassword(password: string) {
 }
 
 function signature(value: string) {
-  return createHmac("sha256", process.env.TRAVEL_ADMIN_PASSWORD!)
+  return new Bun.CryptoHasher("sha256", process.env.TRAVEL_ADMIN_PASSWORD!)
     .update(`travel-admin:${value}`)
     .digest("base64url");
 }

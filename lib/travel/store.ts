@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { redis } from "../redis";
 import { INITIAL_PASSPORT } from "./model";
 import { parseLatestCountry, parseVisits } from "./validation";
@@ -38,7 +37,7 @@ export async function savePassport(
   visits: Visit[],
   latestCountry: string,
 ): Promise<Passport | null> {
-  const passport = { revision: randomUUID(), visits, latestCountry };
+  const passport = { revision: Bun.randomUUIDv7(), visits, latestCountry };
   const saved = await redis([
     "EVAL",
     SAVE,
