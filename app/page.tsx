@@ -2,6 +2,7 @@ import { Link } from "next-view-transitions";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
 import Manchester from "../components/manchester";
+import ManchesterSky from "../components/sky/manchester-sky";
 import Music from "../components/music";
 import { ArrowUpRight } from "lucide-react";
 import Presence from "../components/presence";
@@ -24,6 +25,7 @@ export default function Home() {
 
   return (
     <div className="homepage">
+      <ManchesterSky />
       <section className="relative isolate">
         <h1 className="home-reveal">Hi, I’m Dan.</h1>
         <div className="space-y-3">

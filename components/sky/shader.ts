@@ -1,0 +1,635 @@
+/**
+ * Manchester, looking south over the city centre from beside the Castlefield
+ * viaducts. Everything is drawn in the fragment shader, in design units: the
+ * drawing is 1600 × 400, and the city stands on y = 300.
+ */
+
+export const KIND = {
+  glass: 0,
+  deansgate: 1,
+  beetham: 2,
+  clock: 3,
+  cis: 4,
+  chimney: 5,
+  block: 6,
+  stadium: 7,
+  crane: 8,
+} as const;
+
+// Heights are metres × 0.9. [x, half width, height, kind, depth (0 near … 1 far)]
+// For a crane, the half width is the jib's reach.
+const LANDMARKS: [number, number, number, number, number][] = [
+  // the far side of the city, hazy
+  [170, 78, 22, KIND.stadium, 0.9], // the Etihad
+  [290, 9, 72, KIND.glass, 0.85],
+  [322, 7, 58, KIND.glass, 0.85],
+  [1255, 10, 92, KIND.glass, 0.85],
+  [1292, 8, 66, KIND.glass, 0.85],
+  [1430, 11, 78, KIND.glass, 0.85],
+  [1525, 9, 60, KIND.glass, 0.85],
+  [985, 9, 96, KIND.glass, 0.78], // Angel Gardens
+  [1030, 8, 70, KIND.glass, 0.78],
+  [1360, 46, 128, KIND.crane, 0.75],
+  [400, 42, 136, KIND.crane, 0.7],
+  // the middle: the towers everyone knows
+  [1010, 52, 158, KIND.crane, 0.62],
+  [556, 8, 110, KIND.deansgate, 0.55], // Deansgate Square
+  [582, 10, 181, KIND.deansgate, 0.55], // its South Tower, the tallest in the city
+  [609, 8, 142, KIND.deansgate, 0.55],
+  [634, 8, 123, KIND.deansgate, 0.55],
+  [665, 62, 205, KIND.crane, 0.52],
+  [470, 2.6, 66, KIND.chimney, 0.5],
+  [700, 7, 86, KIND.glass, 0.5], // Axis
+  [778, 9, 135, KIND.glass, 0.48], // Elizabeth Tower
+  [745, 8, 152, KIND.beetham, 0.45], // Beetham Tower
+  [1100, 30, 18, KIND.block, 0.46], // the CIS's podium
+  [1090, 12, 106, KIND.cis, 0.45], // the CIS Tower
+  [1185, 2.2, 52, KIND.chimney, 0.5],
+  [905, 52, 30, KIND.block, 0.42], // the Town Hall
+  [905, 7, 77, KIND.clock, 0.4], // and its clock tower
+];
+
+export const BUILDINGS = [...LANDMARKS].sort((a, b) => b[4] - a[4]);
+
+const N = BUILDINGS.length;
+
+export const VERTEX = `
+attribute vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
+
+export const FRAGMENT = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uFocus;
+uniform vec3 uTop;
+uniform vec3 uHorizon;
+uniform vec3 uGlow;
+uniform vec3 uLit;
+uniform vec3 uShade;
+uniform float uNight;
+uniform vec3 uSunDir;   // towards the sun: x east, y north, z up
+uniform vec3 uSun;      // on screen, and how much of it is above the horizon
+uniform vec4 uMoon;     // on screen, its phase, how much of it is up
+uniform float uCloud;
+uniform float uRain;
+uniform float uSnow;
+uniform float uFog;
+uniform vec4 uB[${N}];  // x, half width, height, kind
+uniform float uBz[${N}]; // depth
+
+const vec2 D = vec2(1600.0, 400.0);
+const float GROUND = 300.0;
+float PX = 1.0;          // one pixel, in design units
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; }
+  return v;
+}
+float cover(float sd) { return 1.0 - smoothstep(-0.5 * PX, 0.5 * PX, sd); }
+float box(vec2 p, vec2 c, vec2 h) { vec2 q = abs(p - c) - h; return max(q.x, q.y); }
+float segment(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
+
+float sunUp() { return smoothstep(-0.03, 0.12, uSunDir.z) * (1.0 - uNight) * (1.0 - 0.8 * uCloud); }
+
+// ---- the sky ----
+
+float clouds(vec2 d, float up, out float shade) {
+  vec2 q = d / vec2(330.0, 95.0) + vec2(uTime * 0.0045, 0.0);
+  float n = fbm(q * vec2(1.0, 1.6));
+  float th = mix(0.66, 0.3, uCloud);
+  float c = smoothstep(th, th + mix(0.2, 0.38, uCloud), n + up * 0.06);
+  shade = smoothstep(0.35, 0.8, fbm(q * vec2(1.0, 1.6) + vec2(0.0, 0.3)));
+  // long low layers near the horizon
+  float band = smoothstep(0.0, 0.25, up) * (1.0 - smoothstep(0.45, 0.8, up));
+  c = max(c, smoothstep(0.55, 0.75, fbm(q * vec2(0.45, 3.0) + 40.0)) * band * (0.6 + 0.4 * uCloud));
+  return c;
+}
+
+vec3 sky(vec2 d) {
+  float up = clamp((GROUND - d.y) / GROUND, 0.0, 1.2);
+  vec3 col = mix(uHorizon, uTop, pow(min(up, 1.0), 0.62));
+  // under cloud the colour drains out of it
+  float l = dot(col, vec3(0.3, 0.59, 0.11));
+  col = mix(col, vec3(l) * vec3(0.96, 0.98, 1.03) * (1.0 + 0.15 * (1.0 - uNight)), uCloud * 0.65);
+
+  // the glow round the sun, and along the horizon on its side
+  float toSun = length((d - uSun.xy) * vec2(0.8, 1.3)) / D.y;
+  float glare = exp(-toSun * 3.2) * (1.0 - 0.6 * uCloud);
+  col += uGlow * glare * 0.7;
+  col += uGlow * exp(-up * 5.0) * (0.25 + 0.5 * exp(-abs(d.x - uSun.x) / 700.0)) * (1.0 - 0.5 * uCloud);
+  // the city's own orange glow, from below, stronger under cloud
+  col += vec3(0.3, 0.15, 0.06) * uNight * exp(-up * 3.5) * (0.35 + 0.5 * uCloud);
+
+  // stars, on clear nights, above the glow
+  vec2 sc = floor(d / 5.0);
+  float star = step(0.965, hash(sc)) * smoothstep(0.25, 0.6, up);
+  float tw = 0.55 + 0.45 * sin(uTime * (1.0 + 3.0 * hash(sc + 3.0)) + hash(sc) * 40.0);
+  float dot1 = smoothstep(1.1, 0.2, length(fract(d / 5.0) - 0.5) * 5.0);
+  col += vec3(0.85, 0.9, 1.0) * star * dot1 * tw * uNight * uNight * (1.0 - uCloud) * (0.4 + 0.6 * hash(sc + 9.0));
+
+  // the moon, lit on the side towards the sun
+  if (uMoon.w > 0.0) {
+    float r = 8.0;
+    vec2 m = (d - uMoon.xy) / r;
+    float disc = 1.0 - smoothstep(1.0 - 1.5 * PX / r, 1.0, length(m));
+    float side = uMoon.z < 0.5 ? m.x : -m.x;
+    float lit = smoothstep(-0.06, 0.06, side - cos(uMoon.z * 6.2832) * sqrt(max(0.0, 1.0 - m.y * m.y)));
+    float sea = 0.82 + 0.18 * noise(m * 3.0 + 5.0);
+    vec3 moon = mix(col * 0.9 + vec3(0.03), vec3(0.95, 0.93, 0.86) * sea, lit);
+    col = mix(col, moon, disc * uMoon.w * (0.35 + 0.65 * uNight));
+    col += vec3(0.6, 0.65, 0.75) * exp(-length(d - uMoon.xy) / 40.0) * 0.12 * uNight * uMoon.w * (1.0 - uCloud);
+  }
+  // the sun's disc
+  float disc = 1.0 - smoothstep(9.0 - PX, 9.0, length(d - uSun.xy));
+  vec3 sunC = mix(vec3(1.0, 0.62, 0.32), vec3(1.0, 0.97, 0.9), smoothstep(0.0, 0.3, uSunDir.z));
+  col = mix(col, sunC * 1.15, disc * uSun.z * (1.0 - 0.7 * uCloud));
+
+  // clouds over all of it
+  float shade;
+  float c = clouds(d, up, shade);
+  vec3 cloudC = mix(uLit, uShade, shade);
+  cloudC = mix(cloudC, vec3(dot(cloudC, vec3(0.33))) * 0.85, uCloud * 0.6);
+  cloudC += uGlow * glare * 1.2;                       // lit through near the sun
+  cloudC += vec3(0.32, 0.16, 0.07) * uNight * (0.5 + 0.5 * uCloud) * (1.0 - up * 0.6); // the city's glow underneath
+  col = mix(col, cloudC, c * smoothstep(0.02, 0.18, up + 0.1));
+  return col;
+}
+
+// ---- light on the buildings ----
+
+// paint lit by the sky, the sun on faces that look its way, and the
+// city's glow after dark. n: which way the face looks
+vec3 lit(vec3 paint, vec3 n) {
+  float daylight = 0.07 + 0.93 * (1.0 - uNight);
+  vec3 ambient = mix(mix(uHorizon, uTop, 0.35), uLit, 0.45) * daylight;
+  ambient = mix(ambient, vec3(dot(ambient, vec3(0.333))), uCloud * 0.5);
+  float lam = max(0.0, dot(n, normalize(uSunDir)));
+  vec3 sunC = mix(vec3(1.35, 1.0, 0.72), vec3(1.15, 1.12, 1.05), smoothstep(0.15, 0.6, uSunDir.z));
+  vec3 c = paint * (ambient * 0.82 + sunC * pow(lam, 0.8) * sunUp() * 0.75);
+  c += paint * vec3(0.5, 0.32, 0.2) * 0.32 * uNight;
+  return c;
+}
+
+// the haze, deeper the further off
+vec3 haze(vec3 c, float depth) {
+  vec3 h = mix(uHorizon, uTop, 0.25) * mix(1.0, 0.85, uCloud) + vec3(0.12, 0.06, 0.03) * uNight;
+  float k = pow(depth, 1.4) * mix(0.62, 0.8, uCloud) + uFog * (0.35 + 0.55 * depth);
+  return mix(c, h, clamp(k, 0.0, 0.95));
+}
+
+// lit windows: more of them after dark, each on for a while then off
+vec3 windows(vec2 p, vec2 size, float seed) {
+  vec2 c = floor(p / size);
+  vec2 f = fract(p / size);
+  float pane = step(0.18, f.x) * step(f.x, 0.82) * step(0.24, f.y) * step(f.y, 0.8);
+  float epoch = floor(uTime / 19.0 + hash(c + seed) * 19.0);
+  float on = step(hash(c + seed * 1.37 + epoch * 2.17), 0.03 + 0.45 * uNight * uNight);
+  vec3 lamp = mix(vec3(1.0, 0.78, 0.5), vec3(0.8, 0.9, 1.0), step(0.75, hash(c + seed + 0.5)));
+  return lamp * pane * on * (0.25 + 1.1 * uNight);
+}
+
+// a red aviation light, slowly blinking
+vec3 beacon(vec2 d, vec2 at, float seed) {
+  float blink = smoothstep(0.2, 0.6, sin(uTime * 1.6 + seed * 3.0));
+  float r = length(d - at);
+  return vec3(1.0, 0.12, 0.06) * (smoothstep(1.6, 0.5, r) * 2.0 + exp(-r / 4.0) * 0.5) * blink * uNight;
+}
+
+// ---- the city ----
+
+// the faces of a box-like building: east on the left, west on the right
+// (we look south), the front towards us
+vec3 faceNormal(float u) {
+  if (u < -0.72) return vec3(1.0, 0.0, 0.0);
+  if (u > 0.72) return vec3(-1.0, 0.0, 0.0);
+  return vec3(0.0, 1.0, 0.0);
+}
+
+vec4 building(vec2 d, vec4 b, float depth, float seed) {
+  float x = b.x, hw = b.y, h = b.z, kind = b.w;
+  vec2 p = vec2(d.x - x, GROUND - d.y);  // across from its middle, up from the ground
+  if (p.x < -hw * 1.5 - 8.0 || p.x > hw * 1.5 + 8.0 || p.y > h * 2.4 + 14.0 || p.y < -1.0) return vec4(0.0);
+  float u = p.x / hw;
+  vec3 paint;
+  float sd;
+  vec3 n = faceNormal(u);
+  vec3 glow = vec3(0.0);
+  vec2 grid = mix(vec2(2.6, 3.2), vec2(1.7, 2.1), depth);
+  float glass = 0.0;
+  float winOk = 0.0;
+
+  if (kind < 0.5) {
+    // an office or flats: glass or pale cladding, plant on the roof
+    sd = min(box(p, vec2(0.0, h * 0.5), vec2(hw, h * 0.5)), box(p, vec2(hw * 0.1, h + 2.0), vec2(hw * 0.55, 2.0)));
+    paint = mix(vec3(0.36, 0.45, 0.54), vec3(0.62, 0.6, 0.56), step(0.55, hash1(seed)));
+    glass = 0.5;
+    winOk = step(p.y, h - 1.5);
+  } else if (kind < 1.5) {
+    // Deansgate Square: dark glass, the corners stepped in, an open crown
+    sd = box(p, vec2(0.0, h * 0.5), vec2(hw, h * 0.5));
+    // the stepped corners catch the light in thin vertical lines
+    paint = vec3(0.24, 0.27, 0.32);
+    paint = mix(paint, vec3(0.5, 0.54, 0.6), step(0.55, abs(u)) * step(abs(u), 0.68));
+    float rib = step(0.6, fract(p.x / 2.4)) * step(h - 8.0, p.y);
+    paint = mix(paint, vec3(0.78, 0.79, 0.8), rib * 0.85);
+    glass = 0.6;
+    winOk = step(p.y, h - 8.0);
+  } else if (kind < 2.5) {
+    // the Beetham: a slim slab, its top storeys stepping out to one side,
+    // and the glass blade standing up off the roof
+    float split = h * 0.6;
+    float low = box(p, vec2(0.0, split * 0.5), vec2(hw, split * 0.5));
+    float high = box(p, vec2(2.5, (split + h) * 0.5), vec2(hw + 2.5, (h - split) * 0.5));
+    float blade = box(p, vec2(hw + 3.5, h + 7.0), vec2(0.9, 7.0));
+    sd = min(min(low, high), blade);
+    paint = vec3(0.26, 0.33, 0.42);
+    paint = mix(paint, vec3(0.7, 0.75, 0.8), step(abs(p.y - split), 0.8) * 0.8);
+    paint = mix(paint, vec3(0.55, 0.65, 0.72), step(blade, 0.0) * 0.6);
+    glass = 0.75;
+    winOk = step(p.y, h - 1.0);
+    glow += beacon(d, vec2(x + hw + 3.5, GROUND - h - 14.0), seed);
+  } else if (kind < 3.5) {
+    // the Town Hall's clock tower: a sandstone shaft, the belfry, the spire
+    float shaft = box(p, vec2(0.0, h * 0.36), vec2(hw, h * 0.36));
+    float belfry = box(p, vec2(0.0, h * 0.78), vec2(hw * 0.8, h * 0.06));
+    float t = clamp((p.y - h * 0.84) / (h * 0.16), 0.0, 1.0);
+    float spire = max(abs(p.x) - hw * 0.72 * (1.0 - t), max(h * 0.84 - p.y, p.y - h));
+    vec2 pin = vec2(abs(p.x) - hw * 0.92, p.y - h * 0.72);
+    float pinnacle = max(abs(pin.x) - 1.1 * (1.0 - clamp(pin.y / 9.0, 0.0, 1.0)), max(-pin.y, pin.y - 9.0));
+    sd = min(min(shaft, belfry), min(spire, pinnacle));
+    paint = vec3(0.6, 0.52, 0.42);
+    paint *= 1.0 - 0.25 * step(abs(fract(p.x / 3.0) - 0.5), 0.12) * step(p.y, h * 0.84);
+    // the clock, lit after dark
+    float face = length(p - vec2(0.0, h * 0.66)) - hw * 0.62;
+    paint = mix(paint, vec3(0.88, 0.85, 0.75), step(face, 0.0));
+    glow += vec3(1.0, 0.92, 0.7) * step(face, 0.0) * 0.9 * uNight;
+    n = vec3(0.0, 1.0, 0.0);
+  } else if (kind < 4.5) {
+    // the CIS Tower, its service tower clad in solar panels
+    float slab = box(p, vec2(0.0, h * 0.5), vec2(hw, h * 0.5));
+    float service = box(p, vec2(-hw * 1.25, (h + 9.0) * 0.5), vec2(hw * 0.32, (h + 9.0) * 0.5));
+    sd = min(slab, service);
+    paint = vec3(0.3, 0.33, 0.38);
+    paint = mix(paint, vec3(0.08, 0.1, 0.16), step(service, 0.0) * step(0.35, fract(p.y / 2.4)));
+    glass = 0.4;
+    winOk = step(slab, 0.0) * step(p.y, h - 2.0);
+    glow += beacon(d, vec2(x - hw * 1.25, GROUND - h - 10.0), seed);
+  } else if (kind < 5.5) {
+    // a mill chimney, tapering, with a band at the top
+    float w = hw * (1.0 - 0.28 * p.y / h);
+    sd = max(abs(p.x) - w, max(-p.y, p.y - h));
+    sd = min(sd, box(p, vec2(0.0, h - 1.5), vec2(hw * 0.85, 1.5)));
+    paint = vec3(0.44, 0.22, 0.15) * (0.85 + 0.15 * step(0.5, fract(p.y / 1.6)));
+    n = vec3(0.0, 1.0, 0.0);
+  } else if (kind < 6.5) {
+    // a long Victorian block: stone or brick, a parapet, tall windows
+    sd = box(p, vec2(0.0, h * 0.5), vec2(hw, h * 0.5));
+    sd = min(sd, box(p, vec2(0.0, h + 1.0), vec2(hw, 1.0)));
+    paint = mix(vec3(0.6, 0.52, 0.42), vec3(0.46, 0.25, 0.18), step(0.5, hash1(seed + 4.0)));
+    grid = vec2(3.2, 4.4) * mix(1.0, 0.7, depth);
+    winOk = step(p.y, h - 2.0);
+    n = vec3(0.0, 1.0, 0.0);
+  } else if (kind < 7.5) {
+    // the Etihad: the bowl, its masts and their cables
+    float rim = h * (1.0 - pow(abs(u), 5.0));
+    sd = max(abs(p.x) - hw, p.y - rim);
+    float masts = 1e3;
+    for (int i = 0; i < 4; i++) {
+      float mx = hw * (-0.9 + 0.6 * float(i));
+      masts = min(masts, box(p, vec2(mx, h * 1.1), vec2(0.6, h * 1.1)));
+      masts = min(masts, segment(p, vec2(mx, h * 2.2), vec2(mx + hw * 0.25, h * 0.98)) - 0.25);
+      masts = min(masts, segment(p, vec2(mx, h * 2.2), vec2(mx - hw * 0.25, h * 0.98)) - 0.25);
+    }
+    sd = min(sd, masts);
+    paint = vec3(0.45, 0.58, 0.68);
+    paint = mix(paint, vec3(0.85, 0.9, 0.92), step(abs(p.y - rim + 3.0), 1.2));
+    paint = mix(paint, vec3(0.55, 0.6, 0.65), step(masts, 0.0));
+    glow += vec3(0.9, 0.95, 1.0) * step(abs(p.y - rim + 3.0), 1.2) * step(sd, 0.0) * 0.5 * uNight;
+    n = vec3(0.0, 1.0, 0.0);
+  } else {
+    // a tower crane: the mast, the jib, the counter-jib and its weights,
+    // the cab, the ties from the top, and the hook, which wanders
+    float reach = hw;
+    float mast = box(p, vec2(0.0, h * 0.5), vec2(1.5, h * 0.5));
+    float jib = box(p, vec2(reach * 0.32, h + 1.2), vec2(reach * 0.68, 1.2));
+    jib = min(jib, box(p, vec2(-reach * 0.18, h + 1.2), vec2(reach * 0.18, 1.2)));
+    float weight = box(p, vec2(-reach * 0.3, h - 1.5), vec2(reach * 0.06, 3.0));
+    float cab = box(p, vec2(3.5, h - 2.2), vec2(2.0, 2.2));
+    float top = max(abs(p.x) - 1.5 * (1.0 - clamp((p.y - h - 2.4) / 9.0, 0.0, 1.0)), max(h + 2.4 - p.y, p.y - h - 11.0));
+    float ties = min(segment(p, vec2(0.0, h + 11.0), vec2(reach, h + 2.4)), segment(p, vec2(0.0, h + 11.0), vec2(-reach * 0.36, h + 2.4))) - 0.18;
+    float swing = 0.5 + 0.5 * sin(uTime * 0.045 + seed * 7.0);
+    float tx = reach * (0.25 + 0.65 * swing);
+    float drop = 18.0 + 40.0 * (0.5 + 0.5 * sin(uTime * 0.06 + seed * 3.0));
+    float rope = box(p, vec2(tx, h - drop * 0.5), vec2(0.15, drop * 0.5));
+    float hook = box(p, vec2(tx, h - drop - 1.0), vec2(1.0, 1.2));
+    sd = min(min(min(mast, jib), min(weight, cab)), min(min(top, ties), min(rope, hook)));
+    // lattice: the steel is mostly holes
+    float lattice = step(abs(fract((p.x + p.y) / 3.0) - 0.5), 0.17) + step(abs(fract((p.x - p.y) / 3.0) - 0.5), 0.17);
+    float edge = step(1.05, abs(p.x)) * step(mast, 0.0) + step(0.75, abs(p.y - h - 1.2)) * step(jib, 0.0);
+    if ((mast < 0.0 || jib < 0.0) && lattice + edge < 0.5 && depth < 0.72) sd = 1.0;
+    paint = mix(vec3(0.92, 0.78, 0.22), vec3(0.88, 0.88, 0.86), step(0.5, hash1(seed + 2.0)));
+    paint = mix(paint, vec3(0.35), step(weight, 0.0) + step(rope, 0.0));
+    n = vec3(0.0, 1.0, 0.0);
+    glow += beacon(d, vec2(x + reach, GROUND - h - 2.4), seed) + beacon(d, vec2(x, GROUND - h - 11.5), seed + 1.0);
+  }
+
+  float a = cover(sd);
+  if (a <= 0.0 && dot(glow, glow) < 0.0001) return vec4(0.0);
+
+  // glass shows the sky, a little, and windows at night
+  vec3 c = lit(paint, n);
+  if (glass > 0.0) {
+    vec3 reflection = mix(uHorizon, uTop, clamp((GROUND - d.y) / 300.0, 0.0, 1.0)) * (0.45 + 0.4 * (1.0 - uNight));
+    c = mix(c, reflection, glass * 0.35 * (1.0 - abs(n.x)));
+  }
+  c *= 0.8 + 0.2 * smoothstep(0.0, 40.0, p.y);   // darker down among the streets
+  if (winOk > 0.0) c += windows(p, grid, seed) * winOk * (1.0 - 0.6 * depth);
+  // backlit, low sun: a bright rim along the top
+  float backlit = max(0.0, -uSunDir.y) * sunUp() * (1.0 - smoothstep(0.15, 0.45, uSunDir.z));
+  c += uGlow * backlit * (1.0 - smoothstep(0.0, 2.5, -sd)) * 0.9;
+  c = haze(c, depth);
+  return vec4(c + glow * (1.0 - 0.4 * depth), max(a, min(1.0, length(glow))));
+}
+
+// rows of ordinary buildings, filling the gaps: random widths and heights
+vec4 rooftops(vec2 d, float cellW, float hMin, float hMax, float seed, float depth) {
+  float cx = floor(d.x / cellW);
+  float f = fract(d.x / cellW);
+  float w = mix(0.6, 1.0, hash(vec2(cx, seed + 1.0)));
+  float left = (1.0 - w) * hash(vec2(cx, seed + 2.0));
+  float r = hash(vec2(cx, seed));
+  float h = mix(hMin, hMax, r * r);
+  vec2 p = vec2((f - left) * cellW, GROUND - d.y);
+  float sd = max(max(-p.x, p.x - w * cellW), p.y - h);
+  // pitched roofs on some of the low ones
+  if (hash(vec2(cx, seed + 5.0)) < 0.35 && h < 40.0) {
+    float ridge = h + w * cellW * 0.22 - abs(p.x - w * cellW * 0.5) * 0.45;
+    sd = max(max(-p.x, p.x - w * cellW), p.y - min(ridge, h + 6.0));
+  }
+  float a = cover(sd);
+  if (a <= 0.0 || p.y < -1.0) return vec4(0.0);
+  float kind = hash(vec2(cx, seed + 3.0));
+  vec3 paint = kind < 0.45 ? vec3(0.45, 0.25, 0.18) : kind < 0.75 ? vec3(0.58, 0.55, 0.5) : vec3(0.34, 0.42, 0.5);
+  float u = p.x / (w * cellW);
+  vec3 n = u < 0.12 ? vec3(1.0, 0.0, 0.0) : u > 0.88 ? vec3(-1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+  vec3 c = lit(paint, n) * (0.8 + 0.2 * smoothstep(0.0, 30.0, p.y));
+  c += windows(p + vec2(cx * 7.0, 0.0), mix(vec2(3.0, 3.8), vec2(1.8, 2.3), depth), seed + cx) * step(p.y, h - 2.0) * step(1.5, p.x) * step(p.x, w * cellW - 1.5) * (1.0 - 0.5 * depth);
+  float backlit = max(0.0, -uSunDir.y) * sunUp() * (1.0 - smoothstep(0.15, 0.45, uSunDir.z));
+  c += uGlow * backlit * (1.0 - smoothstep(0.0, 2.0, -sd)) * 0.7;
+  return vec4(haze(c, depth), a);
+}
+
+// ---- the viaduct, and what runs along it ----
+
+const float DECK = 292.0;   // the top of the parapet
+
+// The Metrolink tram (grey and yellow, two sections, a pantograph up to the
+// wire) and the Northern train (deep blue, yellow cab ends), coming along
+// the viaduct in turn
+vec4 vehicle(vec2 d, float head, float dir, float kind, inout vec3 glow) {
+  float len = kind < 0.5 ? 150.0 : 372.0;
+  float u = dir > 0.0 ? head - d.x : d.x - head;   // back from the front
+  float v = DECK + 4.0 - d.y;                       // up from the rails
+  if (u < -2.0 || u > len + 2.0 || v < -1.0 || v > 38.0) return vec4(0.0);
+  float top = 25.0;
+  float cars = kind < 0.5 ? 2.0 : 3.0;
+  float carLen = len / cars;
+  float cu = mod(u, carLen);
+  float gap = step(cu, 1.2) * step(1.0, u);           // between the cars
+  // a rounded nose at each end
+  float nose = min(u, len - u);
+  float body = max(max(-u, u - len), max(-v + 3.0, v - top));
+  float roundness = 6.0;
+  if (nose < roundness) body = max(body, length(vec2(roundness - nose, max(v - (top - roundness), 0.0))) - roundness);
+  float sd = body;
+  float panto = 1e3;
+  if (kind < 0.5) {
+    // the pantograph, folded up to the wire like a Z
+    float pu = carLen * 0.5;
+    panto = min(segment(vec2(u, v), vec2(pu - 4.0, top), vec2(pu + 3.0, top + 7.0)),
+                segment(vec2(u, v), vec2(pu + 3.0, top + 7.0), vec2(pu - 2.0, top + 13.0))) - 0.35;
+    panto = min(panto, box(vec2(u, v), vec2(pu - 2.0, top + 13.0), vec2(4.0, 0.35)));
+    sd = min(sd, panto);
+  }
+  float a = cover(sd) * (1.0 - gap * 0.7);
+  if (a <= 0.0) return vec4(0.0);
+
+  vec3 c;
+  vec3 inside = vec3(0.92, 0.94, 1.0);
+  float window = step(12.0, v) * step(v, 20.5) * step(0.3, fract(cu / 11.0)) * step(4.0, cu) * step(cu, carLen - 4.0);
+  float doorAt = abs(cu - carLen * 0.33) < 3.5 || abs(cu - carLen * 0.72) < 3.5 ? 1.0 : 0.0;
+  if (kind < 0.5) {
+    c = vec3(0.7, 0.72, 0.74);
+    c = mix(c, vec3(0.1, 0.1, 0.11), step(11.0, v) * step(v, 21.5));     // the black window band
+    c = mix(c, vec3(0.98, 0.78, 0.08), doorAt * step(4.0, v) * step(v, 22.0)); // yellow doors
+    c = mix(c, vec3(0.98, 0.78, 0.08), step(nose, 9.0));                  // yellow ends
+    c = mix(c, vec3(0.2, 0.2, 0.22), step(v, 5.0));
+  } else {
+    c = vec3(0.13, 0.15, 0.36);
+    c = mix(c, vec3(0.06, 0.07, 0.12), step(11.0, v) * step(v, 21.5));
+    c = mix(c, vec3(0.45, 0.72, 0.95), step(abs(v - 8.0), 0.8));           // a pale stripe
+    c = mix(c, vec3(0.3, 0.5, 0.85), doorAt * step(4.0, v) * step(v, 22.0) * 0.8);
+    c = mix(c, vec3(0.98, 0.82, 0.12), step(nose, 7.0) * step(v, 22.0));  // yellow warning panels
+  }
+  vec3 glassC = mix(mix(uHorizon, uTop, 0.6) * 0.4, inside * 0.85, uNight);
+  c = mix(c, glassC, window * (1.0 - doorAt) + doorAt * step(10.0, v) * step(v, 20.0) * 0.8);
+  glow += inside * window * 0.2 * uNight;
+  if (panto < 0.4) c = vec3(0.18);
+  c = lit(c, vec3(0.0, 1.0, 0.0)) + c * 0.12 * (1.0 - uNight);
+  // head lights at the front, red at the back
+  float front = step(u, 1.5) * step(abs(v - 7.0), 1.6);
+  float back = step(len - 1.5, u) * step(abs(v - 7.0), 1.6);
+  glow += (vec3(1.0, 0.96, 0.85) * front + vec3(1.0, 0.1, 0.06) * back) * (0.5 + 2.0 * uNight);
+  return vec4(c, a);
+}
+
+vec4 viaduct(vec2 d, inout vec3 glow) {
+  if (d.y < DECK - 0.5) return vec4(0.0);
+  float span = 96.0, pier = 15.0;
+  float fx = mod(d.x + 20.0, span) - span * 0.5;
+  float arch = floor((d.x + 20.0) / span);
+  float open = span * 0.5 - pier;
+  float spring = 352.0;
+  float hole = max(abs(fx) - open, -(d.y - spring));
+  hole = min(hole, length(vec2(fx, d.y - spring)) - open);
+  // brick, in courses
+  float course = floor(d.y / 1.7);
+  float joint = step(0.82, fract(d.y / 1.7)) + step(0.92, fract((d.x + mod(course, 2.0) * 2.0) / 4.2));
+  vec3 brick = vec3(0.47, 0.25, 0.18) * (0.88 + 0.16 * hash(vec2(floor((d.x + mod(course, 2.0) * 2.0) / 4.2), course)));
+  brick = mix(brick, brick * 0.72, min(1.0, joint) * 0.6);
+  // the stone coping along the top, and a cornice
+  brick = mix(brick, vec3(0.6, 0.56, 0.5), step(d.y, DECK + 2.5));
+  brick = mix(brick, brick * 0.6, step(abs(d.y - DECK - 3.0), 0.5));
+  brick = mix(brick, vec3(0.55, 0.5, 0.45), step(abs(d.y - 312.0), 1.4));
+  vec3 c = lit(brick, vec3(0.0, 1.0, 0.0));
+  // the voussoirs round each arch, a ring of darker brick
+  c *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, 1.0, abs(hole + 3.0) - 1.5));
+  // inside the arches: dark, but some are bars, lit warm after dark
+  float lamp = hash(vec2(arch, 4.0));
+  float open1 = step(0.45, lamp);
+  vec3 within = vec3(0.025, 0.022, 0.024) + vec3(0.035) * (1.0 - uNight);
+  vec3 tint = lamp < 0.85 ? vec3(1.0, 0.62, 0.3) : vec3(0.9, 0.42, 0.5);
+  // lit from low down, like a bar's doorway
+  float inner = smoothstep(0.0, 14.0, -hole) * smoothstep(330.0, 395.0, d.y);
+  within += tint * (0.05 + 0.5 * uNight) * open1 * inner;
+  c = mix(c, within, cover(hole));
+  // and their light spilling out onto the brick round them
+  glow += tint * open1 * exp(-max(hole, 0.0) / 5.0) * 0.1 * uNight * step(0.0, hole) * smoothstep(330.0, 390.0, d.y);
+  return vec4(c, 1.0);
+}
+
+// the overhead wire and its masts
+vec4 overhead(vec2 d) {
+  float mx = mod(d.x - 90.0, 220.0) - 110.0;
+  float mast = box(vec2(mx, d.y), vec2(0.0, (DECK + 252.0) * 0.5), vec2(0.9, (DECK - 252.0) * 0.5));
+  float arm = box(vec2(mx, d.y), vec2(-8.0, 254.0), vec2(8.0, 0.5));
+  float wire = abs(d.y - 257.0 + 0.00012 * mx * mx) - 0.2;  // sagging between masts
+  float sd = min(min(mast, arm), wire);
+  float a = cover(sd) * mix(0.45, 0.9, step(min(mast, arm), 0.0));
+  return vec4(lit(vec3(0.3, 0.32, 0.34), vec3(0.0, 1.0, 0.0)), a);
+}
+
+// a plane coming down into Manchester Airport, now and then
+vec4 plane(vec2 d) {
+  float n = floor(uTime / 80.0);
+  float t = mod(uTime, 80.0) / 60.0;
+  if (hash(vec2(n, 2.0)) < 0.3 || t > 1.0) return vec4(0.0);
+  float dir = hash(vec2(n, 9.0)) < 0.6 ? -1.0 : 1.0;
+  vec2 from = vec2(dir < 0.0 ? D.x + 30.0 : -30.0, 60.0 + 40.0 * hash(vec2(n, 4.0)));
+  vec2 vel = normalize(vec2(dir, 0.06));
+  vec2 head = from + vel * (D.x + 60.0) * t;
+  vec2 rel = d - head;
+  float along = dot(rel, vel), across = dot(rel, vec2(-vel.y, vel.x));
+  float body = max(abs(across) - 0.55, max(-along - 7.0, along));
+  float wing = max(abs(along + 3.5 + across * 0.4) - 0.8, abs(across) - 3.0);
+  float fin = max(abs(along + 6.5) - 0.8, max(across, -across - 2.2));
+  float a = cover(min(body, min(wing * 3.0, fin))) * (1.0 - uNight * 0.6);
+  vec3 c = mix(vec3(0.85, 0.86, 0.88) * mix(vec3(1.0), uLit, 0.4) * (1.0 - uNight * 0.9), vec3(0.2), 0.15);
+  // landing lights and strobes after dark
+  float land = exp(-length(rel) / 2.0) * (0.7 + 0.3 * sin(uTime * 3.0));
+  float strobe = step(0.9, fract(uTime * 0.8)) * smoothstep(1.4, 0.2, length(rel + vel * 3.5));
+  vec3 e = (vec3(1.0, 0.97, 0.9) * land * 1.4 + vec3(1.0) * strobe * 1.8) * mix(0.2, 1.0, uNight);
+  return vec4(c + e, min(1.0, a + length(e)));
+}
+
+// ---- weather ----
+
+float rainLayer(vec2 d, float size, float speed, float seed) {
+  vec2 p = vec2(d.x + d.y * 0.22, d.y) / size;
+  float col = floor(p.x / 2.2);
+  float off = hash(vec2(col, seed));
+  float y = p.y / 18.0 - uTime * speed - off * 13.0;
+  float f = fract(y);
+  float x = abs(fract(p.x / 2.2) - 0.5 - (off - 0.5) * 0.5);
+  float streak = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(0.08, 0.32, f));
+  float thin = 1.0 - smoothstep(0.03, 0.07 + 0.3 * PX / size, x);
+  return streak * thin * step(hash(vec2(col, floor(y) + seed)), 0.25 + 0.6 * uRain);
+}
+
+float snowLayer(vec2 d, float size, float speed, float seed) {
+  vec2 p = d / size;
+  p.y -= uTime * speed;
+  p.x += sin(p.y * 0.25 + seed + uTime * 0.6) * 1.2;
+  vec2 c = floor(p / 6.0);
+  vec2 f = fract(p / 6.0) - 0.5 - (vec2(hash(c + seed), hash(c + seed + 1.0)) - 0.5) * 0.6;
+  return step(hash(c + seed * 3.0), 0.2 + 0.5 * uSnow) * smoothstep(0.1, 0.03, length(f));
+}
+
+// ---- all of it ----
+
+// by day, a warm film look; at night, left alone
+vec3 grade(vec3 c) {
+  float day = 1.0 - uNight;
+  vec3 g = c * vec3(1.03, 1.0, 0.95);
+  float l = dot(g, vec3(0.299, 0.587, 0.114));
+  g = mix(vec3(l), g, 1.1);
+  g = mix(g, g * g * (3.0 - 2.0 * g), 0.2);
+  g -= max(g - 0.82, 0.0) * vec3(0.3, 0.38, 0.5);
+  return mix(c, clamp(g, 0.0, 1.0), day);
+}
+
+vec3 scene(vec2 d) {
+  vec3 col = sky(d);
+  vec4 pl = plane(d);
+  col = mix(col, pl.rgb, pl.a);
+
+  // the far hills, then the city from the back forwards
+  float hills = GROUND - 16.0 - 14.0 * fbm(vec2(d.x / 260.0, 3.0)) - 6.0 * noise(vec2(d.x / 60.0, 1.0));
+  float hillA = cover(hills - d.y);
+  col = mix(col, haze(lit(vec3(0.32, 0.38, 0.3), vec3(0.0, 1.0, 0.0)), 0.97), hillA);
+
+  vec4 far = rooftops(d + vec2(7.0, 0.0), 21.0, 18.0, 74.0, 11.0, 0.88);
+  col = mix(col, far.rgb, far.a);
+  for (int i = 0; i < ${N}; i++) {
+    if (uBz[i] < 0.6) continue;
+    vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0);
+    col = mix(col, b.rgb, clamp(b.a, 0.0, 1.0));
+  }
+  vec4 mid = rooftops(d + vec2(3.0, 0.0), 26.0, 14.0, 52.0, 23.0, 0.62);
+  col = mix(col, mid.rgb, mid.a);
+  for (int i = 0; i < ${N}; i++) {
+    if (uBz[i] >= 0.6) continue;
+    vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0);
+    col = mix(col, b.rgb, clamp(b.a, 0.0, 1.0));
+  }
+  vec4 near = rooftops(d, 34.0, 6.0, 30.0, 37.0, 0.3);
+  col = mix(col, near.rgb, near.a);
+
+  // what's on the viaduct: a 100 s timetable, the tram each way and a
+  // train between
+  vec3 glow = vec3(0.0);
+  float t = mod(uTime, 100.0);
+  if (t < 20.0) {
+    vec4 v = vehicle(d, -60.0 + 100.0 * t, 1.0, 0.0, glow);
+    col = mix(col, v.rgb, v.a);
+  } else if (t >= 38.0 && t < 56.0) {
+    vec4 v = vehicle(d, D.x + 60.0 - 125.0 * (t - 38.0), -1.0, 1.0, glow);
+    col = mix(col, v.rgb, v.a);
+  } else if (t >= 72.0 && t < 92.0) {
+    vec4 v = vehicle(d, D.x + 60.0 - 100.0 * (t - 72.0), -1.0, 0.0, glow);
+    col = mix(col, v.rgb, v.a);
+  }
+  vec4 wires = overhead(d);
+  col = mix(col, wires.rgb, wires.a);
+  vec4 via = viaduct(d, glow);
+  col = mix(col, via.rgb, via.a);
+  col += glow;
+
+  // the weather, nearest last
+  if (uRain > 0.0) {
+    float r = rainLayer(d, 1.0, 0.9, 1.0) * 0.5 + rainLayer(d, 1.6, 0.75, 7.0) * 0.8 + rainLayer(d, 2.6, 0.6, 13.0);
+    vec3 drop = mix(uHorizon, vec3(0.85, 0.9, 1.0), 0.5) * (0.35 + 0.4 * (1.0 - uNight)) + vec3(0.18, 0.1, 0.05) * uNight;
+    col = mix(col, drop, clamp(r * (0.18 + 0.32 * uRain), 0.0, 1.0));
+  }
+  if (uSnow > 0.0) {
+    float s = snowLayer(d, 1.0, 6.0, 2.0) * 0.6 + snowLayer(d, 1.7, 9.0, 5.0) + snowLayer(d, 2.6, 13.0, 9.0);
+    col = mix(col, vec3(0.92, 0.94, 0.97) * (0.4 + 0.6 * (1.0 - uNight)), clamp(s, 0.0, 1.0) * 0.8);
+  }
+  return grade(col);
+}
+
+void main() {
+  // the drawing covers the view, cropped at the sides around the focus and
+  // from the top when the view is wide; the street at the bottom stays
+  float k = max(uRes.x / D.x, uRes.y / D.y);
+  PX = 1.0 / k;
+  float halfW = uRes.x * 0.5 / k;
+  float focus = clamp(uFocus, halfW, D.x - halfW);
+  vec2 d = vec2((gl_FragCoord.x - uRes.x * 0.5) / k + focus, D.y - gl_FragCoord.y / k);
+  gl_FragColor = vec4(scene(d), 1.0);
+}
+`;

@@ -9,6 +9,8 @@
 
 html {
   min-width: 360px;
+  /* the sky runs the full width of the window */
+  overflow-x: clip;
 }
 
 ::selection {
@@ -1011,4 +1013,25 @@ html {
   10% { opacity: 1; transform: scale(.94); }
   14%, 78% { opacity: 1; transform: scale(1); }
   90%, 100% { opacity: 0; transform: scale(1); }
+}
+
+/* Film grain over the Manchester sky */
+.sky-grain {
+  background: url(/grain.svg) 0 0 / 160px;
+  mix-blend-mode: screen;
+  opacity: .2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-grain { animation: sky-grain 1s steps(5) infinite; }
+  .sky-dial { animation: sky-dial-in .18s ease-out; }
+}
+@keyframes sky-grain {
+  0% { translate: 0; }
+  20% { translate: -6% 4%; }
+  40% { translate: 5% -5%; }
+  60% { translate: -3% -4%; }
+  80% { translate: 6% 5%; }
+}
+@keyframes sky-dial-in {
+  from { opacity: 0; translate: 0 2px; }
 }
