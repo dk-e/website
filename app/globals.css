@@ -242,85 +242,87 @@ html {
   .repo-caption { max-width: 100%; text-align: left; font-size: .9rem; }
 }
 
-/* Travel passport. Light: cream pages in a navy cover. Dark: indigo guilloché pages in a green cover, glowing inks. */
+/* Travel passport, printed in the site's own ink: paper close to the page, a faint
+   grey security pattern, and stamps in muted inks that sit back like the rest of the text. */
 .passport {
-  --cover: #1d2747;
-  --cover-edge: #1d2747;
-  --stack: #e6dec9;
-  --stack-edge: #cfc5aa;
-  --paper: #f5f0e3;
-  --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23dcd2b8' stroke-width='.7'/%3E%3C/svg%3E");
-  --ghost: #c8b98e;
-  --ghost-opacity: .55;
-  --heading: #1d2747;
-  --muted: #6b6250;
-  --text: #4b4535;
-  --machine: #2d2a22;
-  --field: #ffffff8c;
-  --field-border: #1d2747;
-  --spine: #00000047;
-  --button: #e4e4e7;
-  --button-hover: #d4d4d8;
+  --cover: #e7e5e4;
+  --cover-edge: #d6d3d1;
+  --stack: #f4f4f3;
+  --stack-edge: #d6d3d1;
+  --paper: linear-gradient(170deg, #ffffff, #fbfbfa 60%, #f7f7f6);
+  --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23e7e5e4' stroke-width='.7'/%3E%3C/svg%3E");
+  --ghost: #d6d3d1;
+  --ghost-opacity: .6;
+  --heading: #18181b;
+  --muted: #71717a;
+  --text: #54544e;
+  --machine: #52525b;
+  --field: transparent;
+  --field-border: #d4d4d8;
+  --spine: #0000001f;
+  --button: #f4f4f5;
+  --button-hover: #e4e4e7;
   --button-text: #3f3f46;
   --dot: #d4d4d8;
-  --dot-on: #3f3f46;
-  --live: #16a34a;
-  --live-text: #166534;
-  --pending: #b45309;
-  --stale: #78716c;
-  --home: #1d4ed8;
+  --dot-on: #52525b;
+  --live: #10b981;
+  --live-text: #047857cc;
+  --pending: #b45309cc;
+  --stale: #a1a1aa;
+  --home: #52525b;
   --blend: multiply;
-  --stamp-opacity: .9;
+  --stamp-opacity: .78;
   --glow: none;
-  --on-ink: #f5f0e3;
+  --on-ink: #fbfbfa;
   --confetti: 0;
-  --ink-0: #b91c1c;
-  --ink-1: #1d4ed8;
-  --ink-2: #7c3aed;
-  --ink-3: #0f766e;
-  --ink-4: #c2410c;
-  --ink-5: #be185d;
-  --ink-live: #15803d;
+  /* brick, slate, stone, moss, ochre, plum: real inks, not highlighters */
+  --ink-0: #9b4434;
+  --ink-1: #3f5d7a;
+  --ink-2: #57534e;
+  --ink-3: #4a6b55;
+  --ink-4: #8c6a35;
+  --ink-5: #6e4e68;
+  --ink-live: #047857;
   color: var(--text);
 
   @media (prefers-color-scheme: dark) {
-    --cover: #0f2a21;
-    --cover-edge: #1e4537;
-    --stack: #2a1f6b;
-    --stack-edge: #3a2d8a;
-    --paper: radial-gradient(130% 90% at 25% 10%, #3b2c93, #2a1f70 38%, #1c1550 75%, #171245);
-    --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='7'%3E%3Cpath d='M0 3.5Q12 0 24 3.5T48 3.5' fill='none' stroke='%235a49c9' stroke-opacity='.5' stroke-width='.8'/%3E%3C/svg%3E");
-    --ghost: #d26ee0;
-    --ghost-opacity: .62;
-    --heading: #ece8ff;
-    --muted: #a79ee6;
-    --text: #cfc8f5;
-    --machine: #8d82d6;
-    --field: #ffffff0d;
-    --field-border: #8578ea;
-    --spine: #000000aa;
-    --button: #27272a;
-    --button-hover: #3f3f46;
-    --button-text: #e4e4e7;
+    --cover: #1c1c1f;
+    --cover-edge: #27272a;
+    --stack: #18181b;
+    --stack-edge: #2e2e33;
+    --paper: linear-gradient(170deg, #17171a, #131315 60%, #111113);
+    --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23232327' stroke-width='.7'/%3E%3C/svg%3E");
+    --ghost: #3f3f46;
+    --ghost-opacity: .55;
+    --heading: #f4f4f5;
+    --muted: #8b8b93;
+    --text: #c0beb8;
+    --machine: #a1a1aa;
+    --field: transparent;
+    --field-border: #3f3f46;
+    --spine: #00000080;
+    --button: #18181b;
+    --button-hover: #27272a;
+    --button-text: #d4d4d8;
     --dot: #3f3f46;
-    --dot-on: #e4e4e7;
-    --live: #4ade80;
-    --live-text: #6ee7a0;
-    --pending: #fbbf24;
-    --stale: #a8a29e;
-    --home: #93b8ff;
+    --dot-on: #d4d4d8;
+    --live: #34d399;
+    --live-text: #34d399b3;
+    --pending: #fbbf24b3;
+    --stale: #71717a;
+    --home: #d4d4d8;
     --blend: normal;
-    --stamp-opacity: .95;
-    --glow: drop-shadow(0 0 5px color-mix(in srgb, var(--ink) 55%, transparent));
-    --on-ink: #1c1550;
-    --confetti: 1;
-    --ink-0: #ff7088;
-    --ink-1: #6fb2ff;
-    --ink-2: #9583ff;
-    --ink-3: #63e2cb;
-    --ink-4: #ffa66e;
-    --ink-5: #ff8fd3;
-    --ink-live: #5ef08f;
+    --stamp-opacity: .8;
+    --glow: none;
+    --on-ink: #131315;
+    --confetti: 0;
+    --ink-0: #d4937f;
+    --ink-1: #93adc7;
+    --ink-2: #b4afa8;
+    --ink-3: #94b89f;
+    --ink-4: #d1b07a;
+    --ink-5: #b99bb4;
+    --ink-live: #34d399;
   }
 
   .book {
@@ -328,7 +330,7 @@ html {
     padding: .5rem;
     border-radius: 1rem;
     background: var(--cover);
-    box-shadow: 0 0 0 1px var(--cover-edge), 0 24px 44px -28px #000;
+    box-shadow: 0 0 0 1px var(--cover-edge), 0 18px 40px -30px #0000004d;
   }
   .spread {
     position: relative;
@@ -341,7 +343,7 @@ html {
     cursor: grab;
     user-select: none;
     &:active { cursor: grabbing; }
-    &:focus-visible { outline: 2px solid #93c5fd; }
+    &:focus-visible { outline: 2px solid var(--muted); }
     &[data-pages="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* One page: a few page edges peek out on the open side. */
     &[data-pages="1"] {
