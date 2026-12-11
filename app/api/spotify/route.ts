@@ -1,8 +1,8 @@
 import { cdnCache } from "../../../lib/cache";
 
-const BASIC = Buffer.from(
-  `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`,
-).toString("base64");
+const BASIC = new TextEncoder()
+  .encode(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`)
+  .toBase64();
 
 const NOT_PLAYING = { isPlaying: false };
 const CACHE_MS = 5_000;

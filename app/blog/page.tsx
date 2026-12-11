@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   description: "Writing on security, the web, and related work.",
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getBlogPosts();
+
   return (
     <div className="space-y-10">
       <section className="space-y-4">
@@ -19,7 +21,7 @@ export default function BlogPage() {
       </section>
 
       <section className="divide-y divide-zinc-200 dark:divide-zinc-800">
-        {getBlogPosts().map((post) => (
+        {posts.map((post) => (
           <Link key={post.slug} href={`/blog/${post.slug}`} className="group block py-5 first:pt-0">
             <div className="flex flex-col gap-y-1.5">
               <p className="text-base text-zinc-900 transition-colors group-hover:text-zinc-600 dark:text-zinc-100 dark:group-hover:text-accent">

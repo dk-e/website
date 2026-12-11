@@ -19,10 +19,10 @@ import {
 // crossOrigin must match fetch() defaults so SWR reuses the preload.
 const LIVE_STATUS = ["/api/location", "/api/presence", "/api/spotify"];
 
-export default function Home() {
+export default async function Home() {
   for (const href of LIVE_STATUS)
     preload(href, { as: "fetch", crossOrigin: "anonymous" });
-  const posts = getBlogPosts().slice(0, 4);
+  const posts = (await getBlogPosts()).slice(0, 4);
 
   return (
     <div className="homepage">
