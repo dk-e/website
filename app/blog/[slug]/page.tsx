@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BackLink from "../../../components/back-link";
+import ReadingProgress from "../../../components/reading-progress";
 import { formatDate, getBlogPost, getBlogPosts } from "../../../lib/blog";
 import { MDX } from "./mdx";
 
@@ -49,6 +50,8 @@ export default async function Post({ params }: Props) {
           }),
         }}
       />
+
+      <ReadingProgress />
 
       <BackLink href="/blog" />
 
