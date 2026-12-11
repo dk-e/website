@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BackLink from "../../../components/back-link";
+import PostMeta from "../../../components/post-meta";
 import ReadingProgress from "../../../components/reading-progress";
-import { formatDate, getBlogPost, getBlogPosts } from "../../../lib/blog";
+import { getBlogPost, getBlogPosts } from "../../../lib/blog";
 import { MDX } from "./mdx";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -59,9 +60,7 @@ export default async function Post({ params }: Props) {
         <h1 className="page-title">
           {title}
         </h1>
-        <p className="text-sm tabular-nums text-zinc-500">
-          {formatDate(date, "long")}
-        </p>
+        <PostMeta slug={post.slug} date={date} content={post.content} month="long" count />
       </section>
 
       <article className="prose prose-zinc max-w-none dark:prose-invert">
