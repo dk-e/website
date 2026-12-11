@@ -20,6 +20,9 @@ html {
   &.dark { color-scheme: dark; }
   /* the sky runs the full width of the window */
   overflow-x: clip;
+  /* no browser scrollbar: the page still scrolls, and posts have the reading-progress bar instead */
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 /* Selected text takes the hover accent, with dark text on it to stay readable. */
