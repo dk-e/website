@@ -39,3 +39,9 @@ export async function getBlogPost(slug: string): Promise<Post | undefined> {
 export function formatDate(date: string, month: "short" | "long" = "short") {
   return new Date(date).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric" });
 }
+
+// Minutes to read at about 200 words a minute, counting code blocks as words too.
+export function readingTime(content: string) {
+  const words = content.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
