@@ -55,7 +55,7 @@ export default function Manchester() {
       tabIndex={0}
       aria-expanded={open}
       aria-describedby={open ? tipId : undefined}
-      className="place-trigger"
+      className="relative cursor-help underline decoration-current/45 decoration-dotted underline-offset-4 outline-none transition-colors hover:text-accent hover:decoration-current focus-visible:text-accent focus-visible:decoration-current aria-expanded:text-accent aria-expanded:decoration-current"
       onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(true)}
       onPointerLeave={(event) =>
         event.pointerType === "mouse" && setOpen(false)

@@ -33,7 +33,7 @@ export default function Travel() {
     keepPreviousData: true,
   });
   return (
-    <section aria-label="Travel" className="home-reveal home-travel space-y-4">
+    <section aria-label="Travel" className="home-reveal space-y-4 [--home-delay:510ms]">
       <h2 className="section-kicker">Travel</h2>
       {data ? (
         <div className="home-data-reveal">

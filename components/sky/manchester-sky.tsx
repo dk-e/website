@@ -116,14 +116,14 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
       <div
         ref={bannerRef}
         aria-hidden="true"
-        className="sky-banner sky-frame pointer-events-none absolute left-1/2 top-[-4rem] h-(--sky-h) -translate-x-1/2 overflow-hidden"
+        className="w-screen dark:w-[min(100vw,calc(var(--sky-h)*4.5))] pointer-events-none shadow-[inset_0_-1px_0_#0000001a] transition-opacity duration-700 ease-out motion-reduce:transition-none dark:opacity-70 dark:shadow-none dark:mask-b-from-62% dark:mask-b-to-90% dark:group-data-open/sky:opacity-100 dark:group-data-vivid/sky:opacity-100 dark:min-[135rem]:mask-x-from-90% absolute left-1/2 top-[-4rem] h-(--sky-h) -translate-x-1/2 overflow-hidden"
       >
         <div className="absolute inset-0" style={{ background: fallback }} />
         <canvas
           ref={canvasRef}
           className={`relative block size-full transition-opacity duration-1000 ease-out motion-reduce:transition-none ${ready ? "opacity-100" : "opacity-0"}`}
         />
-        <div className="sky-grain absolute -inset-1/2" />
+        <div className="absolute -inset-1/2 bg-[url(/grain.svg)] bg-size-[160px] bg-position-[0_0] opacity-20 mix-blend-screen motion-safe:animate-[sky-grain_1s_steps(5)_infinite]" />
       </div>
 
       {/* the page's header, over the top of the sky */}
@@ -133,7 +133,7 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
           where it fades out in dark */}
       <div className="h-[calc(var(--sky-h)-1.5rem)] dark:h-[calc(var(--sky-h)*0.86-4rem)]" />
 
-      <div className="sky-frame pointer-events-none absolute left-1/2 top-[-4rem] z-10 -translate-x-1/2">
+      <div className="w-screen dark:w-[min(100vw,calc(var(--sky-h)*4.5))] pointer-events-none absolute left-1/2 top-[-4rem] z-10 -translate-x-1/2">
         <div ref={dialRef} data-dial className="absolute left-3 top-3">
           <button
             ref={dialButtonRef}
@@ -153,7 +153,7 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
             </svg>
           </button>
           {dialOpen && (
-            <div className="sky-dial pointer-events-auto absolute left-0 top-full mt-2 w-56 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-3 pt-4 shadow-2xl shadow-black/50">
+            <div className="pointer-events-auto motion-safe:animate-[sky-dial-in_.18s_ease-out] absolute left-0 top-full mt-2 w-56 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-3 pt-4 shadow-2xl shadow-black/50">
               <SkyDial hour={hour} liveHour={now ? localHour(now) : 12} onChange={setHour} />
             </div>
           )}

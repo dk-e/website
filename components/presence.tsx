@@ -9,6 +9,14 @@ const relative = new Intl.RelativeTimeFormat("en", { style: "long" });
 
 const label = { online: "Online", idle: "Away", offline: "Offline" };
 
+// Online pulses a ring outward, unless the reader prefers less motion.
+const dot = {
+  online:
+    "bg-emerald-400 motion-safe:after:absolute motion-safe:after:inset-0 motion-safe:after:rounded-full motion-safe:after:bg-inherit motion-safe:after:animate-[live-ring_1.8s_ease-out_infinite]",
+  idle: "bg-amber-400",
+  offline: "bg-zinc-500",
+};
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -26,7 +34,7 @@ export default function Presence() {
     refreshInterval: 30_000,
     keepPreviousData: true,
   });
-  if (!data) return null;
+  if (!data) return <PresencePlaceholder />;
   const { status, app, lastSeen } = data;
 
   const detail =
@@ -35,12 +43,25 @@ export default function Presence() {
   return (
     <p className="live-line">
       <span className="live-icon">
-        <span className={`status-dot status-dot-${status}`} />
+        <span className={`relative size-2 rounded-full ${dot[status]}`} />
       </span>
       <span className="truncate">
         <span className="text-zinc-900 dark:text-zinc-100">{label[status]}</span>
         {detail && <> · {detail}</>}
       </span>
+    </p>
+  );
+}
+
+// Presence always resolves to something, so hold its line with a sketch until it does.
+function PresencePlaceholder() {
+  return (
+    <p className="live-line" role="status">
+      <span className="live-icon">
+        <span className="size-2 rounded-full bg-current/20 motion-safe:animate-pulse" />
+      </span>
+      <span className="h-2 w-28 rounded-full bg-current/20 motion-safe:animate-pulse" />
+      <span className="sr-only">Loading status</span>
     </p>
   );
 }

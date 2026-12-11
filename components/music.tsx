@@ -25,9 +25,9 @@ export default function Music() {
       <span className="live-icon">
         {data.albumArt ? (
           // eslint-disable-next-line @next/next/no-img-element -- 16px Spotify thumbnail; not worth the image optimiser.
-          <img src={data.albumArt} alt="" width={16} height={16} className="live-art" />
+          <img src={data.albumArt} alt="" width={16} height={16} className="block size-4 rounded-[3px] bg-zinc-800 object-cover ring-1 ring-white/8" />
         ) : (
-          <span className="live-art" />
+          <span className="block size-4 rounded-[3px] bg-zinc-800 object-cover ring-1 ring-white/8" />
         )}
       </span>
       <span className="truncate">
