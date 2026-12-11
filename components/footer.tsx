@@ -18,7 +18,7 @@ export default function Footer() {
   return (
     <footer className="mt-auto pt-20">
       <nav aria-label="Elsewhere" className="flex items-center gap-4">
-        <a href="https://www.linkedin.com/in/dan-" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" className={iconLink}>
+        <a href="https://www.linkedin.com/in/--dan" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" className={iconLink}>
           <Brand path={LINKEDIN} />
         </a>
         <a href="https://git.new/dan-" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" className={iconLink}>
