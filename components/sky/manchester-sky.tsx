@@ -5,6 +5,7 @@ import useSWR from "swr";
 import SkyDial from "./dial";
 import { startSky } from "./renderer";
 import { useClock } from "./use-clock";
+import { isFestive } from "../../lib/festive";
 import { dateAtHour, FAIR_WEATHER, localHour, skyAt, type Weather } from "../../lib/sky";
 
 const fetcher = (url: string) => fetch(url).then((response) => response.json());
@@ -15,6 +16,7 @@ const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value 
  * The sky over Manchester right now, across the top of the page: the sun
  * or moon where they really are, today's weather, trams and trains along
  * the viaduct. Hover to bring it up, and turn the dial to see another time.
+ * At Christmas it snows, and there's a tree, a dressed-up train and more.
  */
 export default function ManchesterSky({ children }: { children?: React.ReactNode }) {
   const now = useClock();
@@ -40,6 +42,7 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
       {
         date: () => (input.current.hour === null ? new Date() : dateAtHour(input.current.hour)),
         weather: () => input.current.weather,
+        festive: () => isFestive(),
       },
       () => setReady(true),
     );

@@ -51,6 +51,16 @@ const LANDMARKS: [number, number, number, number, number][] = [
 
 export const BUILDINGS = [...LANDMARKS].sort((a, b) => b[4] - a[4]);
 
+// At Christmas a little tree goes up on the end of the tallest crane's jib,
+// as they do on the real ones.
+const TALLEST_CRANE = LANDMARKS.filter((b) => b[3] === KIND.crane).sort((a, b) => b[2] - a[2])[0]!;
+const CRANE_TREE = {
+  x: TALLEST_CRANE[0] + TALLEST_CRANE[1] * 0.82,
+  y: 300 - TALLEST_CRANE[2] - 2.4,
+  depth: TALLEST_CRANE[4],
+};
+const glsl = (n: number) => n.toFixed(2);
+
 const N = BUILDINGS.length;
 
 export const VERTEX = `
@@ -76,6 +86,7 @@ uniform float uCloud;
 uniform float uRain;
 uniform float uSnow;
 uniform float uFog;
+uniform float uFestive; // 1 from December to Twelfth Night
 uniform vec4 uB[${N}];  // x, half width, height, kind
 uniform float uBz[${N}]; // depth
 
@@ -393,9 +404,170 @@ vec4 rooftops(vec2 d, float cellW, float hMin, float hMax, float seed, float dep
   return vec4(haze(c, depth), a);
 }
 
+const float DECK = 292.0;   // the top of the parapet
+
+// ---- Christmas ----
+
+// a fairy light's colour: red, green, gold or blue
+vec3 bulb(float id) {
+  float h = hash1(id * 1.7 + 3.0);
+  return h < 0.25 ? vec3(1.0, 0.16, 0.1) : h < 0.5 ? vec3(0.15, 0.95, 0.35) : h < 0.75 ? vec3(1.0, 0.76, 0.22) : vec3(0.3, 0.55, 1.0);
+}
+
+// a Christmas tree, h tall, standing on q = 0: three tiers, lights and a
+// star on top. q is across from its middle and up from its foot
+vec4 tree(vec2 q, float h, float depth, float seed, inout vec3 glow) {
+  if (abs(q.x) > h * 0.4 || q.y < -1.0 || q.y > h * 1.14) return vec4(0.0);
+  float w = h * 0.27;
+  float sd = box(q, vec2(0.0, h * 0.08), vec2(w * 0.12, h * 0.08));
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float b = h * (0.12 + 0.26 * fi);
+    float t = h * (0.5 + 0.25 * fi);
+    float hw = w * (1.0 - 0.25 * fi);
+    float slope = hw / (t - b);
+    sd = min(sd, max((abs(q.x) - hw * (t - q.y) / (t - b)) / sqrt(1.0 + slope * slope), b - q.y));
+  }
+  vec3 paint = vec3(0.07, 0.25, 0.12) * (0.8 + 0.4 * noise(q * 0.9 + seed));
+  paint = mix(paint, vec3(0.3, 0.2, 0.12), step(q.y, h * 0.12));
+  // the star
+  vec2 s = q - vec2(0.0, h * 1.04);
+  float sa = atan(s.x, s.y);
+  float sr = max(h * 0.055, 1.3);
+  float star = length(s) - sr * mix(0.45, 1.0, pow(0.5 + 0.5 * cos(5.0 * sa), 3.0));
+  float a = cover(min(sd, star));
+  if (a <= 0.0 && length(s) > sr * 6.0) return vec4(0.0);
+  vec3 c = lit(paint, vec3(0.0, 1.0, 0.0));
+  vec3 gold = vec3(1.0, 0.82, 0.3);
+  c = mix(c, gold * (0.7 + 0.3 * uNight), cover(star));
+  glow += gold * exp(-max(length(s) - sr * 0.5, 0.0) / (sr * 1.4)) * (0.25 + 0.6 * uNight) * (0.85 + 0.15 * sin(uTime * 2.0 + seed));
+  // the lights, scattered over it, each twinkling in its own time
+  float cell = max(h / 13.0, 1.6);
+  vec2 id = floor(q / cell);
+  vec2 at = (id + 0.5 + (vec2(hash(id + seed), hash(id + seed + 4.0)) - 0.5) * 0.5) * cell;
+  float inside = step(abs(at.x), w * 0.92 * (1.0 - at.y / h)) * step(h * 0.16, at.y) * step(at.y, h * 0.94);
+  float on = inside * step(hash(id + seed + 9.0), 0.5);
+  float r = length(q - at);
+  vec3 lamp = bulb(id.x * 13.0 + id.y * 7.0 + seed);
+  float tw = 0.45 + 0.55 * sin(uTime * (1.5 + 2.0 * hash(id + seed + 2.0)) + hash(id) * 30.0);
+  c = mix(c, lamp, on * (1.0 - smoothstep(cell * 0.14, cell * 0.24, r)) * a);
+  glow += lamp * on * exp(-r / (cell * 0.35)) * tw * (0.25 + 0.75 * uNight) * (1.0 - 0.5 * depth) * a;
+  return vec4(haze(c, depth), a);
+}
+
+// someone up on the viaduct in a Santa hat, waving at the trains now and then
+vec4 waver(vec2 d) {
+  const float S = 1.35;                            // a touch larger than life, to be seen
+  vec2 p = vec2(d.x - 612.0, DECK + 4.0 - d.y) / S;   // up from the walkway
+  if (abs(p.x) > 12.0 || p.y < 0.0 || p.y > 24.0) return vec4(0.0);
+  vec4 acc = vec4(0.0);
+  float wave = smoothstep(0.55, 0.85, sin(uTime * 0.45));
+  float angle = mix(2.9, 0.35 + 0.4 * sin(uTime * 8.0), wave);
+  vec2 shoulder = vec2(2.3, 9.6);
+  vec2 hand = shoulder + vec2(sin(angle), cos(angle)) * 5.5;
+  float coat = min(box(p, vec2(0.0, 5.0), vec2(2.6, 5.0)), length(p - vec2(0.0, 9.0)) - 2.6);
+  float arm = segment(p, shoulder, hand) - 0.85;
+  float mitten = length(p - hand) - 1.0;
+  float face = length(p - vec2(0.0, 12.8)) - 2.1;
+  // the hat flops over to one side, with a bobble on the end
+  vec2 ha = vec2(0.0, 16.2), hb = vec2(3.1, 19.4);
+  vec2 pa = p - ha, ba = hb - ha;
+  float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  float hat = length(pa - ba * hh) - mix(2.1, 0.35, hh);
+  float trim = box(p, vec2(0.0, 14.7), vec2(2.4, 0.55)) - 0.3;
+  float bobble = length(p - vec2(3.5, 19.6)) - 1.05;
+  vec3 green = vec3(0.12, 0.32, 0.2), skin = vec3(0.86, 0.66, 0.53);
+  vec3 red = vec3(0.8, 0.08, 0.08), white = vec3(0.96);
+  float sds[7];
+  sds[0] = coat; sds[1] = arm; sds[2] = mitten; sds[3] = face; sds[4] = hat; sds[5] = trim; sds[6] = bobble;
+  vec3 cols[7];
+  cols[0] = green; cols[1] = green; cols[2] = red; cols[3] = skin; cols[4] = red; cols[5] = white; cols[6] = white;
+  for (int i = 0; i < 7; i++) {
+    float a = cover(sds[i] * S);
+    vec3 col = lit(cols[i], vec3(0.0, 1.0, 0.0)) + cols[i] * 0.1;
+    acc = acc * (1.0 - a) + vec4(col * a, a);
+  }
+  if (acc.a <= 0.0) return vec4(0.0);
+  return vec4(acc.rgb / acc.a, acc.a);
+}
+
+// Father Christmas and his reindeer, Rudolph out in front, across the sky
+// every so often, leaving a trail of sparkles
+vec4 sleigh(vec2 d, inout vec3 glow) {
+  float period = 75.0;
+  float n = floor((uTime + 30.0) / period);
+  float t = mod(uTime + 30.0, period) / 34.0;
+  if (t > 1.0) return vec4(0.0);
+  float dir = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;
+  float hx = mix(-90.0, D.x + 90.0, t);
+  if (dir < 0.0) hx = D.x - hx;
+  float hy = 48.0 + 26.0 * hash(vec2(n, 5.0)) - 16.0 * sin(3.1416 * t);
+  vec2 q = vec2((d.x - hx) * dir, hy - d.y);   // forwards, and up
+  if (q.x < -80.0 || q.x > 52.0 || abs(q.y) > 14.0) return vec4(0.0);
+
+  float magic = 0.45 + 0.75 * uNight;
+  // the trail: sparkles in the air where it's just been
+  float behind = smoothstep(-78.0, -20.0, q.x) * (1.0 - smoothstep(-9.0, -5.0, q.x));
+  float lane = exp(-abs(q.y + 1.0) / 2.2);
+  vec2 cell = floor(d / 1.6);
+  float spark = step(0.86, hash(cell + floor(uTime * 7.0) * 1.31)) * smoothstep(0.9, 0.1, length(fract(d / 1.6) - 0.5) * 2.0);
+  glow += vec3(1.0, 0.88, 0.6) * spark * behind * lane * magic;
+  if (q.x < -10.0) return vec4(0.0);
+
+  vec4 acc = vec4(0.0);
+  float nose = 1e3;
+  // the reindeer, galloping
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    vec2 r = q - vec2(13.0 + 9.0 * fi, 0.8 * sin(uTime * 5.0 + fi * 0.9));
+    float g = uTime * 10.0 + fi * 0.9;
+    float s = (length(r / vec2(3.0, 1.4)) - 1.0) * 1.3;
+    s = min(s, segment(r, vec2(2.2, 0.5), vec2(3.4, 2.6)) - 0.65);
+    s = min(s, segment(r, vec2(3.4, 2.6), vec2(4.7, 2.2)) - 0.55);
+    s = min(s, segment(r, vec2(2.0, -0.6), vec2(2.0 + 1.4 * sin(g), -3.0)) - 0.32);
+    s = min(s, segment(r, vec2(-2.0, -0.6), vec2(-2.0 - 1.4 * sin(g), -3.0)) - 0.32);
+    s = min(s, segment(r, vec2(3.3, 3.1), vec2(2.6, 5.0)) - 0.18);
+    s = min(s, segment(r, vec2(2.9, 4.1), vec2(1.9, 4.6)) - 0.18);
+    s = min(s, segment(r, vec2(-2.8, 0.6), vec2(-3.4, 1.2)) - 0.3);
+    float a = cover(s);
+    vec3 col = lit(vec3(0.38, 0.24, 0.13), vec3(0.0, 1.0, 0.0)) + vec3(0.05, 0.03, 0.02) * uNight;
+    acc = acc * (1.0 - a) + vec4(col * a, a);
+    if (i == 3) nose = length(r - vec2(4.9, 2.2)) - 0.6;
+  }
+  // the reins and the harness
+  float reins = min(segment(q, vec2(2.0, 3.8), vec2(15.6, 2.0)), segment(q, vec2(15.0, 0.9), vec2(41.0, 0.9))) - 0.13;
+  // the sleigh: a curl at the front, a high back, gold runners
+  float body = min(box(q, vec2(0.0, 0.6), vec2(5.0, 1.8)), box(q, vec2(-4.4, 2.4), vec2(0.9, 2.2)));
+  body = min(body, length(q - vec2(5.0, 1.6)) - 1.3);
+  float runner = min(min(segment(q, vec2(-5.5, -2.1), vec2(5.6, -2.1)), segment(q, vec2(5.6, -2.1), vec2(7.4, 0.2))),
+                     min(segment(q, vec2(-3.0, -2.1), vec2(-3.0, -1.0)), segment(q, vec2(3.0, -2.1), vec2(3.0, -1.0)))) - 0.33;
+  float sack = length(q - vec2(-2.4, 3.2)) - 1.9;
+  float santa = (length((q - vec2(0.9, 3.2)) / vec2(1.5, 1.9)) - 1.0) * 1.5;
+  float face = length(q - vec2(1.1, 5.5)) - 0.95;
+  float beard = length(q - vec2(1.7, 4.8)) - 0.95;
+  float hat = segment(q, vec2(0.9, 6.3), vec2(-0.3, 7.9)) - 0.75;
+  float bobble = length(q - vec2(-0.5, 8.0)) - 0.55;
+  vec3 red = vec3(0.75, 0.08, 0.07), white = vec3(0.95);
+  float sds[9];
+  sds[0] = reins; sds[1] = sack; sds[2] = santa; sds[3] = face; sds[4] = beard; sds[5] = hat; sds[6] = bobble; sds[7] = body; sds[8] = runner;
+  vec3 cols[9];
+  cols[0] = vec3(0.3, 0.2, 0.12); cols[1] = vec3(0.5, 0.34, 0.2); cols[2] = red; cols[3] = vec3(0.86, 0.66, 0.53);
+  cols[4] = white; cols[5] = red; cols[6] = white; cols[7] = vec3(0.6, 0.06, 0.05); cols[8] = vec3(0.9, 0.7, 0.25);
+  for (int i = 0; i < 9; i++) {
+    float a = cover(sds[i]);
+    vec3 col = lit(cols[i], vec3(0.0, 1.0, 0.0)) + cols[i] * 0.12 * uNight;
+    acc = acc * (1.0 - a) + vec4(col * a, a);
+  }
+  // Rudolph's nose
+  vec3 rud = vec3(1.0, 0.1, 0.05);
+  acc = acc * (1.0 - cover(nose)) + vec4(rud * cover(nose), cover(nose));
+  glow += rud * exp(-max(nose, 0.0) / 1.8) * magic * (0.8 + 0.2 * sin(uTime * 3.0));
+  if (acc.a <= 0.0) return vec4(0.0);
+  return vec4(haze(acc.rgb / acc.a, 0.2), acc.a);
+}
+
 // ---- the viaduct, and what runs along it ----
 
-const float DECK = 292.0;   // the top of the parapet
 
 // The Metrolink tram (grey and yellow, two sections, a pantograph up to the
 // wire) and the Northern train (deep blue, yellow cab ends), coming along
@@ -454,6 +626,28 @@ vec4 vehicle(vec2 d, float head, float dir, float kind, inout vec3 glow) {
   float front = step(u, 1.5) * step(abs(v - 7.0), 1.6);
   float back = step(len - 1.5, u) * step(abs(v - 7.0), 1.6);
   glow += (vec3(1.0, 0.96, 0.85) * front + vec3(1.0, 0.1, 0.06) * back) * (0.5 + 2.0 * uNight);
+  if (uFestive > 0.0 && kind > 0.5) {
+    // at Christmas the train's dressed up: a wreath on the front, and lights
+    // strung in swags along the roof, chasing each other
+    float wreath = abs(length(vec2(u - 3.6, v - 15.5)) - 2.0) - 0.75;
+    float bow = length(vec2(u - 3.6, v - 13.4)) - 0.8;
+    c = mix(c, lit(vec3(0.08, 0.35, 0.14), vec3(0.0, 1.0, 0.0)) + vec3(0.02, 0.06, 0.03) * uNight, cover(wreath));
+    c = mix(c, vec3(0.85, 0.1, 0.08), cover(bow));
+    float sp = 3.25;
+    float k = floor(u / sp);
+    float bu = (k + 0.5) * sp;
+    float bs = fract(bu / 13.0);
+    float bv = top - 1.6 - 8.8 * bs * (1.0 - bs);
+    float r = length(vec2(u - bu, v - bv));
+    float lamp = step(4.0, bu) * step(bu, len - 4.0);
+    float chase = 0.3 + 0.7 * step(0.5, fract(k / 4.0 - uTime * 1.2));
+    vec3 lc = bulb(mod(k, 4.0));
+    float sw = 4.0 * fract(u / 13.0) * (1.0 - fract(u / 13.0));
+    float wire = abs(v - (top - 1.6 - 2.2 * sw)) - 0.12;
+    c = mix(c, vec3(0.05), cover(wire) * lamp * 0.8);
+    c = mix(c, lc, (1.0 - smoothstep(0.5, 0.85, r)) * lamp);
+    glow += lc * exp(-r / 1.3) * lamp * chase * (0.35 + 1.0 * uNight);
+  }
   return vec4(c, a);
 }
 
@@ -475,6 +669,8 @@ vec4 viaduct(vec2 d, inout vec3 glow) {
   brick = mix(brick, vec3(0.6, 0.56, 0.5), step(d.y, DECK + 2.5));
   brick = mix(brick, brick * 0.6, step(abs(d.y - DECK - 3.0), 0.5));
   brick = mix(brick, vec3(0.55, 0.5, 0.45), step(abs(d.y - 312.0), 1.4));
+  // snow lying along the top, at Christmas
+  brick = mix(brick, vec3(0.9, 0.93, 0.97), step(d.y, DECK + 1.1) * uFestive);
   vec3 c = lit(brick, vec3(0.0, 1.0, 0.0));
   // the voussoirs round each arch, a ring of darker brick
   c *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, 1.0, abs(hole + 3.0) - 1.5));
@@ -489,6 +685,21 @@ vec4 viaduct(vec2 d, inout vec3 glow) {
   c = mix(c, within, cover(hole));
   // and their light spilling out onto the brick round them
   glow += tint * open1 * exp(-max(hole, 0.0) / 5.0) * 0.1 * uNight * step(0.0, hole) * smoothstep(330.0, 390.0, d.y);
+  if (uFestive > 0.0 && d.y < DECK + 14.0) {
+    // fairy lights hung in swags under the coping
+    float swag = 32.0;
+    float sx = fract(d.x / swag);
+    float wire = abs(d.y - (DECK + 5.0 + 14.0 * sx * (1.0 - sx))) - 0.15;
+    c = mix(c, vec3(0.06), cover(wire) * 0.8);
+    float k = floor(d.x / 4.0);
+    float bx = (k + 0.5) * 4.0;
+    float bs = fract(bx / swag);
+    float r = length(vec2(d.x - bx, d.y - (DECK + 5.9 + 14.0 * bs * (1.0 - bs))));
+    vec3 lc = bulb(k);
+    float tw = 0.5 + 0.5 * sin(uTime * (1.2 + hash1(k)) + hash1(k + 7.0) * 30.0);
+    c = mix(c, lc, 1.0 - smoothstep(0.55, 0.95, r));
+    glow += lc * exp(-r / 1.6) * tw * (0.2 + 0.8 * uNight);
+  }
   return vec4(c, 1.0);
 }
 
@@ -566,6 +777,11 @@ vec3 scene(vec2 d) {
   vec3 col = sky(d);
   vec4 pl = plane(d);
   col = mix(col, pl.rgb, pl.a);
+  vec3 glow = vec3(0.0);
+  if (uFestive > 0.0) {
+    vec4 s = sleigh(d, glow);
+    col = mix(col, s.rgb, s.a);
+  }
 
   // the far hills, then the city from the back forwards
   float hills = GROUND - 16.0 - 14.0 * fbm(vec2(d.x / 260.0, 3.0)) - 6.0 * noise(vec2(d.x / 60.0, 1.0));
@@ -586,12 +802,20 @@ vec3 scene(vec2 d) {
     vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0);
     col = mix(col, b.rgb, clamp(b.a, 0.0, 1.0));
   }
+  if (uFestive > 0.0) {
+    vec4 ct = tree(vec2(d.x - ${glsl(CRANE_TREE.x)}, ${glsl(CRANE_TREE.y)} - d.y), 10.0, ${glsl(CRANE_TREE.depth)}, 3.0, glow);
+    col = mix(col, ct.rgb, ct.a);
+  }
   vec4 near = rooftops(d, 34.0, 6.0, 30.0, 37.0, 0.3);
   col = mix(col, near.rgb, near.a);
+  if (uFestive > 0.0) {
+    // the Christmas tree in Albert Square, in front of the Town Hall
+    vec4 xt = tree(vec2(d.x - 968.0, GROUND - d.y), 60.0, 0.3, 11.0, glow);
+    col = mix(col, xt.rgb, xt.a);
+  }
 
   // what's on the viaduct: a 100 s timetable, the tram each way and a
   // train between
-  vec3 glow = vec3(0.0);
   float t = mod(uTime, 100.0);
   if (t < 20.0) {
     vec4 v = vehicle(d, -60.0 + 100.0 * t, 1.0, 0.0, glow);
@@ -605,6 +829,10 @@ vec3 scene(vec2 d) {
   }
   vec4 wires = overhead(d);
   col = mix(col, wires.rgb, wires.a);
+  if (uFestive > 0.0) {
+    vec4 w = waver(d);
+    col = mix(col, w.rgb, w.a);
+  }
   vec4 via = viaduct(d, glow);
   col = mix(col, via.rgb, via.a);
   col += glow;

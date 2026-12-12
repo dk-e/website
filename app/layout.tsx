@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
 import { Karla } from "next/font/google";
 import Footer from "../components/footer";
+import Snowfall from "../components/snowfall";
 import "./globals.css";
 
 // Karla, as on phin.jp: one variable font for everything; code uses the system mono.
@@ -41,6 +42,8 @@ export default function RootLayout({
           <ViewTransition>{children}</ViewTransition>
           <Footer />
         </main>
+        {/* only at Christmas: December to Twelfth Night */}
+        <Snowfall />
       </body>
     </html>
   );
