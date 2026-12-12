@@ -1,7 +1,7 @@
 import { BUILDINGS, FRAGMENT, VERTEX } from "./shader";
 import { FAIR_WEATHER, skyAt, VIEW, type Weather } from "../../lib/sky";
 
-type SkyInput = { date: () => Date; weather: () => Weather };
+type SkyInput = { date: () => Date; weather: () => Weather; festive: () => boolean };
 
 const FRAME_MS = 1000 / 30;
 
@@ -65,7 +65,10 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
     };
     gl.uniform1f(at("uCloud"), weather.cloud);
     gl.uniform1f(at("uRain"), weather.rain < 0.01 ? 0 : weather.rain);
-    gl.uniform1f(at("uSnow"), weather.snow < 0.01 ? 0 : weather.snow);
+    // at Christmas it snows, whatever the forecast says
+    const festive = input.festive() ? 1 : 0;
+    gl.uniform1f(at("uFestive"), festive);
+    gl.uniform1f(at("uSnow"), Math.max(weather.snow < 0.01 ? 0 : weather.snow, festive * 0.4));
     gl.uniform1f(at("uFog"), weather.fog);
   };
   updateSky(1);
