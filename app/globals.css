@@ -918,3 +918,24 @@ html {
 .prose [data-footnote-ref]::after { content: "]"; }
 .prose [data-footnote-backref] { text-decoration: none; }
 
+/* A project's README, as GitHub renders it, inside the post styles. */
+.readme {
+  /* README headings are written for a full page; scale them to sit under the section label */
+  h1 { font-size: 1.5em; margin-top: 1.5em; }
+  h2 { font-size: 1.25em; }
+  > :first-child, > :first-child > :first-child { margin-top: 0; }
+  [align="center"] { text-align: center; }
+  [align="right"] { text-align: right; }
+  /* badges and icons sit in a line, as on GitHub; screenshots still fill the width */
+  img { display: inline-block; margin-block: 0; vertical-align: middle; }
+  p:has(> a > img, > img) { line-height: 1.9; }
+  a:has(> img) { text-decoration: none; }
+  table { display: block; overflow-x: auto; }
+  details > summary { cursor: pointer; }
+  .markdown-alert {
+    @apply my-5 border-l-2 border-zinc-300 pl-4 dark:border-zinc-700;
+    .markdown-alert-title { @apply flex items-center gap-1.5 font-medium; svg { fill: currentColor; } }
+  }
+  .markdown-alert-note, .markdown-alert-tip { @apply border-accent; }
+  .markdown-alert-warning, .markdown-alert-caution, .markdown-alert-important { @apply border-amber-400/70; }
+}
