@@ -1,8 +1,14 @@
 import { Children, createElement, isValidElement } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { Info, Lightbulb, MessageSquareWarning, OctagonAlert, TriangleAlert } from "lucide-react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import Link from "next/link";
+import remarkGfm from "remark-gfm";
 import { codeToHtml } from "shiki";
+import CopyButton from "../../../components/copy-button";
+import ZoomImage from "../../../components/zoom-image";
+import { plainText, slugify } from "../../../lib/blog";
+import rehypePost, { CALLOUTS, type CalloutKind } from "../../../lib/rehype";
 
 function Anchor({ href = "", ...props }: ComponentProps<"a">) {
   if (href.startsWith("/")) return <Link href={href} className="link-underline">{props.children}</Link>;
@@ -10,39 +16,83 @@ function Anchor({ href = "", ...props }: ComponentProps<"a">) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className="link-underline" {...props} />;
 }
 
-function Image(props: ComponentProps<"img">) {
-  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-  return <img className="rounded-lg" {...props} />;
-}
+type CodeProps = { className?: string; children?: ReactNode; "data-title"?: string };
 
+// A code block in a frame: its filename (or language) and a copy button above, Shiki below.
 async function Pre({ children, ...props }: ComponentProps<"pre">) {
   const code = Children.toArray(children).find(
-    (child): child is ReactElement<{ className?: string; children?: ReactNode }> =>
-      isValidElement(child) && child.type === "code",
+    (child): child is ReactElement<CodeProps> => isValidElement(child) && child.type === "code",
   );
-  const lang = code?.props.className?.match(/language-(\S+)/)?.[1];
-  if (!code || !lang) return <pre {...props}>{children}</pre>;
+  if (!code) return <pre {...props}>{children}</pre>;
 
-  const html = await codeToHtml(String(code.props.children), {
-    lang,
-    themes: { light: "catppuccin-frappe", dark: "catppuccin-mocha" },
-  });
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  const source = String(code.props.children).replace(/\n$/, "");
+  const lang = code.props.className?.match(/language-(\S+)/)?.[1];
+  const title = code.props["data-title"];
+
+  const themes = { light: "catppuccin-frappe", dark: "catppuccin-mocha" };
+  // A language Shiki doesn't know is shown plain rather than failing the page.
+  const html = await codeToHtml(source, { lang: lang ?? "text", themes }).catch(() =>
+    codeToHtml(source, { lang: "text", themes }),
+  );
+
+  return (
+    <figure className="code-block">
+      <figcaption>
+        <span className={title ? "font-mono normal-case tracking-normal text-zinc-400" : undefined}>
+          {title ?? lang ?? "text"}
+        </span>
+        <CopyButton code={source} />
+      </figcaption>
+      <div dangerouslySetInnerHTML={{ __html: html }} />
+    </figure>
+  );
 }
 
-const slugify = (text: string) =>
-  text
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/&/g, "-and-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/-{2,}/g, "-");
+const calloutStyle: Record<CalloutKind, { label: string; icon: typeof Info; tone: string }> = {
+  note: { label: "Note", icon: Info, tone: "text-sky-300 border-sky-400/40 bg-sky-400/[0.06]" },
+  tip: { label: "Tip", icon: Lightbulb, tone: "text-emerald-300 border-emerald-400/40 bg-emerald-400/[0.06]" },
+  important: { label: "Important", icon: MessageSquareWarning, tone: "text-accent border-accent/40 bg-accent/[0.06]" },
+  warning: { label: "Warning", icon: TriangleAlert, tone: "text-amber-300 border-amber-400/40 bg-amber-400/[0.06]" },
+  caution: { label: "Caution", icon: OctagonAlert, tone: "text-rose-300 border-rose-400/40 bg-rose-400/[0.06]" },
+};
+
+// A callout box. In a post, write a GitHub-style alert:
+//   > [!TIP]
+//   > Text of the tip.
+// or use <Callout type="warning" title="Optional title">…</Callout> directly.
+export function Callout({ type = "note", title, children }: { type?: CalloutKind; title?: string; children?: ReactNode }) {
+  const { label, icon: Icon, tone } = calloutStyle[CALLOUTS.includes(type) ? type : "note"];
+  return (
+    <aside className={`callout not-italic ${tone}`}>
+      <p className="callout-title">
+        <Icon aria-hidden="true" className="size-4" />
+        {title ?? label}
+      </p>
+      <div className="callout-body">{children}</div>
+    </aside>
+  );
+}
+
+function Blockquote({ children, ...props }: ComponentProps<"blockquote"> & { "data-callout"?: CalloutKind }) {
+  const kind = props["data-callout"];
+  if (kind) return <Callout type={kind}>{children}</Callout>;
+  return <blockquote {...props}>{children}</blockquote>;
+}
+
+// The text of a heading, through any inline code, links or emphasis inside it.
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
 
 function heading(level: number) {
-  function Heading({ children }: { children?: ReactNode }) {
-    const id = slugify(Children.toArray(children).join(""));
-    return createElement(`h${level}`, { id }, <a href={`#${id}`} className="anchor">{children}</a>);
+  function Heading({ children, id, ...props }: ComponentProps<"h1">) {
+    // Headings that come with an id (the footnotes' label) are left as they are.
+    if (id) return createElement(`h${level}`, { id, ...props }, children);
+    const slug = slugify(plainText(textOf(children)));
+    return createElement(`h${level}`, { id: slug, ...props }, <a href={`#${slug}`} className="anchor">{children}</a>);
   }
   Heading.displayName = `H${level}`;
   return Heading;
@@ -50,8 +100,10 @@ function heading(level: number) {
 
 const components = {
   a: Anchor,
-  img: Image,
+  img: ZoomImage,
   pre: Pre,
+  blockquote: Blockquote,
+  Callout,
   h1: heading(1),
   h2: heading(2),
   h3: heading(3),
@@ -59,5 +111,11 @@ const components = {
 };
 
 export function MDX({ source }: { source: string }) {
-  return <MDXRemote source={source} components={components} />;
+  return (
+    <MDXRemote
+      source={source}
+      components={components}
+      options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypePost] } }}
+    />
+  );
 }
