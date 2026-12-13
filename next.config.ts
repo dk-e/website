@@ -9,7 +9,6 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/api/views/\\[slug\\]": ["./posts/*.mdx"],
     "/api/views": ["./posts/*.mdx"],
-    "/api/likes/\\[slug\\]": ["./posts/*.mdx"],
     "/blog/\\[slug\\]/opengraph-image": ["./posts/*.mdx", "./assets/*.ttf"],
   },
 };

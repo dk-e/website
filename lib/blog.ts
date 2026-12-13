@@ -3,8 +3,6 @@ export type Post = {
   slug: string;
   content: string;
   metadata: { title: string; description: string; date: string };
-  // From a front matter line like `tags: linux, setup`.
-  tags: string[];
 };
 
 const dir = `${process.cwd()}/posts`;
@@ -21,16 +19,10 @@ async function parse(file: string): Promise<Post> {
     if (key && value) metadata[key.trim()] = value;
   }
 
-  const { tags = "", ...rest } = metadata;
   return {
     slug: file.slice(0, -".mdx".length),
     content: raw.slice(match[0].length).trim(),
-    metadata: rest as Post["metadata"],
-    tags: tags
-      .replace(/^\[|\]$/g, "")
-      .split(",")
-      .map((tag) => tag.trim().toLowerCase())
-      .filter(Boolean),
+    metadata: metadata as Post["metadata"],
   };
 }
 

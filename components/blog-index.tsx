@@ -2,10 +2,9 @@
 
 import { Eye } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import useSWR from "swr";
 
-export type IndexPost = { slug: string; title: string; date: string; year: number; tags: string[] };
+export type IndexPost = { slug: string; title: string; date: string; year: number };
 
 const fetcher = (url: string) =>
   fetch(url).then((r) => r.json() as Promise<{ views: Record<string, number> | null }>);
@@ -39,53 +38,20 @@ function Row({ post, views }: { post: IndexPost; views: number | undefined }) {
   );
 }
 
-// The list on /blog: tag filters, the most read posts, then every post by year.
-// The page is static, so the chosen tag lives in ?tag= and is read once it's loaded.
+// The list on /blog: the most read posts, then every post by year, with view counts.
 export default function BlogIndex({ posts }: { posts: IndexPost[] }) {
-  const [tag, setTag] = useState<string | null>(null);
   const { data } = useSWR("/api/views", fetcher, { revalidateOnFocus: false });
   const views = data?.views ?? undefined;
-
-  useEffect(() => {
-    const read = () => setTag(new URLSearchParams(window.location.search).get("tag"));
-    read();
-    window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
-  }, []);
-
-  const choose = (next: string | null) => {
-    setTag(next);
-    const url = new URL(window.location.href);
-    if (next) url.searchParams.set("tag", next);
-    else url.searchParams.delete("tag");
-    window.history.replaceState(window.history.state, "", url);
-  };
-
-  const tags = [...new Set(posts.flatMap((post) => post.tags))].sort();
-  const shown = tag ? posts.filter((post) => post.tags.includes(tag)) : posts;
-  const years = Map.groupBy(shown, (post) => post.year);
+  const years = Map.groupBy(posts, (post) => post.year);
 
   // With only a few posts the top three would be the whole list again.
-  const showMostRead = !tag && posts.length > 3 && data?.views !== null;
+  const showMostRead = posts.length > 3 && data?.views !== null;
   const mostRead = views
     ? [...posts].sort((a, b) => (views[b.slug] ?? 0) - (views[a.slug] ?? 0)).slice(0, 3)
     : [];
 
   return (
     <div className="space-y-10">
-      {tags.length > 0 && (
-        <div role="group" aria-label="Filter by tag" className="flex flex-wrap gap-1.5">
-          <button type="button" className="tag" aria-pressed={!tag} onClick={() => choose(null)}>
-            all
-          </button>
-          {tags.map((t) => (
-            <button key={t} type="button" className="tag" aria-pressed={tag === t} onClick={() => choose(tag === t ? null : t)}>
-              {t}
-              <span className="text-zinc-600">{posts.filter((post) => post.tags.includes(t)).length}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       {showMostRead && (
         <section aria-label="Most read" className="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline">
@@ -113,7 +79,6 @@ export default function BlogIndex({ posts }: { posts: IndexPost[] }) {
             </div>
           </section>
         ))}
-        {shown.length === 0 && <p className="text-sm text-zinc-500">No posts tagged {tag}.</p>}
       </div>
     </div>
   );

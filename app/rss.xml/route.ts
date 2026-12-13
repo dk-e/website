@@ -19,7 +19,6 @@ export async function GET() {
       <guid isPermaLink="true">${url}</guid>
       <description>${escape(post.metadata.description)}</description>
       <pubDate>${new Date(post.metadata.date).toUTCString()}</pubDate>
-${post.tags.map((tag) => `      <category>${escape(tag)}</category>`).join("\n")}
     </item>`;
     })
     .join("\n");

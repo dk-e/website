@@ -46,7 +46,6 @@ export default async function BlogPage() {
           title: post.metadata.title,
           date: formatDate(post.metadata.date),
           year: new Date(post.metadata.date).getFullYear(),
-          tags: post.tags,
         }))}
       />
     </div>
