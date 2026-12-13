@@ -12,6 +12,7 @@ export type Repository = {
   homepage: string | null;
   pushed_at: string;
   fork: boolean;
+  private: boolean;
   archived: boolean;
   language: string | null;
   stargazers_count: number;
@@ -96,7 +97,7 @@ export async function getRepository(name: string) {
       `/repos/${githubUsername}/${encodeURIComponent(name)}`,
     );
     // GitHub follows renames, so check the name too, and only show my own work.
-    if (repo.fork || hidden.has(repo.name) || repo.name.toLowerCase() !== name.toLowerCase())
+    if (repo.private || repo.fork || hidden.has(repo.name) || repo.name.toLowerCase() !== name.toLowerCase())
       return null;
     return repo;
   } catch (error) {
