@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackLink from "../../components/back-link";
+import BlogIndex from "../../components/blog-index";
 import PostMeta from "../../components/post-meta";
 import { formatDate, getBlogPosts } from "../../lib/blog";
 
@@ -12,9 +13,6 @@ export const metadata: Metadata = {
 export default async function BlogPage() {
   const posts = await getBlogPosts();
   const latest = posts[0];
-
-  // Newest year first; posts arrive sorted, so each year's list is too.
-  const years = Map.groupBy(posts, (post) => new Date(post.metadata.date).getFullYear());
 
   return (
     <div className="space-y-10 [--rule:color-mix(in_srgb,currentColor_24%,transparent)]">
@@ -41,26 +39,15 @@ export default async function BlogPage() {
         </Link>
       )}
 
-      <div className="space-y-7">
-        {[...years].map(([year, yearPosts]) => (
-          <section key={year} aria-label={String(year)} className="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline">
-            <h2 className="text-sm font-medium tabular-nums tracking-[0.04em] text-zinc-500">{year}</h2>
-            <div>
-              {yearPosts.map((post) => (
-                <Link key={post.slug} href={`/blog/${post.slug}`} className="block">
-                  <div className="index-row">
-                    <p className="index-title">{post.metadata.title}</p>
-                    <span className="index-leader" aria-hidden="true" />
-                    <p className="shrink-0 text-xs tabular-nums text-zinc-500">
-                      {formatDate(post.metadata.date)}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      {/* posts arrive newest first, so the years and each year's list are in order */}
+      <BlogIndex
+        posts={posts.map((post) => ({
+          slug: post.slug,
+          title: post.metadata.title,
+          date: formatDate(post.metadata.date),
+          year: new Date(post.metadata.date).getFullYear(),
+        }))}
+      />
     </div>
   );
 }

@@ -8,6 +8,8 @@ const config: NextConfig = {
   // listed or the folder is missing at runtime.
   outputFileTracingIncludes: {
     "/api/views/\\[slug\\]": ["./posts/*.mdx"],
+    "/api/views": ["./posts/*.mdx"],
+    "/blog/\\[slug\\]/opengraph-image": ["./posts/*.mdx", "./assets/*.ttf"],
   },
 };
 
