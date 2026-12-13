@@ -220,6 +220,82 @@ vec3 beacon(vec2 d, vec2 at, float seed) {
   return vec3(1.0, 0.12, 0.06) * (smoothstep(1.6, 0.5, r) * 2.0 + exp(-r / 4.0) * 0.5) * blink * uNight;
 }
 
+// ---- Christmas lights on the buildings ----
+
+// a fairy light's colour: red, green, gold or blue
+vec3 bulb(float id) {
+  float h = hash1(id * 1.7 + 3.0);
+  return h < 0.25 ? vec3(1.0, 0.16, 0.1) : h < 0.5 ? vec3(0.15, 0.95, 0.35) : h < 0.75 ? vec3(1.0, 0.76, 0.22) : vec3(0.3, 0.55, 1.0);
+}
+
+const vec3 MANY = vec3(-1.0);                 // the usual mix of colours
+const vec3 WARM = vec3(1.0, 0.82, 0.52);
+const vec3 ICE = vec3(0.72, 0.86, 1.0);
+const vec3 GOLD = vec3(1.0, 0.74, 0.28);
+
+// a string of fairy lights from a to b, a bulb about every sp, hanging in
+// swags sag deep (0: pulled straight). Gives the bulb that p is on (colour,
+// how much), and adds its light to glow
+vec4 lightString(vec2 p, vec2 a, vec2 b, float sp, float sag, vec3 one, float seed, float rad, inout vec3 glow) {
+  vec2 ab = b - a;
+  float len = length(ab);
+  vec2 dir = ab / len;
+  vec2 q = p - a;
+  float t = dot(q, dir);
+  if (t < -6.0 || t > len + 6.0 || abs(dot(q, vec2(-dir.y, dir.x))) > sag + 6.0) return vec4(0.0);
+  float n = max(1.0, floor(len / sp));
+  float s = len / n;
+  float k = clamp(floor(t / s), 0.0, n - 1.0);
+  float bt = (k + 0.5) * s;
+  float f = fract(bt / (s * 4.0));
+  vec2 at = a + dir * bt - vec2(0.0, sag * 4.0 * f * (1.0 - f));
+  float r = length(p - at);
+  float id = k + seed * 17.0;
+  vec3 lc = one.r < 0.0 ? bulb(id) : one;
+  float tw = 0.55 + 0.45 * sin(uTime * (1.1 + hash1(id)) + hash1(id + 7.0) * 30.0);
+  glow += lc * exp(-r / (rad * 2.2)) * tw * (0.12 + 0.88 * uNight);
+  return vec4(lc, 1.0 - smoothstep(rad - 0.5 * PX, rad + 0.5 * PX, r));
+}
+
+vec4 nearer(vec4 a, vec4 b) { return b.a > a.a ? b : a; }
+
+// which buildings are dressed for Christmas, and how. p is across from the
+// building's middle and up from its foot
+vec4 dressed(vec2 p, float kind, float hw, float h, float depth, float seed, inout vec3 glow) {
+  vec4 l = vec4(0.0);
+  vec3 g = vec3(0.0);
+  float rad = mix(0.8, 0.5, depth);
+  if (kind < 0.5) {
+    // the nearer glass towers: a string along the roofline
+    if (depth > 0.6) return l;
+    l = lightString(p, vec2(-hw + 0.9, h - 1.0), vec2(hw - 0.9, h - 1.0), 3.0, 0.6, MANY, seed, rad, g);
+  } else if (kind < 1.5) {
+    // Deansgate Square: each crown ringed in gold, top and bottom
+    l = lightString(p, vec2(-hw + 0.8, h - 0.9), vec2(hw - 0.8, h - 0.9), 3.0, 0.0, GOLD, seed, rad, g);
+    l = nearer(l, lightString(p, vec2(-hw + 0.8, h - 8.6), vec2(hw - 0.8, h - 8.6), 3.0, 0.0, GOLD, seed + 1.0, rad, g));
+  } else if (kind < 2.5) {
+    // the Beetham: icy white down both edges of the top storeys, and along
+    // the ledge where they step out
+    float split = h * 0.6;
+    l = lightString(p, vec2(-hw + 0.8, h - 1.0), vec2(-hw + 0.8, split + 1.0), 3.0, 0.0, ICE, seed, rad, g);
+    l = nearer(l, lightString(p, vec2(hw + 4.2, h - 1.0), vec2(hw + 4.2, split + 1.0), 3.0, 0.0, ICE, seed + 1.0, rad, g));
+    l = nearer(l, lightString(p, vec2(-hw + 0.8, split + 0.9), vec2(hw + 4.2, split + 0.9), 3.0, 0.0, ICE, seed + 2.0, rad, g));
+  } else if (kind < 3.5) {
+    // the clock tower: warm white strung from the tip of the spire down to
+    // the corners of the belfry, and on down the corners of the tower
+    vec2 tip = vec2(0.0, h - 1.5);
+    l = lightString(p, tip, vec2(-hw * 0.72, h * 0.845), 2.6, 0.0, WARM, seed, rad, g);
+    l = nearer(l, lightString(p, tip, vec2(hw * 0.72, h * 0.845), 2.6, 0.0, WARM, seed + 1.0, rad, g));
+    l = nearer(l, lightString(p, vec2(-hw + 0.8, h * 0.71), vec2(-hw + 0.8, 12.0), 2.8, 0.0, WARM, seed + 2.0, rad, g));
+    l = nearer(l, lightString(p, vec2(hw - 0.8, h * 0.71), vec2(hw - 0.8, 12.0), 2.8, 0.0, WARM, seed + 3.0, rad, g));
+  } else if (kind > 5.5 && kind < 6.5) {
+    // the Town Hall: coloured lights in swags along the parapet
+    l = lightString(p, vec2(-hw + 1.0, h + 0.6), vec2(hw - 1.0, h + 0.6), 3.2, 1.4, MANY, seed, rad, g);
+  }
+  glow += g * (1.0 - 0.4 * depth);
+  return l;
+}
+
 // ---- the city ----
 
 // the faces of a box-like building: east on the left, west on the right
@@ -230,7 +306,7 @@ vec3 faceNormal(float u) {
   return vec3(0.0, 1.0, 0.0);
 }
 
-vec4 building(vec2 d, vec4 b, float depth, float seed) {
+vec4 building(vec2 d, vec4 b, float depth, float seed, inout vec3 lights) {
   float x = b.x, hw = b.y, h = b.z, kind = b.w;
   vec2 p = vec2(d.x - x, GROUND - d.y);  // across from its middle, up from the ground
   if (p.x < -hw * 1.5 - 8.0 || p.x > hw * 1.5 + 8.0 || p.y > h * 2.4 + 14.0 || p.y < -1.0) return vec4(0.0);
@@ -358,6 +434,10 @@ vec4 building(vec2 d, vec4 b, float depth, float seed) {
     glow += beacon(d, vec2(x + reach, GROUND - h - 2.4), seed) + beacon(d, vec2(x, GROUND - h - 11.5), seed + 1.0);
   }
 
+  // at Christmas some are strung with lights; their glow goes over the
+  // top of everything, with the rest of the scene's
+  vec4 fairy = uFestive > 0.0 ? dressed(p, kind, hw, h, depth, seed, lights) : vec4(0.0);
+
   float a = cover(sd);
   if (a <= 0.0 && dot(glow, glow) < 0.0001) return vec4(0.0);
 
@@ -373,11 +453,13 @@ vec4 building(vec2 d, vec4 b, float depth, float seed) {
   float backlit = max(0.0, -uSunDir.y) * sunUp() * (1.0 - smoothstep(0.15, 0.45, uSunDir.z));
   c += uGlow * backlit * (1.0 - smoothstep(0.0, 2.5, -sd)) * 0.9;
   c = haze(c, depth);
+  c = mix(c, fairy.rgb, fairy.a * (1.0 - 0.35 * depth));
   return vec4(c + glow * (1.0 - 0.4 * depth), max(a, min(1.0, length(glow))));
 }
 
 // rows of ordinary buildings, filling the gaps: random widths and heights
-vec4 rooftops(vec2 d, float cellW, float hMin, float hMax, float seed, float depth) {
+// festoon: whether some of them have lights along the eaves
+vec4 rooftops(vec2 d, float cellW, float hMin, float hMax, float seed, float depth, float festoon, inout vec3 glow) {
   float cx = floor(d.x / cellW);
   float f = fract(d.x / cellW);
   float w = mix(0.6, 1.0, hash(vec2(cx, seed + 1.0)));
@@ -391,6 +473,14 @@ vec4 rooftops(vec2 d, float cellW, float hMin, float hMax, float seed, float dep
     float ridge = h + w * cellW * 0.22 - abs(p.x - w * cellW * 0.5) * 0.45;
     sd = max(max(-p.x, p.x - w * cellW), p.y - min(ridge, h + 6.0));
   }
+  // lights along the eaves of about half of them, where they show over
+  // the viaduct
+  vec4 fairy = vec4(0.0);
+  float strung = hash(vec2(cx, seed + 8.0));
+  if (festoon > 0.0 && strung < 0.5 && h > 11.0) {
+    vec3 one = strung < 0.3 ? MANY : WARM;
+    fairy = lightString(p, vec2(1.2, h - 1.2), vec2(w * cellW - 1.2, h - 1.2), 2.8, 0.9, one, cx + seed, 0.75, glow);
+  }
   float a = cover(sd);
   if (a <= 0.0 || p.y < -1.0) return vec4(0.0);
   float kind = hash(vec2(cx, seed + 3.0));
@@ -401,18 +491,12 @@ vec4 rooftops(vec2 d, float cellW, float hMin, float hMax, float seed, float dep
   c += windows(p + vec2(cx * 7.0, 0.0), mix(vec2(3.0, 3.8), vec2(1.8, 2.3), depth), seed + cx) * step(p.y, h - 2.0) * step(1.5, p.x) * step(p.x, w * cellW - 1.5) * (1.0 - 0.5 * depth);
   float backlit = max(0.0, -uSunDir.y) * sunUp() * (1.0 - smoothstep(0.15, 0.45, uSunDir.z));
   c += uGlow * backlit * (1.0 - smoothstep(0.0, 2.0, -sd)) * 0.7;
-  return vec4(haze(c, depth), a);
+  return vec4(mix(haze(c, depth), fairy.rgb, fairy.a), a);
 }
 
 const float DECK = 292.0;   // the top of the parapet
 
 // ---- Christmas ----
-
-// a fairy light's colour: red, green, gold or blue
-vec3 bulb(float id) {
-  float h = hash1(id * 1.7 + 3.0);
-  return h < 0.25 ? vec3(1.0, 0.16, 0.1) : h < 0.5 ? vec3(0.15, 0.95, 0.35) : h < 0.75 ? vec3(1.0, 0.76, 0.22) : vec3(0.3, 0.55, 1.0);
-}
 
 // a Christmas tree, h tall, standing on q = 0: three tiers, lights and a
 // star on top. q is across from its middle and up from its foot
@@ -788,25 +872,26 @@ vec3 scene(vec2 d) {
   float hillA = cover(hills - d.y);
   col = mix(col, haze(lit(vec3(0.32, 0.38, 0.3), vec3(0.0, 1.0, 0.0)), 0.97), hillA);
 
-  vec4 far = rooftops(d + vec2(7.0, 0.0), 21.0, 18.0, 74.0, 11.0, 0.88);
+  vec4 far = rooftops(d + vec2(7.0, 0.0), 21.0, 18.0, 74.0, 11.0, 0.88, 0.0, glow);
   col = mix(col, far.rgb, far.a);
   for (int i = 0; i < ${N}; i++) {
     if (uBz[i] < 0.6) continue;
-    vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0);
+    vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0, glow);
     col = mix(col, b.rgb, clamp(b.a, 0.0, 1.0));
   }
-  vec4 mid = rooftops(d + vec2(3.0, 0.0), 26.0, 14.0, 52.0, 23.0, 0.62);
+  vec4 mid = rooftops(d + vec2(3.0, 0.0), 26.0, 14.0, 52.0, 23.0, 0.62, 0.0, glow);
   col = mix(col, mid.rgb, mid.a);
   for (int i = 0; i < ${N}; i++) {
     if (uBz[i] >= 0.6) continue;
-    vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0);
+    vec4 b = building(d, uB[i], uBz[i], float(i) + 1.0, glow);
     col = mix(col, b.rgb, clamp(b.a, 0.0, 1.0));
   }
   if (uFestive > 0.0) {
     vec4 ct = tree(vec2(d.x - ${glsl(CRANE_TREE.x)}, ${glsl(CRANE_TREE.y)} - d.y), 10.0, ${glsl(CRANE_TREE.depth)}, 3.0, glow);
     col = mix(col, ct.rgb, ct.a);
   }
-  vec4 near = rooftops(d, 34.0, 6.0, 30.0, 37.0, 0.3);
+  // (none behind the Albert Square tree, whose lights are enough there)
+  vec4 near = rooftops(d, 34.0, 6.0, 30.0, 37.0, 0.3, uFestive * step(40.0, abs(d.x - 968.0)), glow);
   col = mix(col, near.rgb, near.a);
   if (uFestive > 0.0) {
     // the Christmas tree in Albert Square, in front of the Town Hall

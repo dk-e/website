@@ -1,5 +1,5 @@
 /**
- * Christmas on the site: snow, a tree, lights on the trains. It runs from
+ * Christmas on the site: snow, a tree, lights on the trains and the buildings. It runs from
  * 1 December until Twelfth Night (6 January), going by the date in
  * Manchester, and comes back by itself every year.
  */
