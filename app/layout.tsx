@@ -43,7 +43,7 @@ export default function RootLayout({
           <ViewTransition>{children}</ViewTransition>
           <Footer />
         </main>
-        {/* only at Christmas: December to Twelfth Night */}
+        {/* only on the home page, and only at Christmas: December to Twelfth Night */}
         <Snowfall />
       </body>
     </html>

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isFestive } from "../lib/festive";
 
@@ -14,9 +15,11 @@ type Flake = { x: number; y: number; r: number; speed: number; sway: number; pha
 
 const FRAME_MS = 1000 / 30;
 
-/** Snow drifting down over the whole page, at Christmas. */
+/** Snow drifting down over the home page, at Christmas. */
 export default function Snowfall() {
-  const festive = useSyncExternalStore(subscribe, () => isFestive(), () => false);
+  // Only on the home page: it gets in the way of reading everywhere else.
+  const home = usePathname() === "/";
+  const festive = useSyncExternalStore(subscribe, () => isFestive(), () => false) && home;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
