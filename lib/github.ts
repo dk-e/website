@@ -22,6 +22,13 @@ export type Repository = {
   license: { spdx_id: string; name: string } | null;
 };
 
+/** The repository is private, so it has no project page: link to its own site instead. */
+const privateProject = {
+  name: "inkshot",
+  description: null,
+  href: "https://tryinkshot.vercel.app",
+};
+
 export type Commit = {
   sha: string;
   html_url: string;
@@ -86,6 +93,7 @@ export async function getRepositories() {
 
   return [
     ...(pinnedResult ? [pinnedResult] : []),
+    privateProject,
     ...all.filter((repo) => repo.name !== pinnedResult?.name && !repo.archived),
   ].slice(0, SHOWN);
 }

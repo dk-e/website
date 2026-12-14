@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { getRepositories } from "../lib/github";
 
 const captions = new Map([
+  ["inkshot", "Screenshots and screen recording for macOS"],
   ["website", "My writing, travel map and live status"],
   ["paperline", "Read and annotate PDFs in Chrome"],
   ["presence", "Live status from my Mac’s menu bar"],
@@ -36,7 +37,12 @@ export async function RepositoryList() {
     <ul className={`${listHeight} home-data-reveal`}>
       {repositories.map((repo) => (
         <li key={repo.name}>
-          <Link href={`/projects/${encodeURIComponent(repo.name)}`} className="index-row repo-row">
+          <Link
+            {...("href" in repo
+              ? { href: repo.href, target: "_blank", rel: "noopener noreferrer" }
+              : { href: `/projects/${encodeURIComponent(repo.name)}` })}
+            className="index-row repo-row"
+          >
             <span className="index-title">{repo.name}</span>
             {(captions.has(repo.name) || repo.description) && (
               <>
