@@ -2,19 +2,14 @@ import type React from "react";
 import Link from "next/link";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
+import Building from "../components/building";
 import Manchester from "../components/manchester";
 import ManchesterSky from "../components/sky/manchester-sky";
 import Music from "../components/music";
 import { ArrowUpRight } from "lucide-react";
 import Presence from "../components/presence";
 import Travel from "../components/travel";
-import { Suspense } from "react";
 import { preload } from "react-dom";
-import {
-  AllRepositoriesLink,
-  RepositoryList,
-  RepositoryListPlaceholder,
-} from "../components/repositories";
 
 // crossOrigin must match fetch() defaults so SWR reuses the preload.
 const LIVE_STATUS = ["/api/location", "/api/presence", "/api/spotify"];
@@ -61,16 +56,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section
-        aria-label="Building"
-        className="home-reveal space-y-4 [--home-delay:180ms]"
-      >
-        <h2 className="section-kicker">Building</h2>
-        <Suspense fallback={<RepositoryListPlaceholder />}>
-          <RepositoryList />
-        </Suspense>
-        <AllRepositoriesLink />
-      </section>
+      <Building />
       <section className="space-y-3 [--home-delay:270ms]">
         <h2 className="section-kicker home-reveal">Blog</h2>
 

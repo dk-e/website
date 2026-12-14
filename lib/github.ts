@@ -1,7 +1,5 @@
 export const githubUsername = "dk-e";
 
-const pinnedRepository: string | null = "website";
-
 /** Repositories left out of /projects: the profile README isn't a project. */
 const hidden = new Set([githubUsername]);
 
@@ -20,13 +18,6 @@ export type Repository = {
   topics?: string[];
   default_branch: string;
   license: { spdx_id: string; name: string } | null;
-};
-
-/** The repository is private, so it has no project page: link to its own site instead. */
-const privateProject = {
-  name: "inkshot",
-  description: null,
-  href: "https://tryinkshot.vercel.app",
 };
 
 export type Commit = {
@@ -75,27 +66,6 @@ export async function getAllRepositories() {
     repositories.push(...batch.filter((repo) => !repo.fork && !hidden.has(repo.name)));
     if (batch.length < 100) return repositories;
   }
-}
-
-/** How many repositories the homepage lists. */
-const SHOWN = 4;
-
-export async function getRepositories() {
-  const [all, pinnedResult] = await Promise.all([
-    getAllRepositories(),
-    pinnedRepository
-      ? getRepository(pinnedRepository).catch((error: unknown) => {
-          console.error("Could not load pinned GitHub repository:", error);
-          return null;
-        })
-      : Promise.resolve(null),
-  ]);
-
-  return [
-    ...(pinnedResult ? [pinnedResult] : []),
-    privateProject,
-    ...all.filter((repo) => repo.name !== pinnedResult?.name && !repo.archived),
-  ].slice(0, SHOWN);
 }
 
 /** One of my own repositories, or null if there's no such (non-fork) repository. */
