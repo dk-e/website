@@ -95,7 +95,7 @@ export default function Building() {
           <Suspect className="absolute bottom-0 left-1/2 h-10 -translate-x-1/2 origin-bottom transition-transform duration-300 ease-out motion-safe:group-hover:scale-115" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium">Hold it right there.</span>
+          <span className="block text-sm font-medium">Caught on screen.</span>
           <span className="block truncate text-xs text-zinc-500">{new URL(MUGSHOT).host}</span>
         </span>
         <ArrowRight
