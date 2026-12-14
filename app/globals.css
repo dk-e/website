@@ -106,7 +106,7 @@ html {
   min-width: 13rem;
   padding: .8rem 1.05rem .75rem;
   border-radius: 1.15rem;
-  translate: -50% 0;
+  translate: calc(-50% + var(--shift, 0px)) 0;
   transform-origin: 50% 100%;
   color: #18181b;
   line-height: 1.35;
@@ -126,6 +126,7 @@ html {
     0 12px 32px -10px rgb(0 0 0 / .3),
     0 2px 8px rgb(0 0 0 / .06);
 }
+.glass-tip[data-below] { top: calc(100% + .65rem); bottom: auto; transform-origin: 50% 0; }
 /* the light catching the top corner */
 .glass-tip::before {
   content: "";
@@ -207,7 +208,228 @@ html {
   from { opacity: 0; }
 }
 @keyframes glass-in {
-  from { opacity: 0; scale: .92; filter: blur(4px); translate: -50% 4px; }
+  from { opacity: 0; scale: .92; filter: blur(4px); translate: calc(-50% + var(--shift, 0px)) 4px; }
+}
+
+/* A project's name in a sentence, with a glimmer across it on hover */
+.chip {
+  @apply relative -my-1 inline-flex overflow-hidden rounded-md border border-zinc-200 bg-white px-1.5 py-1 align-middle leading-none whitespace-nowrap text-zinc-900 outline-none transition-colors
+         hover:border-zinc-400 focus-visible:border-accent dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50 dark:hover:border-zinc-600 dark:focus-visible:border-accent;
+}
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -100%;
+  background: linear-gradient(to right, transparent, rgb(180 190 254 / .45), transparent);
+  pointer-events: none;
+}
+.dark .chip::before { background: linear-gradient(to right, transparent, rgb(255 255 255 / .15), transparent); }
+
+/* The little films in Mugshot's tips. Each rests on its last frame, which is all
+   there is with reduced motion; the keyframes further down play it through. */
+.scene-wall {
+  background: repeating-linear-gradient(transparent 0 .9rem, rgb(22 32 27 / .13) .9rem calc(.9rem + 1px)) #cfddd4;
+}
+.glass-tip.glass-scene { width: 16.5rem; padding: .6rem .6rem .75rem; white-space: normal; }
+.scene {
+  position: relative;
+  display: block;
+  height: 7.75rem;
+  margin-bottom: .65rem;
+  overflow: hidden;
+  border-radius: .7rem;
+  color: #16201b;
+  background: repeating-linear-gradient(transparent 0 1.4rem, rgb(22 32 27 / .13) 1.4rem calc(1.4rem + 1px)) #cfddd4;
+}
+.scene-note, .scene-aside { display: block; padding-inline: .35rem; font-size: .85rem; }
+.scene-aside { margin-top: .15rem; font-size: .78rem; opacity: .6; }
+.scene-done {
+  position: absolute;
+  right: .5rem;
+  bottom: .5rem;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .3rem .5rem;
+  border-radius: 99px;
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #16201b;
+  background: #fff;
+  svg { width: .7rem; height: .7rem; stroke-width: 3; color: #d9480f; }
+}
+
+.freeze-suspect { position: absolute; bottom: -.3rem; left: calc(50% - 2.65rem); height: 6.5rem; rotate: 6deg; transform-origin: 50% 100%; }
+.freeze-area {
+  position: absolute;
+  top: calc(100% - 7.2rem);
+  left: calc(50% - 2.9rem);
+  width: 6.3rem;
+  height: 5rem;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 30rem rgb(9 9 11 / .5);
+}
+/* the crosshair, dragging the corner out */
+.freeze-area::after {
+  content: "";
+  position: absolute;
+  right: -.55rem;
+  bottom: -.55rem;
+  width: 1rem;
+  height: 1rem;
+  background: linear-gradient(#fff, #fff) center / 1.5px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 1.5px no-repeat;
+  opacity: 0;
+}
+.freeze-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.freeze-keys {
+  position: absolute;
+  bottom: .5rem;
+  left: .5rem;
+  display: flex;
+  gap: .2rem;
+  kbd {
+    display: grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: .3rem;
+    font: 600 .7rem/1 var(--font-sans);
+    color: #fff;
+    background: #16201b;
+    box-shadow: 0 2px 0 #000;
+  }
+}
+
+.read-photo {
+  position: absolute;
+  top: .85rem;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  padding: .7rem 1.1rem .8rem;
+  border-radius: .3rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: #fff;
+  box-shadow: 3px 4px 0 rgb(22 32 27 / .2);
+  translate: -50% 0;
+  rotate: -3deg;
+}
+.read-small, .read-large { padding: .05rem .25rem; border-radius: .2rem; background: linear-gradient(var(--color-accent), var(--color-accent)) left / 100% 100% no-repeat; }
+.read-small { font-size: .7rem; }
+.read-large { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
+.read-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1.75rem;
+  border-bottom: 2px solid #ff5a1f;
+  background: linear-gradient(transparent, rgb(255 90 31 / .28));
+  opacity: 0;
+}
+.read-result {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  height: 2.1rem;
+  padding-inline: .7rem;
+  font: 500 .78rem/1 var(--font-mono);
+  color: #fff;
+  background: #16201b;
+  .scene-done { bottom: .42rem; right: .42rem; font-family: var(--font-sans); }
+}
+
+@media (hover: none) and (max-width: 40rem) {
+  .glass-tip.glass-scene { width: auto; padding: 1rem 1rem 1.5rem; }
+  .scene { height: 9rem; margin-bottom: 1rem; border-radius: 1.2rem; }
+  .scene-note { font-size: 1.05rem; }
+  .scene-aside { margin-top: .25rem; font-size: .95rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip:hover::before, .chip:focus-visible::before { animation: shimmer .9s ease; }
+  .freeze-suspect { animation: freeze-walk 6s linear infinite, freeze-waddle 6s linear infinite; }
+  .freeze-area { animation: freeze-area 6s ease-in-out infinite; }
+  .freeze-area::after { animation: freeze-cross 6s linear infinite; }
+  .freeze-flash { animation: freeze-flash 6s linear infinite; }
+  .freeze-keys { animation: freeze-keys 6s linear infinite; }
+  .freeze-keys kbd { animation: freeze-press 6s linear infinite; }
+  .scene-done { animation: scene-done 6s linear infinite; }
+  .read-scan { animation: read-scan 6s linear infinite; }
+  .read-small { animation: read-found-small 6s ease-out infinite; }
+  .read-large { animation: read-found-large 6s ease-out infinite; }
+  .read-typed { animation: read-typed 6s linear infinite; }
+}
+@keyframes shimmer { to { translate: 100%; } }
+
+/* the walk stops dead at 28%, mid-step, then carries on at 86% as if nothing happened */
+@keyframes freeze-walk {
+  0% { translate: -13rem; }
+  28%, 86% { translate: 0; }
+  100% { translate: 13rem; }
+}
+@keyframes freeze-waddle {
+  0%, 8%, 16%, 24% { rotate: -6deg; }
+  4%, 12%, 20%, 28%, 86% { rotate: 6deg; }
+  90%, 98% { rotate: -6deg; }
+  94%, 100% { rotate: 6deg; }
+}
+@keyframes freeze-keys {
+  0%, 14% { opacity: 0; translate: 0 .4rem; }
+  18%, 38% { opacity: 1; translate: 0; }
+  42%, 100% { opacity: 0; translate: 0; }
+}
+@keyframes freeze-press {
+  0%, 25%, 33%, 100% { translate: 0; box-shadow: 0 2px 0 #000; }
+  28%, 30% { translate: 0 2px; box-shadow: 0 0 0 #000; }
+}
+@keyframes freeze-flash {
+  0%, 28% { opacity: 0; }
+  28.5% { opacity: .85; }
+  35%, 100% { opacity: 0; }
+}
+@keyframes freeze-area {
+  0%, 28% { opacity: 0; width: 0; height: 0; }
+  30%, 40% { opacity: 1; width: 0; height: 0; }
+  56%, 82% { opacity: 1; width: 6.3rem; height: 5rem; }
+  86%, 100% { opacity: 0; width: 6.3rem; height: 5rem; }
+}
+@keyframes freeze-cross {
+  0%, 30% { opacity: 0; }
+  32%, 58% { opacity: 1; }
+  61%, 100% { opacity: 0; }
+}
+@keyframes scene-done {
+  0%, 60% { opacity: 0; scale: .7; }
+  63% { opacity: 1; scale: 1.08; }
+  65%, 82% { opacity: 1; scale: 1; }
+  86%, 100% { opacity: 0; scale: 1; }
+}
+@keyframes read-scan {
+  0%, 6% { opacity: 0; translate: 0 -1.75rem; }
+  9% { opacity: 1; }
+  34% { opacity: 1; }
+  37%, 100% { opacity: 0; translate: 0 5rem; }
+}
+@keyframes read-found-small {
+  0%, 18% { background-size: 0 100%; }
+  25%, 88% { background-size: 100% 100%; }
+  94%, 100% { background-size: 0 100%; }
+}
+@keyframes read-found-large {
+  0%, 25% { background-size: 0 100%; }
+  34%, 88% { background-size: 100% 100%; }
+  94%, 100% { background-size: 0 100%; }
+}
+/* 13 characters, one at a time */
+@keyframes read-typed {
+  0%, 38% { opacity: 1; clip-path: inset(0 100% 0 0); animation-timing-function: steps(13); }
+  58%, 88% { opacity: 1; clip-path: inset(0); }
+  94%, 100% { opacity: 0; clip-path: inset(0); }
 }
 
 .index-title { transition: color 150ms ease; }
@@ -220,7 +442,6 @@ html {
 .live-icon { display: flex; width: 1rem; flex: none; justify-content: center; }
 .index-row { display: flex; align-items: baseline; gap: .65rem; padding: .38rem 0; }
 .index-title { overflow-wrap: anywhere; }
-.repo-row .index-title { flex-shrink: 0; }
 .index-leader {
   min-width: 1rem;
   flex: 1;
@@ -248,11 +469,6 @@ html {
   .home-data-reveal {
     animation: home-fade 240ms ease-out;
   }
-}
-
-@media (max-width: 480px) {
-  .repo-row { flex-direction: column; gap: .05rem; padding-block: .4rem; }
-  .repo-row .index-leader { display: none; }
 }
 
 /* Travel passport, printed in the site's own ink: paper close to the page, a faint
