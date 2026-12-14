@@ -10,6 +10,13 @@ type Repository = {
   fork: boolean;
 };
 
+/** The repository is private, so this links to the project's site instead. */
+const privateProject = {
+  name: "inkshot",
+  description: null,
+  html_url: "https://tryinkshot.vercel.app",
+};
+
 async function githubFetch<T>(path: string): Promise<T> {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: {
@@ -59,6 +66,7 @@ export async function getRepositories() {
 
   return [
     ...(pinned ? [pinned] : []),
+    privateProject,
     ...latest.filter((repo) => repo.name !== pinned?.name),
   ].slice(0, SHOWN);
 }

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { getRepositories, githubUsername } from "../lib/github";
 
 const captions = new Map([
+  ["inkshot", "Screenshots and screen recording for macOS"],
   ["website", "My writing, travel map and live status"],
   ["paperline", "Read and annotate PDFs in Chrome"],
   ["presence", "Live status from my Mac’s menu bar"],
