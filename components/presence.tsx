@@ -2,7 +2,18 @@
 
 import useSWR from "swr";
 
-type Presence = { status: "online" | "idle" | "offline"; app: string | null; lastSeen: number | null };
+type Presence = {
+  status: "online" | "idle" | "offline";
+  app: string | null;
+  lastSeen: number | null;
+  call?: boolean;
+};
+
+function describe({ status, app, lastSeen, call }: Presence) {
+  if (status === "offline") return lastSeen ? `last online ${ago(lastSeen)}` : null;
+  if (call) return "in a call";
+  return app ? `in ${app}` : null;
+}
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 const relative = new Intl.RelativeTimeFormat("en", { style: "long" });
@@ -35,10 +46,8 @@ export default function Presence() {
     keepPreviousData: true,
   });
   if (!data) return <PresencePlaceholder />;
-  const { status, app, lastSeen } = data;
-
-  const detail =
-    status === "online" && app ? `in ${app}` : status === "offline" && lastSeen ? `last online ${ago(lastSeen)}` : null;
+  const { status } = data;
+  const detail = describe(data);
 
   return (
     <p className="live-line">

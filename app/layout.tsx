@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://dann.my"),
   title: { default: "Dan Keenan", template: "%s | Dan Keenan" },
   description: "Cyber security student.",
+  alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: "Dan Keenan" }] } },
   openGraph: {
     siteName: "Dan Keenan",
     locale: "en_GB",
@@ -42,7 +43,7 @@ export default function RootLayout({
           <ViewTransition>{children}</ViewTransition>
           <Footer />
         </main>
-        {/* only at Christmas: December to Twelfth Night */}
+        {/* only on the home page, and only at Christmas: December to Twelfth Night */}
         <Snowfall />
       </body>
     </html>

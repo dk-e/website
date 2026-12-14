@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getRepositories, githubUsername } from "../lib/github";
+import { getRepositories } from "../lib/github";
 
 const captions = new Map([
   ["inkshot", "Screenshots and screen recording for macOS"],
@@ -27,7 +28,7 @@ export async function RepositoryList() {
     console.error("Could not load GitHub repositories:", error);
     return (
       <p className={`${listHeight} home-data-reveal text-sm text-zinc-500`}>
-        Repositories are temporarily unavailable. You can still browse them on GitHub below.
+        Repositories are temporarily unavailable. You can still browse them on GitHub.
       </p>
     );
   }
@@ -36,10 +37,10 @@ export async function RepositoryList() {
     <ul className={`${listHeight} home-data-reveal`}>
       {repositories.map((repo) => (
         <li key={repo.name}>
-          <a
-            href={repo.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            {...("href" in repo
+              ? { href: repo.href, target: "_blank", rel: "noopener noreferrer" }
+              : { href: `/projects/${encodeURIComponent(repo.name)}` })}
             className="index-row repo-row"
           >
             <span className="index-title">{repo.name}</span>
@@ -49,7 +50,7 @@ export async function RepositoryList() {
                 <span className="min-w-0 flex-[0_1_auto] text-right text-balance text-(--muted) max-[480px]:text-left max-[480px]:text-[.875rem] max-[480px]:text-pretty max-[480px]:text-zinc-500">{(captions.get(repo.name) ?? repo.description)?.replace(/\.$/, "")}</span>
               </>
             )}
-          </a>
+          </Link>
         </li>
       ))}
     </ul>
@@ -58,14 +59,9 @@ export async function RepositoryList() {
 
 export function AllRepositoriesLink() {
   return (
-    <a
-      href={`https://github.com/${githubUsername}?tab=repositories`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="more-link group"
-    >
-      <span>All repositories</span>
+    <Link href="/projects" className="more-link group">
+      <span>All projects</span>
       <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-    </a>
+    </Link>
   );
 }
