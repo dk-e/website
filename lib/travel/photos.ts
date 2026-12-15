@@ -8,10 +8,12 @@ import photos from "../../data/travel-photos.json";
 export type TravelPhoto = {
   src: string;
   alt: string;
-  /** Caption's first line, e.g. "First snow". Defaults to the country's name. */
+  /** The card's heading, e.g. "First snow". Defaults to the country's name. */
   title?: string;
-  /** Caption's second line, e.g. "Sapporo". Defaults to the latest visit's date, if any. */
+  /** The small line above it, e.g. "Sapporo, Japan". */
   place?: string;
+  /** A line or two about the trip. */
+  description?: string;
 };
 
 export const travelPhotos: Partial<Record<string, TravelPhoto>> = photos;

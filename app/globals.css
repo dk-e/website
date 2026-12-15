@@ -476,6 +476,8 @@ html {
 .travel {
   --paper: #fbfbfa;
   --paper-edge: #e7e5e4;
+  --card: #ffffff;
+  --card-edge: #e4e4e7;
   --rule-line: #d6d3d1;
   --heading: #18181b;
   --muted: #71717a;
@@ -502,6 +504,8 @@ html {
   &:where(.dark *) {
     --paper: #17171a;
     --paper-edge: #27272a;
+    --card: #161616;
+    --card-edge: #2a2a2a;
     --rule-line: #3f3f46;
     --heading: #f4f4f5;
     --muted: #8b8b93;
@@ -524,8 +528,7 @@ html {
   }
 
   /* The strip */
-  --cell-h: 8.25rem;
-  --track-pad: 1.75rem;
+  --cell-h: 6.25rem;
   .ribbon-lane {
     overflow: hidden;
     border-block: 1.5px dashed var(--rule-line);
@@ -535,16 +538,17 @@ html {
     display: flex;
     width: max-content;
     margin: 0;
-    padding: var(--track-pad) 0;
+    padding: .8rem 0;
     list-style: none;
+    & + & { border-top: 1.5px dashed var(--rule-line); }
   }
   .ribbon-cell {
     display: grid;
     flex: none;
     place-items: center;
-    width: 9rem;
+    width: 7rem;
     height: var(--cell-h);
-    margin-right: 1.5rem;
+    margin-right: 1rem;
   }
   .ribbon-stamp {
     position: relative;
@@ -562,10 +566,10 @@ html {
   /* A stamp waits faint and lifted, then presses down in full ink. */
   .ribbon-mark {
     position: relative;
-    z-index: 1;
     display: grid;
     place-items: center;
     width: 100%;
+    zoom: .78;
     opacity: .3;
     filter: grayscale(1);
     transform: scale(1.2);
@@ -586,65 +590,88 @@ html {
   }
   &[data-idle] .ribbon-mark { filter: blur(3px) grayscale(1); }
 
-  /* The picture that takes a stamp's place: a tall 9:16 print filling the strip's
-     height, a photo when there is one, else the country's landmark drawing. */
-  .ribbon-print {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 2;
-    height: calc(var(--cell-h) + 2 * var(--track-pad) - .5rem);
-    aspect-ratio: 9 / 16;
+  @media (hover: hover) {
+    .ribbon-stamp:hover .ribbon-mark { opacity: 1; filter: none; transform: scale(1.08); }
+  }
+
+  /* A stamp's photo, opened as a card (StampCard grows it out of the stamp). */
+  .stamp-dialog {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+    &::backdrop {
+      background: #000000b3;
+      backdrop-filter: blur(6px);
+    }
+  }
+  .stamp-card {
+    width: min(25rem, calc(100vw - 2rem), calc((100dvh - 13rem) * 2 / 3 + 1.25rem));
+    padding: .6rem;
+    border: 1px solid var(--card-edge);
+    border-radius: .75rem;
+    background: var(--card);
+    box-shadow: 0 40px 90px -30px #000000d9;
+    will-change: transform, opacity;
+  }
+  .stamp-photo {
+    position: relative;
+    aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: .5rem;
+    border-radius: .3rem;
     background: var(--paper);
-    box-shadow: 0 0 0 1px var(--paper-edge), 0 18px 36px -16px #000000a6;
-    opacity: 0;
-    translate: -50% -50%;
-    scale: .92;
-    transition: opacity 220ms, scale 320ms cubic-bezier(.2, .8, .2, 1);
-    pointer-events: none;
     img {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
-      padding: .5rem .5rem 3rem;
+      padding: 2rem 1.25rem;
       object-fit: contain;
-      object-position: bottom;
+      object-position: center bottom;
     }
     &[data-photo] img { padding: 0; object-fit: cover; object-position: center; }
-    &[data-photo]::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(#0000 55%, #000000b3);
-    }
   }
-  .ribbon-caption {
+  .stamp-close {
     position: absolute;
-    inset: auto .6rem .55rem;
-    z-index: 1;
+    top: .5rem;
+    right: .5rem;
     display: grid;
-    gap: .1rem;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
     color: var(--heading);
-    text-align: left;
-    > :first-child { font: 600 .78rem/1.2 var(--font-sans); }
-    > :last-child:not(:first-child) {
-      font: 500 .55rem/1.3 var(--font-mono);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      opacity: .75;
-    }
-    [data-photo] > & { color: #fff; }
+    transition: background-color 150ms;
+    [data-photo] > & { color: #fff; filter: drop-shadow(0 1px 3px #00000099); }
+    &:hover { background: #ffffff26; }
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
   }
-  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]) { z-index: 2; }
-  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]) .ribbon-print { opacity: 1; scale: 1; }
-  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]) .ribbon-mark { opacity: 0; transform: scale(.85); }
-  @media (hover: hover) {
-    .ribbon-stamp:hover { z-index: 2; }
-    .ribbon-stamp:hover .ribbon-print { opacity: 1; scale: 1; }
-    .ribbon-stamp:hover .ribbon-mark { opacity: 0; transform: scale(.85); }
+  .stamp-text {
+    display: grid;
+    gap: .4rem;
+    padding: .9rem .6rem .55rem;
+  }
+  .stamp-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: .72rem;
+    color: var(--muted);
+    > :first-child { letter-spacing: .08em; text-transform: uppercase; }
+  }
+  .stamp-title {
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: .01em;
+    color: var(--heading);
+  }
+  .stamp-description {
+    font-size: .9rem;
+    line-height: 1.7;
+    color: var(--muted);
   }
 
   .ribbon-footer {
@@ -690,8 +717,9 @@ html {
     }
   }
   @media (max-width: 30rem) {
-    --cell-h: 7.25rem;
-    .ribbon-cell { width: 7.5rem; margin-right: 1rem; }
+    --cell-h: 5.5rem;
+    .ribbon-cell { width: 6rem; margin-right: .75rem; }
+    .ribbon-mark { zoom: .68; }
   }
 
   /* Loading or unavailable: a note over the faint strip */
@@ -825,6 +853,7 @@ html {
 
   @media (prefers-reduced-motion: no-preference) {
     .ribbon-track { animation: ribbon-drift var(--ribbon-duration, 48s) linear infinite; }
+    .ribbon-track[data-reverse] { animation-direction: reverse; }
     .ribbon-lane:is(:focus-within, [data-open], [data-offscreen]) .ribbon-track { animation-play-state: paused; }
     [data-inked] .ribbon-mark::after { animation: ink-splat 600ms ease-out; }
     [data-live] > .live-dot::after { animation: live-ring 1.8s ease-out infinite; }

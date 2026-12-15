@@ -144,6 +144,8 @@ export type Stamp = {
   home?: boolean;
   /** A planned trip: drawn faint and dotted until its date arrives. */
   upcoming?: string;
+  /** The visit's date as YYYY-MM-DD, or "" when not recorded. */
+  visited: string;
 };
 
 const stampFormat = (timeZone: string) =>
@@ -165,6 +167,7 @@ export function stampFor(code: string, date: string): Stamp {
     shape: SHAPES[seed % SHAPES.length]!,
     ink: (seed >>> 4) % INKS,
     tilt: ((seed >>> 8) % 17) - 8,
+    visited: date,
   };
   return code === HOME.code ? { ...stamp, detail: HOME.city, tilt: 3, home: true } : stamp;
 }
