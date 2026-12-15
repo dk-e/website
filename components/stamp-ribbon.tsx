@@ -29,17 +29,25 @@ function stampLabel(stamp: Stamp) {
 
 function Print({ stamp, wanted }: { stamp: Stamp; wanted: boolean }) {
   const photo = travelPhotos[stamp.code];
-  if (photo && !wanted) return <span className="ribbon-print" data-photo="" aria-hidden="true" />;
+  const title = photo?.title ?? stamp.name;
+  // A photo's own place, else when I went; the drawing is of the landmark, so it names that.
+  const place = photo ? (photo.place ?? stamp.date.toLowerCase()) : stamp.detail;
   return (
     <span className="ribbon-print" data-photo={photo ? "" : undefined} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative prints, loaded on demand */}
-      <img
-        src={photo?.src ?? `/travel-landmarks/${stamp.code.toLowerCase()}.svg`}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-      />
+      {(!photo || wanted) && (
+        // eslint-disable-next-line @next/next/no-img-element -- decorative prints, loaded on demand
+        <img
+          src={photo?.src ?? `/travel-landmarks/${stamp.code.toLowerCase()}.svg`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
+      )}
+      <span className="ribbon-caption">
+        <span>{title}</span>
+        {place && <span>{place}.</span>}
+      </span>
     </span>
   );
 }
