@@ -530,7 +530,13 @@ html {
   /* The strip */
   --cell-h: 6.25rem;
   .ribbon-lane {
-    overflow: hidden;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+    &::-webkit-scrollbar { display: none; }
+    &[data-dragging] { cursor: grabbing; user-select: none; }
+    &[data-dragging] .ribbon-stamp { pointer-events: none; }
     border-block: 1.5px dashed var(--rule-line);
     mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000);
   }
@@ -540,7 +546,6 @@ html {
     margin: 0;
     padding: .8rem 0;
     list-style: none;
-    & + & { border-top: 1.5px dashed var(--rule-line); }
   }
   .ribbon-cell {
     display: grid;
@@ -741,8 +746,7 @@ html {
     }
   }
 
-  /* Reduced motion: no drift; the strip scrolls by hand with every stamp inked. */
-  &[data-still] .ribbon-lane { overflow-x: auto; mask: none; }
+  /* Reduced motion: no drift, every stamp inked; the strip still scrolls by hand. */
 
   /* Stamps */
   .stamp {
@@ -852,15 +856,9 @@ html {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .ribbon-track { animation: ribbon-drift var(--ribbon-duration, 48s) linear infinite; }
-    .ribbon-track[data-reverse] { animation-direction: reverse; }
-    .ribbon-lane:is(:focus-within, [data-open], [data-offscreen]) .ribbon-track { animation-play-state: paused; }
     [data-inked] .ribbon-mark::after { animation: ink-splat 600ms ease-out; }
     [data-live] > .live-dot::after { animation: live-ring 1.8s ease-out infinite; }
     .stamp[data-shape="live"]:not([data-stale]) { animation: wet-ink 2.4s ease-in-out infinite; }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .ribbon-lane:hover .ribbon-track { animation-play-state: paused; }
   }
 }
 
@@ -869,7 +867,6 @@ html {
   to { opacity: 0; transform: scale(2.6); }
 }
 @keyframes wet-ink { 50% { opacity: .5; } }
-@keyframes ribbon-drift { to { transform: translateX(-50%); } }
 @keyframes ink-splat {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--muted) 35%, transparent); }
   to { box-shadow: 0 0 0 1.4rem transparent; }

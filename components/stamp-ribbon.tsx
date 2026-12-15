@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { CONTINENT_TOTAL, HOME, ribbonStamps, stampFor, stampKey } from "../lib/travel/passport";
 import type { Live, PassportSummary, Stamp } from "../lib/travel/passport";
 import { travelPhotos } from "../lib/travel/photos";
 import StampMark from "./stamp-mark";
 
-/** Each half of a row's loop holds at least this many stamps, so a short row still fills the lane. */
-const MIN_HALF = 10;
+/** Each lap holds at least this many stamps, so a short list still fills the lane. */
+const MIN_LAP = 10;
+/** How long the strip waits after a scroll, swipe or drag before drifting again. */
+const RESUME_AFTER_MS = 1500;
+/** Pointer travel that turns a mouse press into a drag rather than a click. */
+const DRAG_START = 5;
 /** Seconds each stamp spends crossing, which sets the drift speed. */
 const SECONDS_PER_STAMP = 2.6;
 /** Share of the lane's width a stamp crosses before it presses down. */
@@ -31,13 +35,6 @@ function stampLabel(stamp: Stamp) {
 }
 
 const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-
-/** Alternate stamps between two rows, so twice as many are on screen at once. */
-function splitRows(stamps: Stamp[]) {
-  const rows: Stamp[][] = [[], []];
-  stamps.forEach((stamp, index) => rows[index % 2]!.push(stamp));
-  return rows.filter((row) => row.length);
-}
 
 const EASE_OUT = "cubic-bezier(.2, .8, .2, 1)";
 
@@ -164,8 +161,12 @@ function StampCard({
 }
 
 /**
- * Stamps drift along two rows, one each way, and press down, inked, as they reach
- * the ink line. Click, tap or press Enter on one to open its photo.
+ * Stamps drift along a strip and press down, inked, as they reach the ink line.
+ * The strip scrolls by hand too (swipe, trackpad or drag), picking up the drift again
+ * once left alone. Click, tap or press Enter on a stamp to open its photo.
+ *
+ * The strip holds three laps of the stamps and keeps its scroll position inside the
+ * middle one, jumping a lap back or forward at the edges, so it never runs out.
  */
 export default function StampRibbon({
   stamps,
@@ -175,95 +176,184 @@ export default function StampRibbon({
 }: {
   stamps: Stamp[];
   footer?: ReactNode;
-  /** Loading: stamps drift but never ink. */
+  /** Loading: stamps drift but never ink, and can't be opened. */
   idle?: boolean;
   children?: ReactNode;
 }) {
   const lane = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<{ stamp: Stamp; origin: HTMLElement } | null>(null);
+  /** Read by the drift loop, which pauses while a photo is open. */
+  const opened = useRef(false);
+  useEffect(() => {
+    opened.current = open !== null;
+  }, [open]);
   const still = useSyncExternalStore(subscribeMotion, reducedMotion, () => false);
 
-  const rows = splitRows(stamps).map((row, index) => {
-    const copies = Math.max(1, Math.ceil(MIN_HALF / row.length));
-    const half = Array.from({ length: copies }, () => row).flat();
-    return {
-      row,
-      reverse: index === 1,
-      loop: still ? row : [...half, ...half],
-      duration: half.length * SECONDS_PER_STAMP * (index === 1 ? 1.15 : 1),
-    };
-  });
+  const copies = Math.max(1, Math.ceil(MIN_LAP / Math.max(1, stamps.length)));
+  const lap = Array.from({ length: copies }, () => stamps).flat();
+  const strip = still ? stamps : [...lap, ...lap, ...lap];
+  /** The middle lap's first stamps are the real ones; every other copy is hidden from assistive tech. */
+  const first = still ? 0 : lap.length;
 
-  // Presses each stamp as its centre passes the ink line, and lifts it again once it
-  // has left the lane, ready for the next lap. Runs only while the lane is on screen.
   useEffect(() => {
     const element = lane.current;
-    if (!element || still || idle) return;
+    if (!element) return;
+    const scroller = element;
+    const reduce = still;
     let frame = 0;
-    function tick() {
-      frame = requestAnimationFrame(tick);
-      const box = element!.getBoundingClientRect();
-      element!.querySelectorAll<HTMLElement>("[data-track]").forEach((track) => {
-        const reverse = track.hasAttribute("data-reverse");
-        const line = reverse ? box.right - box.width * INK_LINE : box.left + box.width * INK_LINE;
-        track.querySelectorAll<HTMLElement>("[data-cell]").forEach((cell) => {
-          const rect = cell.getBoundingClientRect();
-          const middle = rect.left + rect.width / 2;
-          const inked = reverse ? middle > line && rect.left < box.right : middle < line && rect.right > box.left;
-          if (inked !== cell.hasAttribute("data-inked")) cell.toggleAttribute("data-inked", inked);
-        });
+    let last = 0;
+    /** Where the drift has the strip, kept fractional so slow speeds stay smooth. */
+    let position = 0;
+    let quietUntil = 0;
+    let hovered = false;
+    let drag: { x: number; from: number; moved: boolean } | null = null;
+    let swallowClick = false;
+
+    const lapWidth = () => scroller.scrollWidth / 3;
+    function wrap() {
+      if (reduce) return;
+      const width = lapWidth();
+      if (!width) return;
+      if (position < width) position += width;
+      else if (position >= width * 2) position -= width;
+      if (Math.abs(scroller.scrollLeft - position) >= 1) scroller.scrollLeft = position;
+    }
+    position = reduce ? 0 : lapWidth();
+    scroller.scrollLeft = position;
+
+    function ink() {
+      if (reduce || idle) return;
+      const box = scroller.getBoundingClientRect();
+      const line = box.left + box.width * INK_LINE;
+      scroller.querySelectorAll<HTMLElement>("[data-cell]").forEach((cell) => {
+        const rect = cell.getBoundingClientRect();
+        const inked = rect.left + rect.width / 2 < line && rect.right > box.left;
+        if (inked !== cell.hasAttribute("data-inked")) cell.toggleAttribute("data-inked", inked);
       });
     }
+
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      const elapsed = last ? Math.min(64, now - last) : 0;
+      last = now;
+      const cell = scroller.querySelector<HTMLElement>("[data-cell]");
+      const pitch = cell ? cell.offsetWidth + parseFloat(getComputedStyle(cell).marginRight) : 0;
+      if (!reduce && !hovered && !drag && !opened.current && now > quietUntil && pitch) {
+        position += (pitch / (SECONDS_PER_STAMP * 1000)) * elapsed;
+        wrap();
+      }
+      ink();
+    }
+
+    const hush = () => (quietUntil = performance.now() + RESUME_AFTER_MS);
+    function scrolled() {
+      // A scroll the drift didn't make: a swipe, trackpad or keyboard focus moving the strip.
+      if (Math.abs(scroller.scrollLeft - position) < 2) return;
+      position = scroller.scrollLeft;
+      hush();
+      wrap();
+    }
+    function pointerDown(event: globalThis.PointerEvent) {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = { x: event.clientX, from: scroller.scrollLeft, moved: false };
+    }
+    function pointerMove(event: globalThis.PointerEvent) {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < DRAG_START) return;
+      if (!drag.moved) scroller.setPointerCapture(event.pointerId);
+      drag.moved = true;
+      scroller.toggleAttribute("data-dragging", true);
+      position = drag.from - dx;
+      scroller.scrollLeft = position;
+    }
+    function pointerUp() {
+      if (!drag) return;
+      swallowClick = drag.moved;
+      drag = null;
+      scroller.removeAttribute("data-dragging");
+      hush();
+      wrap();
+    }
+    function click(event: MouseEvent) {
+      if (!swallowClick) return;
+      swallowClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const enter = (event: globalThis.PointerEvent) => event.pointerType === "mouse" && (hovered = true);
+    const leave = () => (hovered = false);
+
+    scroller.addEventListener("scroll", scrolled, { passive: true });
+    scroller.addEventListener("wheel", hush, { passive: true });
+    scroller.addEventListener("touchstart", hush, { passive: true });
+    scroller.addEventListener("pointerdown", pointerDown);
+    scroller.addEventListener("pointermove", pointerMove);
+    scroller.addEventListener("pointerup", pointerUp);
+    scroller.addEventListener("pointercancel", pointerUp);
+    scroller.addEventListener("click", click, true);
+    scroller.addEventListener("pointerenter", enter);
+    scroller.addEventListener("pointerleave", leave);
+
     const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
-      element.toggleAttribute("data-offscreen", !entry?.isIntersecting);
+      last = 0;
       if (entry?.isIntersecting) frame = requestAnimationFrame(tick);
     });
-    observer.observe(element);
+    observer.observe(scroller);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", scrolled);
+      scroller.removeEventListener("wheel", hush);
+      scroller.removeEventListener("touchstart", hush);
+      scroller.removeEventListener("pointerdown", pointerDown);
+      scroller.removeEventListener("pointermove", pointerMove);
+      scroller.removeEventListener("pointerup", pointerUp);
+      scroller.removeEventListener("pointercancel", pointerUp);
+      scroller.removeEventListener("click", click, true);
+      scroller.removeEventListener("pointerenter", enter);
+      scroller.removeEventListener("pointerleave", leave);
     };
-  }, [still, idle]);
+  }, [still, idle, strip.length]);
 
   return (
     <div className="travel ribbon" data-still={still || undefined} data-idle={idle || undefined}>
-      <div ref={lane} className="ribbon-lane" data-open={open ? "" : undefined} aria-hidden={idle || undefined}>
-        {rows.map(({ row, reverse, loop, duration }, rowIndex) => (
-          <ul
-            key={rowIndex}
-            className="ribbon-track"
-            data-track
-            data-reverse={reverse || undefined}
-            style={{ "--ribbon-duration": `${duration}s` } as CSSProperties}
-          >
-            {loop.map((stamp, index) => {
-              const copy = index >= row.length;
-              return (
-                <li
-                  key={`${stampKey(stamp)}-${index}`}
-                  className="ribbon-cell"
-                  data-cell
-                  aria-hidden={copy || undefined}
-                  inert={copy || idle || undefined}
+      <div
+        ref={lane}
+        className="ribbon-lane"
+        aria-hidden={idle || undefined}
+        inert={idle || undefined}
+        aria-label={idle ? undefined : "Stamps from places I've been. Scroll or swipe to see more."}
+        role={idle ? undefined : "region"}
+      >
+        <ul className="ribbon-track">
+          {strip.map((stamp, index) => {
+            const copy = index < first || index >= first + stamps.length;
+            return (
+              <li
+                key={`${stampKey(stamp)}-${index}`}
+                className="ribbon-cell"
+                data-cell
+                aria-hidden={copy || undefined}
+              >
+                <button
+                  type="button"
+                  className="ribbon-stamp"
+                  tabIndex={copy ? -1 : undefined}
+                  aria-haspopup="dialog"
+                  aria-label={`${stampLabel(stamp)}. Open photo`}
+                  title={stamp.name}
+                  onClick={(event) => setOpen({ stamp, origin: event.currentTarget })}
                 >
-                  <button
-                    type="button"
-                    className="ribbon-stamp"
-                    aria-haspopup="dialog"
-                    aria-label={`${stampLabel(stamp)}. Open photo`}
-                    title={stamp.name}
-                    onClick={(event) => setOpen({ stamp, origin: event.currentTarget })}
-                  >
-                    <span className="ribbon-mark">
-                      <StampMark stamp={stamp} />
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ))}
+                  <span className="ribbon-mark">
+                    <StampMark stamp={stamp} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
       {footer}
       {children && <div className="ribbon-message">{children}</div>}
