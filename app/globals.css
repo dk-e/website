@@ -481,6 +481,7 @@ html {
   --muted: #71717a;
   --text: #54544e;
   --live: #10b981;
+  --live-text: #047857cc;
   --pending: #b45309cc;
   --stale: #a1a1aa;
   --home: #52525b;
@@ -506,6 +507,7 @@ html {
     --muted: #8b8b93;
     --text: #c0beb8;
     --live: #34d399;
+    --live-text: #34d399b3;
     --pending: #fbbf24b3;
     --stale: #71717a;
     --home: #d4d4d8;
@@ -636,8 +638,10 @@ html {
 
   .ribbon-footer {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: .35rem 1rem;
     min-height: 1rem;
     margin-top: .75rem;
     font: 500 .66rem/1.4 var(--font-mono);
@@ -645,10 +649,38 @@ html {
     text-transform: uppercase;
     color: var(--muted);
   }
+  .ribbon-where {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    a {
+      color: var(--heading);
+      font-weight: 600;
+      transition: color 150ms ease;
+      &:hover, &:focus-visible { color: var(--color-accent); text-decoration: underline; text-underline-offset: .15em; }
+    }
+    &[data-live] > :last-child { color: var(--live-text); }
+  }
+  .live-dot {
+    position: relative;
+    flex: none;
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: var(--stale);
+    [data-live] > & { background: var(--live); }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: inherit;
+      opacity: 0;
+    }
+  }
   @media (max-width: 30rem) {
     .ribbon-cell { width: 7.5rem; height: 7.25rem; margin-right: 1rem; }
     .ribbon-print { width: 9.5rem; }
-    .ribbon-footer > :last-child { display: none; }
   }
 
   /* Loading or unavailable: a note over the faint strip */
@@ -784,6 +816,7 @@ html {
     .ribbon-track { animation: ribbon-drift var(--ribbon-duration, 48s) linear infinite; }
     .ribbon-lane:is(:focus-within, [data-open], [data-offscreen]) .ribbon-track { animation-play-state: paused; }
     [data-inked] .ribbon-mark::after { animation: ink-splat 600ms ease-out; }
+    [data-live] > .live-dot::after { animation: live-ring 1.8s ease-out infinite; }
     .stamp[data-shape="live"]:not([data-stale]) { animation: wet-ink 2.4s ease-in-out infinite; }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {

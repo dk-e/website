@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { CONTINENT_TOTAL, ribbonStamps, stampFor, stampKey } from "../lib/travel/passport";
+import { CONTINENT_TOTAL, HOME, ribbonStamps, stampFor, stampKey } from "../lib/travel/passport";
 import type { Live, PassportSummary, Stamp } from "../lib/travel/passport";
-import { countryByCode } from "../lib/travel/model";
 import { travelPhotos } from "../lib/travel/photos";
 import StampMark from "./stamp-mark";
 
@@ -28,11 +27,12 @@ function stampLabel(stamp: Stamp) {
   return [where, stamp.date.toLowerCase()].filter(Boolean).join(", ");
 }
 
-function Print({ stamp }: { stamp: Stamp }) {
+function Print({ stamp, wanted }: { stamp: Stamp; wanted: boolean }) {
   const photo = travelPhotos[stamp.code];
+  if (photo && !wanted) return <span className="ribbon-print" data-photo="" aria-hidden="true" />;
   return (
     <span className="ribbon-print" data-photo={photo ? "" : undefined} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element -- small decorative prints, loaded on demand */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative prints, loaded on demand */}
       <img
         src={photo?.src ?? `/travel-landmarks/${stamp.code.toLowerCase()}.svg`}
         alt=""
@@ -55,7 +55,7 @@ export default function StampRibbon({
   children,
 }: {
   stamps: Stamp[];
-  footer?: (latest: Stamp | null) => ReactNode;
+  footer?: ReactNode;
   /** Loading: stamps drift but never ink. */
   idle?: boolean;
   children?: ReactNode;
@@ -67,7 +67,10 @@ export default function StampRibbon({
     () => false,
   );
   const [open, setOpen] = useState<number | null>(null);
-  const [latest, setLatest] = useState<number | null>(null);
+  /** Countries whose photo has been asked for: loaded on first hover, focus or tap. */
+  const [wanted, setWanted] = useState<ReadonlySet<string>>(() => new Set());
+  const want = (code: string) =>
+    !wanted.has(code) && travelPhotos[code] && setWanted((codes) => new Set(codes).add(code));
 
   const copies = Math.max(1, Math.ceil(MIN_HALF / Math.max(1, stamps.length)));
   const half = Array.from({ length: copies }, () => stamps).flat();
@@ -79,7 +82,6 @@ export default function StampRibbon({
     const element = lane.current;
     if (!element || still || idle) return;
     let frame = 0;
-    let newest = -1;
     const cells = () => element.querySelectorAll<HTMLElement>("[data-cell]");
     function tick() {
       frame = requestAnimationFrame(tick);
@@ -88,13 +90,7 @@ export default function StampRibbon({
       cells().forEach((cell) => {
         const rect = cell.getBoundingClientRect();
         const inked = rect.left + rect.width / 2 < line && rect.right > box.left;
-        if (inked === cell.hasAttribute("data-inked")) return;
-        cell.toggleAttribute("data-inked", inked);
-        const index = Number(cell.dataset.cell);
-        if (inked && index !== newest) {
-          newest = index;
-          setLatest(index % stamps.length);
-        }
+        if (inked !== cell.hasAttribute("data-inked")) cell.toggleAttribute("data-inked", inked);
       });
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -107,7 +103,7 @@ export default function StampRibbon({
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [still, idle, stamps.length]);
+  }, [still, idle]);
 
   const style = { "--ribbon-duration": `${half.length * SECONDS_PER_STAMP}s` } as CSSProperties;
 
@@ -137,10 +133,15 @@ export default function StampRibbon({
                   aria-pressed={pressed}
                   aria-label={`${stampLabel(stamp)}. Show picture`}
                   title={stamp.name}
-                  onClick={() => setOpen(pressed ? null : index)}
+                  onPointerEnter={() => want(stamp.code)}
+                  onFocus={() => want(stamp.code)}
+                  onClick={() => {
+                    want(stamp.code);
+                    setOpen(pressed ? null : index);
+                  }}
                   onBlur={() => pressed && setOpen(null)}
                 >
-                  {!idle && <Print stamp={stamp} />}
+                  {!idle && <Print stamp={stamp} wanted={wanted.has(stamp.code)} />}
                   <span className="ribbon-mark">
                     <StampMark stamp={stamp} />
                   </span>
@@ -150,28 +151,70 @@ export default function StampRibbon({
           })}
         </ul>
       </div>
-      {footer?.(latest === null ? null : (stamps[latest] ?? null))}
+      {footer}
       {children && <div className="ribbon-message">{children}</div>}
     </div>
   );
 }
 
-/** The travel ribbon for a passport summary, with its counts underneath. */
+const relative = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+const londonTime = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/London",
+});
+
+function updatedAgo(at: number) {
+  const minutes = Math.round((at - Date.now()) / 60_000);
+  if (minutes > -1) return "just now";
+  if (minutes > -60) return relative.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return relative.format(hours, "hour");
+  return relative.format(Math.round(hours / 24), "day");
+}
+
+/** Opens the place in Apple Maps (and in the browser off Apple devices). */
+function appleMaps(city: string, country: string) {
+  return `https://maps.apple.com/?q=${encodeURIComponent(`${city}, ${country}`)}`;
+}
+
+/** Where I am: home, somewhere away (live), or where I was last seen. */
+function Whereabouts({ live }: { live: Live | null }) {
+  const atHome = live?.status === "home" && !live.stale;
+  const place = live && !atHome ? live : { city: HOME.city, country: HOME.country };
+  const status = atHome
+    ? "Here now"
+    : !live
+      ? "Home"
+      : live.stale
+        ? `Last seen ${londonTime.format(live.at)}`
+        : `Now · ${updatedAgo(live.at)}`;
+  return (
+    <span className="ribbon-where" data-live={(live && !live.stale) || undefined}>
+      {live && <span className="live-dot" aria-hidden="true" />}
+      <a href={appleMaps(place.city, place.country)} title={place.country} target="_blank" rel="noopener noreferrer">
+        {place.city}
+      </a>
+      <span>{status}</span>
+    </span>
+  );
+}
+
+/** The travel ribbon for a passport summary, with where I am and the counts underneath. */
 export function TravelRibbon({ summary, live }: { summary: PassportSummary; live: Live | null }) {
-  const stamps = ribbonStamps(summary, live);
   return (
     <StampRibbon
-      stamps={stamps}
-      footer={(latest) => (
+      stamps={ribbonStamps(summary, live)}
+      footer={
         <div className="ribbon-footer">
+          <Whereabouts live={live} />
           <span>
             {summary.visited.length} countries · {summary.continents}/{CONTINENT_TOTAL} continents
           </span>
-          <span aria-hidden="true">
-            {latest ? `Just stamped · ${countryByCode.get(latest.code)?.name ?? latest.code}` : ""}
-          </span>
         </div>
-      )}
+      }
     />
   );
 }

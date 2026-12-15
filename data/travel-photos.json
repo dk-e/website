@@ -1,1 +1,54 @@
-{}
+{
+  "SA": {
+    "src": "https://files.dann.my/IMG_3620.jpeg",
+    "alt": "A photo from my trip to Saudi Arabia"
+  },
+  "DE": {
+    "src": "https://files.dann.my/IMG_4244.jpeg",
+    "alt": "A photo from my trip to Germany"
+  },
+  "FR": {
+    "src": "https://files.dann.my/IMG_4596.jpeg",
+    "alt": "A photo from my trip to France"
+  },
+  "CH": {
+    "src": "https://files.dann.my/IMG_4517.jpeg",
+    "alt": "A photo from my trip to Switzerland"
+  },
+  "BE": {
+    "src": "https://files.dann.my/IMG_4236.jpeg",
+    "alt": "A photo from my trip to Belgium"
+  },
+  "PT": {
+    "src": "https://files.dann.my/IMG_2145.jpeg",
+    "alt": "A photo from my trip to Portugal"
+  },
+  "US": {
+    "src": "https://files.dann.my/IMG_0254.jpeg",
+    "alt": "A photo from my trip to the United States"
+  },
+  "NO": {
+    "src": "https://files.dann.my/IMG_3236.jpeg",
+    "alt": "A photo from my trip to Norway"
+  },
+  "AE": {
+    "src": "https://files.dann.my/IMG_7924.jpeg",
+    "alt": "A photo from my trip to the United Arab Emirates"
+  },
+  "PL": {
+    "src": "https://files.dann.my/IMG_1811.jpeg",
+    "alt": "A photo from my trip to Poland"
+  },
+  "IT": {
+    "src": "https://files.dann.my/IMG_0238.jpeg",
+    "alt": "A photo from my trip to Italy"
+  },
+  "TH": {
+    "src": "https://files.dann.my/IMG_3778.jpeg",
+    "alt": "A photo from my trip to Thailand"
+  },
+  "CY": {
+    "src": "https://files.dann.my/IMG_1215.jpeg",
+    "alt": "A photo from my trip to Cyprus"
+  }
+}
