@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Passport } from "../lib/travel/model";
 import { liveStatus, passportSummary } from "../lib/travel/passport";
 import type { LivePlace } from "../lib/travel/passport";
-import PassportBook, { PassportSkeleton } from "./passport-book";
+import { RibbonSkeleton, TravelRibbon } from "./stamp-ribbon";
 
 type PublicPassport = Pick<Passport, "visits" | "latestCountry">;
 
@@ -20,7 +20,7 @@ async function fetcher<T>(url: string): Promise<T> {
 export function PassportCard({ passport, place }: { passport: PublicPassport; place?: LivePlace | null | undefined }) {
   const summary = useMemo(() => passportSummary(passport.visits, passport.latestCountry), [passport]);
   const live = useMemo(() => liveStatus(place, new Set(summary.visited)), [place, summary]);
-  return <PassportBook summary={summary} live={live} />;
+  return <TravelRibbon summary={summary} live={live} />;
 }
 
 export default function Travel() {
@@ -40,7 +40,7 @@ export default function Travel() {
           <PassportCard passport={data} place={location?.location} />
         </div>
       ) : (
-        <PassportSkeleton>
+        <RibbonSkeleton>
           {error && (
             <p role="status">
               Travel details are temporarily unavailable.{" "}
@@ -49,11 +49,11 @@ export default function Travel() {
               </button>
             </p>
           )}
-        </PassportSkeleton>
+        </RibbonSkeleton>
       )}
       {!data && !error && (
         <span role="status" className="sr-only">
-          Loading travel passport
+          Loading travel stamps
         </span>
       )}
     </section>

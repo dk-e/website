@@ -146,16 +146,6 @@ export type Stamp = {
   upcoming?: string;
 };
 
-export type StampPage = {
-  continent: string;
-  count: number;
-  part: number;
-  parts: number;
-  stamps: Stamp[];
-  /** Country whose landmark is drawn faintly behind the stamps. */
-  art?: string | undefined;
-};
-
 const stampFormat = (timeZone: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "2-digit", timeZone });
 const visitFormat = stampFormat("UTC");
@@ -179,72 +169,39 @@ export function stampFor(code: string, date: string): Stamp {
   return code === HOME.code ? { ...stamp, detail: HOME.city, tilt: 3, home: true } : stamp;
 }
 
-/**
- * Stamps grouped by continent, most-stamped first, split into pages.
- * A live location away from home leads its continent with a "now" stamp,
- * and planned trips trail their continent as faint "upcoming" stamps.
- */
-export function stampPages(summary: PassportSummary, live: Live | null, perPage = 6): StampPage[] {
-  const groups = summary.groups.map(({ continent, codes }) => ({
-    continent,
-    count: codes.length,
-    stamps: codes.map((code) => stampFor(code, summary.lastVisit(code))),
-  }));
-
-  const liveContinent = live?.code && countryByCode.get(live.code)?.continent;
-  if (live?.code && liveContinent && live.status !== "home") {
-    const now: Stamp = {
-      ...stampFor(live.code, ""),
-      detail: live.city,
-      date: liveFormat.format(new Date(live.at)).toUpperCase(),
-      tilt: -6,
-      live,
-    };
-    const group = groups.find((entry) => entry.continent === liveContinent);
-    if (group) group.stamps.unshift(now);
-    else groups.push({ continent: liveContinent, count: 0, stamps: [now] });
-  }
-
-  for (const visit of summary.upcoming) {
-    const continent = countryByCode.get(visit.country)?.continent ?? "Elsewhere";
-    const base = stampFor(visit.country, visit.date);
-    const stamp: Stamp = {
-      ...base,
-      detail: visit.city || (base.home ? base.detail : ""),
-      tilt: -2,
-      home: false,
-      upcoming: visit.id,
-    };
-    const group = groups.find((entry) => entry.continent === continent);
-    if (group) group.stamps.push(stamp);
-    else groups.push({ continent, count: 0, stamps: [stamp] });
-  }
-
-  return groups.flatMap(({ continent, count, stamps }) => {
-    const parts = Math.max(1, Math.ceil(stamps.length / perPage));
-    return Array.from({ length: parts }, (_, part) => {
-      const page = stamps.slice(part * perPage, (part + 1) * perPage);
-      return {
-        continent,
-        count,
-        part: part + 1,
-        parts,
-        stamps: page,
-        art: page.find((stamp) => !stamp.live && !stamp.upcoming && travelLandmarks[stamp.code])?.code,
-      };
-    });
-  });
+function liveStamp(live: Live & { code: string }): Stamp {
+  return {
+    ...stampFor(live.code, ""),
+    detail: live.city,
+    date: liveFormat.format(new Date(live.at)).toUpperCase(),
+    tilt: -6,
+    live,
+  };
 }
 
-/** Decorative machine-readable lines for the details page. */
-export function machineLines(summary: PassportSummary, live: Live | null, width = 30) {
-  const line = (text: string) =>
-    normalize(text).toUpperCase().replace(/[^A-Z0-9]+/g, "<").padEnd(width, "<").slice(0, width);
-  const count = (n: number) => String(n).padStart(2, "0");
-  const where =
-    live && live.status !== "home" ? `LIVE ${live.city} ${live.code ?? ""}` : `HOME ${HOME.city} ${HOME.code}`;
-  return [
-    line(`P ${HOME.code} KEENAN  DAN  ${count(summary.visited.length)}CTY ${count(summary.continents)}CNT`),
-    line(`${where}  LAST ${summary.latest?.country ?? ""}`),
-  ];
+function upcomingStamp(visit: Visit): Stamp {
+  const base = stampFor(visit.country, visit.date);
+  return {
+    ...base,
+    detail: visit.city || (base.home ? base.detail : ""),
+    tilt: -2,
+    home: false,
+    upcoming: visit.id,
+  };
+}
+
+/**
+ * Stamps in the order they ride the travel ribbon: a live location away from home
+ * first, then every visited country, most recent first, then planned trips as faint
+ * "upcoming" stamps, soonest first.
+ */
+export function ribbonStamps(summary: PassportSummary, live: Live | null): Stamp[] {
+  const stamps = summary.recent.map((code) => stampFor(code, summary.lastVisit(code)));
+  if (live?.code && live.status !== "home") stamps.unshift(liveStamp({ ...live, code: live.code }));
+  return [...stamps, ...summary.upcoming.map(upcomingStamp)];
+}
+
+/** A stable key for a stamp, unique within ribbonStamps(). */
+export function stampKey(stamp: Stamp) {
+  return stamp.upcoming ? `upcoming-${stamp.upcoming}` : `${stamp.code}${stamp.live ? "-live" : ""}`;
 }

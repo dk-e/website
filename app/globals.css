@@ -471,31 +471,16 @@ html {
   }
 }
 
-/* Travel passport, printed in the site's own ink: paper close to the page, a faint
-   grey security pattern, and stamps in muted inks that sit back like the rest of the text. */
-.passport {
-  --cover: #e7e5e4;
-  --cover-edge: #d6d3d1;
-  --stack: #f4f4f3;
-  --stack-edge: #d6d3d1;
-  --paper: linear-gradient(170deg, #ffffff, #fbfbfa 60%, #f7f7f6);
-  --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23e7e5e4' stroke-width='.7'/%3E%3C/svg%3E");
-  --ghost: #d6d3d1;
-  --ghost-opacity: .6;
+/* Travel stamps, printed in the site's own ink: muted inks that sit back like the rest
+   of the text. They drift along a strip and press down as they reach the ink line. */
+.travel {
+  --paper: #fbfbfa;
+  --paper-edge: #e7e5e4;
+  --rule-line: #d6d3d1;
   --heading: #18181b;
   --muted: #71717a;
   --text: #54544e;
-  --machine: #52525b;
-  --field: transparent;
-  --field-border: #d4d4d8;
-  --spine: #0000001f;
-  --button: #f4f4f5;
-  --button-hover: #e4e4e7;
-  --button-text: #3f3f46;
-  --dot: #d4d4d8;
-  --dot-on: #52525b;
   --live: #10b981;
-  --live-text: #047857cc;
   --pending: #b45309cc;
   --stale: #a1a1aa;
   --home: #52525b;
@@ -510,31 +495,17 @@ html {
   --ink-4: #8c6a35;
   --ink-5: #6e4e68;
   --ink-live: #047857;
+  position: relative;
   color: var(--text);
 
   &:where(.dark *) {
-    --cover: #1c1c1f;
-    --cover-edge: #27272a;
-    --stack: #18181b;
-    --stack-edge: #2e2e33;
-    --paper: linear-gradient(170deg, #17171a, #131315 60%, #111113);
-    --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6Q10 0 20 6T40 6' fill='none' stroke='%23232327' stroke-width='.7'/%3E%3C/svg%3E");
-    --ghost: #3f3f46;
-    --ghost-opacity: .55;
+    --paper: #17171a;
+    --paper-edge: #27272a;
+    --rule-line: #3f3f46;
     --heading: #f4f4f5;
     --muted: #8b8b93;
     --text: #c0beb8;
-    --machine: #a1a1aa;
-    --field: transparent;
-    --field-border: #3f3f46;
-    --spine: #00000080;
-    --button: #18181b;
-    --button-hover: #27272a;
-    --button-text: #d4d4d8;
-    --dot: #3f3f46;
-    --dot-on: #d4d4d8;
     --live: #34d399;
-    --live-text: #34d399b3;
     --pending: #fbbf24b3;
     --stale: #71717a;
     --home: #d4d4d8;
@@ -550,285 +521,159 @@ html {
     --ink-live: #34d399;
   }
 
-  .book {
-    position: relative;
-    padding: .5rem;
-    border-radius: 1rem;
-    background: var(--cover);
-    box-shadow: 0 0 0 1px var(--cover-edge), 0 18px 40px -30px #0000004d;
+  /* The strip */
+  .ribbon-lane {
+    overflow: hidden;
+    border-block: 1.5px dashed var(--rule-line);
+    mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000);
   }
-  .spread {
+  .ribbon-track {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding: 1.6rem 0;
+    list-style: none;
+  }
+  .ribbon-cell {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 9rem;
+    height: 8.25rem;
+    margin-right: 1.5rem;
+  }
+  .ribbon-stamp {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    border-radius: .5rem;
-    outline-offset: 4px;
-    perspective: 1800px;
-    touch-action: pan-y;
-    cursor: grab;
-    user-select: none;
-    &:active { cursor: grabbing; }
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: .75rem;
+    cursor: pointer;
+    outline-offset: 2px;
+    -webkit-tap-highlight-color: transparent;
     &:focus-visible { outline: 2px solid var(--muted); }
-    &[data-pages="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    /* One page: a few page edges peek out on the open side. */
-    &[data-pages="1"] {
-      margin-right: 5px;
-      box-shadow:
-        2px 1px 0 -1px var(--stack), 3px 1px 0 -1px var(--stack-edge),
-        5px 2px 0 -2px var(--stack), 6px 2px 0 -2px var(--stack-edge);
-    }
   }
-  .slot { position: relative; min-width: 0; }
 
-  /* Two pages: the leaf hinges on the spine with a page on each face. */
-  .leaf {
-    position: absolute;
-    inset: 0 0 0 auto;
-    z-index: 2;
-    width: 50%;
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    pointer-events: none;
-  }
-  .face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 0 .5rem .5rem 0;
-      background: linear-gradient(90deg, #0000001a, #00000066);
-      opacity: var(--shade, 0);
-      pointer-events: none;
-    }
-    &[data-back] { transform: rotateY(180deg); }
-    &[data-back]::after {
-      border-radius: .5rem 0 0 .5rem;
-      background: linear-gradient(270deg, #0000001a, #00000066);
-    }
-  }
-  /* Shadow the lifting page throws on the page underneath */
-  .cast {
-    position: absolute;
-    inset: 0 0 0 50%;
+  /* A stamp waits faint and lifted, then presses down in full ink. */
+  .ribbon-mark {
+    position: relative;
     z-index: 1;
-    border-radius: 0 .5rem .5rem 0;
-    background: linear-gradient(90deg, #00000080, #0000 70%);
-    opacity: var(--cast, 0);
-    pointer-events: none;
-  }
-
-  /* One page: every sheet stacks in one cell and moves with 2D transforms. */
-  .sheet {
-    --lift: 0;
-    --dim: 0;
-    position: relative;
-    grid-area: 1 / 1;
-    min-width: 0;
-    border-radius: 3px .5rem .5rem 3px;
-    transform-origin: 0 100%;
-    will-change: transform;
-    box-shadow: 0 calc(var(--lift) * 12px) calc(var(--lift) * 28px) rgb(0 0 0 / calc(var(--lift) * .45));
-    &:not(:first-child) { visibility: hidden; }
-    /* Bend along the free edge while lifted */
+    display: grid;
+    place-items: center;
+    width: 100%;
+    opacity: .3;
+    filter: grayscale(1);
+    transform: scale(1.2);
+    transition: transform 450ms cubic-bezier(.3, 1.7, .5, 1), opacity 120ms, filter 250ms;
     &::after {
       content: "";
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #0000 62%, #ffffff24 84%, #00000047);
-      opacity: var(--lift);
+      inset: 15% 20%;
+      border-radius: 50%;
       pointer-events: none;
     }
-    .page {
-      border-radius: 3px .5rem .5rem 3px;
-      box-shadow: inset 14px 0 16px -14px var(--spine);
-    }
   }
-  .sheet-dim {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: #000;
-    opacity: var(--dim);
-    pointer-events: none;
+  [data-inked] .ribbon-mark,
+  &[data-still] .ribbon-mark {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
+  &[data-idle] .ribbon-mark { filter: blur(3px) grayscale(1); }
 
-  .page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: .7rem;
-    height: 25.5rem;
-    padding: .9rem 1rem;
+  /* The picture behind a stamp: a photo, else the country's landmark drawing. */
+  .ribbon-print {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 11rem;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
-    border-radius: .5rem;
-    background: var(--lines), var(--paper);
-    > * { position: relative; }
-    &[data-side="left"] {
-      border-radius: .5rem 0 0 .5rem;
-      box-shadow: inset -16px 0 20px -16px var(--spine);
-    }
-    &[data-side="right"] {
-      border-radius: 0 .5rem .5rem 0;
-      box-shadow: inset 16px 0 20px -16px var(--spine);
-    }
-  }
-  .page-number {
-    position: absolute;
-    right: .8rem;
-    bottom: .55rem;
-    font-family: var(--font-mono);
-    font-size: .625rem;
-    color: var(--muted);
-    opacity: .8;
+    border-radius: .6rem;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--paper-edge), 0 16px 32px -14px #0000008c;
+    opacity: 0;
+    translate: -50% -50%;
+    scale: .85;
+    transition: opacity 200ms, scale 300ms cubic-bezier(.2, .8, .2, 1);
     pointer-events: none;
+    img {
+      width: 100%;
+      height: 100%;
+      padding: .5rem .6rem 0;
+      object-fit: contain;
+      object-position: bottom;
+    }
+    &[data-photo] img { padding: 0; object-fit: cover; }
+    &[data-photo]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #00000059;
+    }
   }
-  .slot:first-child .page-number,
-  .face[data-back] .page-number { right: auto; left: .8rem; }
-
-  /* A landmark from the page, drawn faintly in the paper's lines */
-  .page > .ghost {
-    position: absolute;
-    inset: 34% 4% 6%;
-    background: repeating-linear-gradient(0deg, var(--ghost) 0 1px, #0000 1px 3.5px);
-    mask: var(--art) center bottom / contain no-repeat;
-    opacity: var(--ghost-opacity);
-    pointer-events: none;
+  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]) { z-index: 2; }
+  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]) .ribbon-print { opacity: 1; scale: 1; }
+  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]) .ribbon-mark { opacity: 1; filter: none; transform: scale(.9); }
+  .ribbon-stamp:is(:focus-visible, [aria-pressed="true"]):has([data-photo]) .stamp {
+    --ink: #fff;
+    --on-ink: #18181b;
+    opacity: 1;
+    mix-blend-mode: normal;
+  }
+  @media (hover: hover) {
+    .ribbon-stamp:hover { z-index: 2; }
+    .ribbon-stamp:hover .ribbon-print { opacity: 1; scale: 1; }
+    .ribbon-stamp:hover .ribbon-mark { opacity: 1; filter: none; transform: scale(.9); }
+    .ribbon-stamp:hover:has([data-photo]) .stamp {
+      --ink: #fff;
+      --on-ink: #18181b;
+      opacity: 1;
+      mix-blend-mode: normal;
+    }
   }
 
-  .page-head {
+  .ribbon-footer {
     display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: .5rem;
-  }
-  .page-meta {
-    font-family: var(--font-mono);
-    font-size: .66rem;
+    gap: 1rem;
+    min-height: 1rem;
+    margin-top: .75rem;
+    font: 500 .66rem/1.4 var(--font-mono);
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .document-title {
-    font-family: var(--font-sans);
-    font-size: .95rem;
-    font-weight: 600;
-    color: var(--heading);
+  @media (max-width: 30rem) {
+    .ribbon-cell { width: 7.5rem; height: 7.25rem; margin-right: 1rem; }
+    .ribbon-print { width: 9.5rem; }
+    .ribbon-footer > :last-child { display: none; }
   }
 
-  /* Current location and home */
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: .1rem;
-    padding: .55rem .7rem;
-    border: 1.5px solid var(--field-border);
-    border-radius: .65rem;
-    background: var(--field);
-    font-size: .75rem;
-    &[data-kind="home"]:not([data-here]) { border-style: dashed; }
-  }
-  .field-label {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-    font-size: .625rem;
-    font-weight: 600;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-  .field[data-kind="live"] .field-label { color: var(--live-text); }
-  .field[data-kind="live"][data-stale] .field-label { color: var(--stale); }
-  .field[data-kind="home"] .field-label { color: var(--home); }
-  .field-place {
-    font-family: var(--font-sans);
-    font-size: 1.3rem;
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--heading);
-    overflow-wrap: anywhere;
-    &[data-small] { font-size: 1.05rem; }
-  }
-  a.field-place { transition: color 150ms ease; }
-  a.field-place:hover, a.field-place:focus-visible { color: var(--color-accent); text-decoration: underline; text-underline-offset: .15em; }
-  .home-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .5rem;
-  }
-  .here-now {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    font-size: .6rem;
-    font-weight: 600;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--live-text);
-  }
-  .live-dot {
-    position: relative;
-    flex: none;
-    width: .45rem;
-    height: .45rem;
-    border-radius: 50%;
-    background: var(--live);
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: inherit;
-      opacity: 0;
-    }
-  }
-  [data-stale] .live-dot { background: var(--stale); }
-  [data-stale] .live-dot::after { display: none; }
-
-  .document-fields {
+  /* Loading or unavailable: a note over the faint strip */
+  .ribbon-message {
+    position: absolute;
+    inset: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem .9rem;
-    dt { font-size: .66rem; color: var(--muted); }
-    dd {
-      font-family: var(--font-mono);
-      font-size: 1.25rem;
-      font-weight: 600;
+    place-items: center;
+    padding: 1rem;
+    text-align: center;
+    font-size: .875rem;
+    > * {
+      max-width: 18rem;
+      padding: .75rem 1rem;
+      border-radius: .65rem;
+      background: var(--paper);
       color: var(--heading);
-      overflow-wrap: anywhere;
-    }
-    dd[data-small] {
-      padding-top: .2rem;
-      font-size: .78rem;
-      font-weight: 500;
-      text-transform: uppercase;
+      box-shadow: 0 0 0 1px var(--paper-edge), 0 10px 30px -12px #000;
     }
   }
-  .machine {
-    margin-top: auto;
-    padding-bottom: .75rem;
-    font-family: var(--font-mono);
-    font-size: .66rem;
-    line-height: 1.5;
-    color: var(--machine);
-    white-space: nowrap;
-    overflow: hidden;
-  }
+
+  /* Reduced motion: no drift; the strip scrolls by hand with every stamp inked. */
+  &[data-still] .ribbon-lane { overflow-x: auto; mask: none; }
 
   /* Stamps */
-  .stamp-grid {
-    display: grid;
-    flex: 1;
-    grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
-    gap: .4rem;
-    min-height: 0;
-    padding-bottom: .5rem;
-  }
-  .stamp-cell { display: grid; place-items: center; min-width: 0; }
   .stamp {
     --ink: var(--ink-0);
     display: flex;
@@ -847,6 +692,7 @@ html {
     text-transform: uppercase;
     mix-blend-mode: var(--blend);
     opacity: var(--stamp-opacity);
+    transition: color 200ms, opacity 200ms;
     &[data-shape="oval"] { aspect-ratio: 1.55; border-radius: 50%; }
     &[data-shape="ring"] {
       width: min(6.5rem, 100%);
@@ -934,113 +780,14 @@ html {
     -webkit-line-clamp: 2;
   }
 
-  /* Arrows and page dots */
-  .controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: .75rem;
-  }
-  .turn-button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    background: var(--button);
-    color: var(--button-text);
-    transition: background-color .15s, opacity .15s;
-    &:hover:not(:disabled) { background: var(--button-hover); }
-    &:disabled { opacity: .35; }
-  }
-  .dots {
-    display: flex;
-    gap: .375rem;
-    span {
-      width: .375rem;
-      height: .375rem;
-      border-radius: 999px;
-      background: var(--dot);
-      transition: background-color .2s, width .2s;
-    }
-    span[data-on] { width: 1rem; background: var(--dot-on); }
-  }
-
-  /* Loading: the same book, sketched in, with the details page from 520px like the real spread */
-  .skeleton {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    container-type: inline-size;
-    border-radius: .5rem;
-    > [data-kind="data"] { display: none; }
-    > [data-kind="stamps"] {
-      border-radius: 3px .5rem .5rem 3px;
-      box-shadow: inset 14px 0 16px -14px var(--spine);
-    }
-    /* Container queries match descendants only, so place the children. */
-    @container (min-width: 520px) {
-      > * { grid-row: 1; }
-      > [data-kind="data"] { display: flex; }
-      > [data-kind="stamps"] {
-        border-radius: 0 .5rem .5rem 0;
-        box-shadow: inset 16px 0 20px -16px var(--spine);
-      }
-    }
-  }
-  .bone {
-    display: block;
-    height: .55rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--heading) 13%, transparent);
-    &[data-big] { height: 1.05rem; margin-top: .3rem; border-radius: .35rem; }
-  }
-  .bone-fields {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .9rem;
-  }
-  .bone-machine {
-    display: grid;
-    gap: .45rem;
-    margin-top: auto;
-    padding-bottom: .9rem;
-    .bone { height: .5rem; }
-    .bone:last-child { width: 82%; }
-  }
-  .stamp-grid[data-blurred] {
-    filter: blur(5px) saturate(.85);
-    .stamp { opacity: calc(var(--stamp-opacity) * .7); }
-  }
-  .skeleton-message {
-    position: absolute;
-    inset: .5rem;
-    display: grid;
-    place-items: center;
-    padding: 1.5rem;
-    border-radius: .5rem;
-    background: color-mix(in srgb, var(--cover) 35%, transparent);
-    backdrop-filter: blur(2px);
-    text-align: center;
-    font-size: .875rem;
-    > * {
-      max-width: 18rem;
-      padding: .75rem 1rem;
-      border-radius: .65rem;
-      background: var(--lines), var(--paper);
-      color: var(--heading);
-      box-shadow: 0 10px 30px -12px #000;
-    }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    .live-dot::after { animation: live-ring 1.8s ease-out infinite; }
+    .ribbon-track { animation: ribbon-drift var(--ribbon-duration, 48s) linear infinite; }
+    .ribbon-lane:is(:focus-within, [data-open], [data-offscreen]) .ribbon-track { animation-play-state: paused; }
+    [data-inked] .ribbon-mark::after { animation: ink-splat 600ms ease-out; }
     .stamp[data-shape="live"]:not([data-stale]) { animation: wet-ink 2.4s ease-in-out infinite; }
-    /* Each stamp presses on in turn, holds, then lifts for the next round. */
-    .stamp-grid[data-blurred] .stamp-cell {
-      animation: stamp-press 4.2s cubic-bezier(.3, .7, .3, 1) infinite both;
-      animation-delay: calc(var(--i) * 280ms);
-    }
-    .skeleton .bone { animation: bone-breathe 1.6s ease-in-out infinite; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .ribbon-lane:hover .ribbon-track { animation-play-state: paused; }
   }
 }
 
@@ -1049,12 +796,10 @@ html {
   to { opacity: 0; transform: scale(2.6); }
 }
 @keyframes wet-ink { 50% { opacity: .5; } }
-@keyframes bone-breathe { 50% { opacity: .45; } }
-@keyframes stamp-press {
-  0%, 4% { opacity: 0; transform: scale(1.35); }
-  10% { opacity: 1; transform: scale(.94); }
-  14%, 78% { opacity: 1; transform: scale(1); }
-  90%, 100% { opacity: 0; transform: scale(1); }
+@keyframes ribbon-drift { to { transform: translateX(-50%); } }
+@keyframes ink-splat {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--muted) 35%, transparent); }
+  to { box-shadow: 0 0 0 1.4rem transparent; }
 }
 
 /* Keyframes for the sky's film grain and time dial (manchester-sky.tsx) */
