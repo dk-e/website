@@ -1,54 +1,55 @@
 {
   "SA": {
     "src": "https://files.dann.my/IMG_3620.jpeg",
-    "alt": "A photo from my trip to Saudi Arabia"
+    "alt": "Blue lights reflected in a polished airport corridor beneath a baggage reclaim sign"
   },
   "DE": {
     "src": "https://files.dann.my/IMG_4244.jpeg",
-    "alt": "A photo from my trip to Germany"
+    "alt": "People gathered beneath the illuminated twin towers of Cologne Cathedral"
   },
   "FR": {
     "src": "https://files.dann.my/IMG_4596.jpeg",
-    "alt": "A photo from my trip to France"
+    "alt": "A crowd facing the golden Eiffel Tower at dusk"
   },
   "CH": {
     "src": "https://files.dann.my/IMG_4517.jpeg",
-    "alt": "A photo from my trip to Switzerland"
+    "alt": "Farmhouses below a mountain pass with sunlit peaks in the distance"
   },
   "BE": {
     "src": "https://files.dann.my/IMG_4236.jpeg",
-    "alt": "A photo from my trip to Belgium"
+    "alt": "Curved rows of cobblestones leading to an ornate corner building"
   },
   "PT": {
     "src": "https://files.dann.my/IMG_2145.jpeg",
-    "alt": "A photo from my trip to Portugal"
+    "landscape": true,
+    "alt": "The Douro winding between hillside buildings into grey mist"
   },
   "US": {
     "src": "https://files.dann.my/IMG_0254.jpeg",
-    "alt": "A photo from my trip to the United States"
+    "alt": "The Empire State Building rising above Manhattan with distant towers in the haze"
   },
   "NO": {
     "src": "https://files.dann.my/IMG_3236.jpeg",
-    "alt": "A photo from my trip to Norway"
+    "alt": "A steep green cliff reflected in still water beside a rocky shore"
   },
   "AE": {
     "src": "https://files.dann.my/IMG_7924.jpeg",
-    "alt": "A photo from my trip to the United Arab Emirates"
+    "alt": "A glowing blue railing overlooking yachts and high-rise buildings at night"
   },
   "PL": {
     "src": "https://files.dann.my/IMG_1811.jpeg",
-    "alt": "A photo from my trip to Poland"
+    "alt": "Tyre tracks along a snowy road through a dense evergreen forest"
   },
   "IT": {
     "src": "https://files.dann.my/IMG_0238.jpeg",
-    "alt": "A photo from my trip to Italy"
+    "alt": "A zebra crossing and a city street beneath a pink evening sky"
   },
   "TH": {
     "src": "https://files.dann.my/IMG_3778.jpeg",
-    "alt": "A photo from my trip to Thailand"
+    "alt": "A crescent beach and green hills seen from above the treetops"
   },
   "CY": {
     "src": "https://files.dann.my/IMG_1215.jpeg",
-    "alt": "A photo from my trip to Cyprus"
+    "alt": "Prickly pears overlooking a beach hut and a golden horizon"
   }
 }

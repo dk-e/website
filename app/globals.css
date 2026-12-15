@@ -970,3 +970,13 @@ html {
   .markdown-alert-note, .markdown-alert-tip { @apply border-accent; }
   .markdown-alert-warning, .markdown-alert-caution, .markdown-alert-important { @apply border-amber-400/70; }
 }
+
+.last-tram { transform: translateX(290px); }
+@media (prefers-reduced-motion: no-preference) {
+  .last-tram { animation: last-tram 9s linear infinite; }
+}
+@keyframes last-tram {
+  0% { transform: translateX(-134px); }
+  52%, 68% { transform: translateX(277px); }
+  95%, 100% { transform: translateX(470px); }
+}
