@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
+import { getImageProps } from "next/image";
 import { X } from "lucide-react";
 import { CONTINENT_TOTAL, HOME, ribbonStamps, stampFor, stampKey } from "../lib/travel/passport";
 import type { Live, PassportSummary, Stamp } from "../lib/travel/passport";
@@ -38,6 +39,25 @@ const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "nume
 
 const EASE_OUT = "cubic-bezier(.2, .8, .2, 1)";
 
+/** The card's photo is at most 400px wide, 2:3. A landscape one is cropped to fit, so it needs twice the width. */
+function photoProps(code: string) {
+  const photo = travelPhotos[code];
+  return photo && getImageProps({ src: photo.src, alt: photo.alt, width: photo.landscape ? 800 : 400, height: 600 }).props;
+}
+
+/** Holding on to the images keeps them in memory, so a card opens without a request. */
+const preloaded = new Map<string, HTMLImageElement>();
+
+function preloadPhoto(code: string) {
+  const props = photoProps(code);
+  if (!props || preloaded.has(code)) return;
+  const image = new Image();
+  image.fetchPriority = "low";
+  image.srcset = props.srcSet ?? "";
+  image.src = props.src;
+  preloaded.set(code, image);
+}
+
 /**
  * A stamp's photo, opened like a print pulled from the strip: the card grows out of
  * the stamp that was clicked and shrinks back into it on close.
@@ -56,6 +76,7 @@ function StampCard({
   const closing = useRef(false);
   const titleId = useId();
   const photo = travelPhotos[stamp.code];
+  const image = photoProps(stamp.code);
   const title = photo?.title ?? stamp.name;
   const place = photo?.place ?? (stamp.live || !photo ? stamp.detail : "");
   const date = stamp.visited ? monthYear.format(new Date(`${stamp.visited}T00:00:00Z`)) : "";
@@ -132,9 +153,10 @@ function StampCard({
     >
       <div ref={card} className="stamp-card">
         <div className="stamp-photo" data-photo={photo ? "" : undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- remote photos, opened one at a time */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- optimized through getImageProps, so it matches the preload */}
           <img
-            src={photo?.src ?? `/travel-landmarks/${stamp.code.toLowerCase()}.svg`}
+            srcSet={image?.srcSet}
+            src={image?.src ?? `/travel-landmarks/${stamp.code.toLowerCase()}.svg`}
             alt={photo?.alt ?? ""}
             decoding="async"
             draggable={false}
@@ -188,6 +210,17 @@ export default function StampRibbon({
     opened.current = open !== null;
   }, [open]);
   const still = useSyncExternalStore(subscribeMotion, reducedMotion, () => false);
+
+  useEffect(() => {
+    if (idle) return;
+    const preload = () => stamps.forEach((stamp) => preloadPhoto(stamp.code));
+    if (document.readyState === "complete") {
+      preload();
+      return;
+    }
+    window.addEventListener("load", preload, { once: true });
+    return () => window.removeEventListener("load", preload);
+  }, [idle, stamps]);
 
   const copies = Math.max(1, Math.ceil(MIN_LAP / Math.max(1, stamps.length)));
   const lap = Array.from({ length: copies }, () => stamps).flat();

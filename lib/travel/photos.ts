@@ -8,6 +8,7 @@ import photos from "../../data/travel-photos.json";
 export type TravelPhoto = {
   src: string;
   alt: string;
+  landscape?: boolean;
   /** The card's heading, e.g. "First snow". Defaults to the country's name. */
   title?: string;
   /** The small line above it, e.g. "Sapporo, Japan". */
