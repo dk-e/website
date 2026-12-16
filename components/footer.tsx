@@ -1,3 +1,8 @@
+import { version } from "next/package.json";
+import Edge from "./edge";
+
+const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
+
 const iconLink =
   "text-zinc-500 outline-none transition-colors hover:text-accent focus-visible:text-accent";
 
@@ -27,6 +32,7 @@ export default function Footer() {
         <a href="https://x.com/lootings" target="_blank" rel="noopener noreferrer" aria-label="X" title="@lootings on X" className={iconLink}>
           <Brand path={X} />
         </a>
+        <Edge build={`next ${version}${commit ? ` (${commit})` : ""}`} />
       </nav>
     </footer>
   );
