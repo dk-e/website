@@ -7,30 +7,30 @@ import { useEffect, useState } from "react";
 // to the post with the back button) doesn't count the same reader twice.
 const counted = new Map<string, Promise<number | null>>();
 
-function load(slug: string, count: boolean) {
-  const url = `/api/views/${encodeURIComponent(slug)}`;
-  const request = () =>
-    fetch(url, { method: count ? "POST" : "GET" })
-      .then((r) => r.json() as Promise<{ views: number | null }>)
-      .then((body) => body.views)
-      .catch(() => null);
-
-  if (!count) return request();
-  if (!counted.has(slug)) counted.set(slug, request());
+function countView(slug: string) {
+  if (!counted.has(slug)) {
+    counted.set(
+      slug,
+      fetch(`/api/views/${encodeURIComponent(slug)}`, { method: "POST" })
+        .then((r) => r.json() as Promise<{ views: number | null }>)
+        .then((body) => body.views)
+        .catch(() => null),
+    );
+  }
   return counted.get(slug)!;
 }
 
-// The view count for a post. With `count`, opening the page adds a view.
-export default function Views({ slug, count = false }: { slug: string; count?: boolean }) {
+// The view count for a post. Opening the page adds a view.
+export default function Views({ slug }: { slug: string }) {
   const [views, setViews] = useState<number | null | undefined>(undefined);
 
   useEffect(() => {
     let live = true;
-    load(slug, count).then((v) => live && setViews(v));
+    countView(slug).then((v) => live && setViews(v));
     return () => {
       live = false;
     };
-  }, [slug, count]);
+  }, [slug]);
 
   // Redis is down or not configured: leave the count out rather than show a wrong one.
   if (views === null) return null;

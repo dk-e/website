@@ -988,3 +988,203 @@ html {
   52%, 68% { transform: translateX(277px); }
   95%, 100% { transform: translateX(470px); }
 }
+
+/* ---- The blog as a tram line (blog-line.tsx, toc.tsx) ---- */
+
+.blog-line {
+  --track: 2px;
+  --dot-y: 2.125rem;
+  > li { position: relative; padding-left: 2.75rem; }
+  > li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(.875rem - var(--track) / 2);
+    width: var(--track);
+    background: var(--color-zinc-700);
+  }
+  > .line-stop:last-child::before { bottom: auto; height: var(--dot-y); }
+  > .line-stop:first-child::before { top: var(--dot-y); }
+  > .line-gap { padding-block: .375rem; font-size: .75rem; color: var(--color-zinc-600); }
+}
+.line-dot {
+  position: absolute;
+  top: var(--dot-y);
+  left: .875rem;
+  width: .75rem;
+  height: .75rem;
+  border: 2px solid var(--color-zinc-500);
+  border-radius: 50%;
+  background: var(--color-zinc-950);
+  translate: -50% -50%;
+}
+.line-stop > a {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 8.25rem;
+  padding-block: 1.25rem;
+  outline: none;
+  /* keeps the title level with its stop, however tall the picture is */
+  > :not(.line-dot) { align-self: flex-start; }
+}
+.line-scene { display: block; width: 10rem; flex: none; opacity: .45; filter: saturate(.35); transition: opacity 300ms ease, filter 300ms ease; }
+[data-active] .line-scene { opacity: 1; filter: none; }
+.line-tram, .toc-tram { position: absolute; z-index: 1; top: 0; pointer-events: none; }
+.line-tram { left: .875rem; margin: -.875rem 0 0 -.6875rem; opacity: 0; }
+.line-tram[data-running] { opacity: 1; }
+@media (max-width: 480px) {
+  .line-scene { width: 6.5rem; }
+  .line-stop > a { gap: .875rem; min-height: 0; }
+}
+
+.toc-line {
+  font-size: .875rem;
+  > li { position: relative; padding: 0 0 .75rem 1.625rem; }
+  > li::before {
+    content: "";
+    position: absolute;
+    inset: .625rem auto -.625rem .5rem;
+    width: 2px;
+    background: var(--color-zinc-800);
+  }
+  > li:last-child::before { display: none; }
+  > li::after {
+    content: "";
+    position: absolute;
+    top: .625rem;
+    left: calc(.5rem + 1px);
+    width: .5rem;
+    height: .5rem;
+    border: 2px solid var(--color-zinc-600);
+    border-radius: 50%;
+    background: var(--color-zinc-950);
+    translate: -50% -50%;
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+  > [data-passed]::after { border-color: var(--color-accent); background: var(--color-accent); }
+  a { display: block; line-height: 1.25rem; color: var(--color-zinc-500); transition: color 150ms ease; }
+  a:hover { color: var(--color-zinc-200); }
+  a[aria-current] { color: var(--color-accent); }
+}
+.toc-tram { left: calc(.5rem + 1px); margin: -.0625rem 0 0 -.5625rem; }
+
+/* Each post's little film (post-scene.tsx). Like Mugshot's, it rests on its last frame. */
+.post-scene { display: block; width: 100%; border-radius: .6rem; }
+.scene-mono { font-family: var(--font-mono); }
+.server-fan { transform-box: fill-box; transform-origin: center; }
+.server-packet { offset-path: path("M118 44C106 4 52 4 41 22"); offset-rotate: 0deg; opacity: 0; }
+.server-bar { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .line-tram[data-running] {
+    transition: translate 650ms cubic-bezier(.5, 0, .15, 1);
+    animation: tram-arrive 700ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .toc-tram { transition: translate 180ms ease-out; }
+
+  .post-scene[data-playing] {
+    .server-fan { animation: server-fan 5s cubic-bezier(.3, 0, .5, 1); }
+    .server-led { animation: server-led 5s steps(1); }
+    .server-packet { animation: server-packet 5s ease-in-out; }
+    .server-bar { animation: server-bar 5s ease-in-out; }
+    .mac-key { animation: mac-press 4s ease-out; }
+    .mac-key-t { animation-name: mac-press-t; }
+    .mac-terminal { animation: mac-terminal 4s cubic-bezier(.2, .9, .3, 1.2); transform-box: fill-box; transform-origin: center; }
+    .hello-typed { animation: hello-typed 4s linear; }
+    .hello-output { animation: hello-output 4s steps(1); }
+  }
+  :is(a, div):hover > .post-scene[data-playing] *,
+  a:hover .post-scene[data-playing] * { animation-iteration-count: infinite; }
+}
+@keyframes tram-arrive { from { opacity: 0; transform: translateY(-3rem); } }
+@keyframes server-fan { to { rotate: 1440deg; } }
+@keyframes server-led { 10%, 22%, 30%, 45%, 52%, 64% { opacity: .2; } 16%, 26%, 38%, 48%, 58%, 70% { opacity: 1; } }
+@keyframes server-packet {
+  0%, 8% { offset-distance: 0%; opacity: 0; }
+  14% { opacity: 1; }
+  48% { opacity: 1; }
+  54%, 100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes server-bar { 0%, 12% { stroke-dashoffset: 1; } 78%, 100% { stroke-dashoffset: 0; } }
+@keyframes mac-press { 0%, 12%, 50%, 100% { translate: 0; } 17%, 44% { translate: 0 2px; } }
+@keyframes mac-press-t { 0%, 25%, 42%, 100% { translate: 0; } 30%, 36% { translate: 0 2px; } }
+@keyframes mac-terminal { 0%, 30% { opacity: 0; scale: .8; } 42%, 100% { opacity: 1; scale: 1; } }
+@keyframes hello-typed { 0%, 10% { clip-path: inset(0 100% 0 0); } 55%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes hello-output { 0% { opacity: 0; } 65%, 100% { opacity: 1; } }
+
+/* A post's picture travels from the line to the top of the post, and back. */
+::view-transition-group(.scene-morph) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.scene-morph) { animation-duration: 0s; }
+}
+
+/* The hyper key to play with, in the macos post (hyper-key.tsx) */
+.hyper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: center;
+  margin: 1.75em 0;
+  padding: 1rem;
+  border: 1px solid var(--color-zinc-800);
+  border-radius: .75rem;
+  background: var(--color-zinc-900);
+}
+.hyper-screen {
+  position: relative;
+  min-height: 7rem;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: .5rem;
+  font: 500 .8125rem/1.6 var(--font-mono);
+  white-space: pre;
+  color: var(--color-zinc-300);
+  background: var(--color-zinc-950);
+}
+.hyper-cursor { display: inline-block; width: 2px; height: 1.2em; margin-inline: -1px; vertical-align: text-bottom; background: var(--color-accent); }
+.hyper-terminal {
+  position: absolute;
+  inset: 45% .5rem .5rem 45%;
+  padding: .375rem .625rem;
+  border: 1px solid var(--color-zinc-700);
+  border-radius: .375rem;
+  color: var(--color-accent);
+  background: #11111b;
+}
+.hyper-keys {
+  display: grid;
+  gap: .375rem;
+  > div { display: flex; justify-content: flex-end; gap: .375rem; }
+  > div:first-child > :first-child { margin-right: auto; }
+}
+.hyper-cap {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-zinc-700);
+  border-radius: .5rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-zinc-200);
+  background: var(--color-zinc-800);
+  box-shadow: 0 3px 0 #000;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: translate 80ms ease, box-shadow 80ms ease, border-color 150ms ease;
+  &:hover { border-color: var(--color-zinc-500); }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  &:active, &[aria-pressed="true"] { translate: 0 2px; box-shadow: 0 1px 0 #000; }
+  &[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-zinc-950); background: var(--color-accent); }
+}
+.hyper-caps { width: 5rem; }
+.hyper-hint { font-size: .625rem; font-weight: 500; opacity: .6; }
+.hyper-cap:not(.hyper-caps) .hyper-hint { display: none; }
+[data-hyper] .hyper-cap:not(.hyper-caps) .hyper-hint { display: block; color: var(--color-accent); opacity: 1; }
+@media (max-width: 40rem) {
+  .hyper { grid-template-columns: minmax(0, 1fr); }
+  .hyper-keys { justify-content: center; }
+}
