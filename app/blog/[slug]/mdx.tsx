@@ -6,6 +6,8 @@ import Link from "next/link";
 import remarkGfm from "remark-gfm";
 import { codeToHtml } from "shiki";
 import CopyButton from "../../../components/copy-button";
+import ExpandableCode from "../../../components/expandable-code";
+import HyperKey from "../../../components/hyper-key";
 import ZoomImage from "../../../components/zoom-image";
 import { plainText, slugify } from "../../../lib/blog";
 import rehypePost, { CALLOUTS, type CalloutKind } from "../../../lib/rehype";
@@ -15,6 +17,9 @@ function Anchor({ href = "", ...props }: ComponentProps<"a">) {
   if (href.startsWith("#")) return <a href={href} className="link-underline" {...props} />;
   return <a href={href} target="_blank" rel="noopener noreferrer" className="link-underline" {...props} />;
 }
+
+// Code blocks longer than this start folded.
+const FOLD_LINES = 25;
 
 type CodeProps = { className?: string; children?: ReactNode; "data-title"?: string };
 
@@ -35,6 +40,9 @@ async function Pre({ children, ...props }: ComponentProps<"pre">) {
     codeToHtml(source, { lang: "text", themes }),
   );
 
+  const highlighted = <div dangerouslySetInnerHTML={{ __html: html }} />;
+  const lines = source.split("\n").length;
+
   return (
     <figure className="code-block">
       <figcaption>
@@ -43,7 +51,7 @@ async function Pre({ children, ...props }: ComponentProps<"pre">) {
         </span>
         <CopyButton code={source} />
       </figcaption>
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+      {lines > FOLD_LINES ? <ExpandableCode lines={lines}>{highlighted}</ExpandableCode> : highlighted}
     </figure>
   );
 }
@@ -104,6 +112,7 @@ const components = {
   pre: Pre,
   blockquote: Blockquote,
   Callout,
+  HyperKey,
   h1: heading(1),
   h2: heading(2),
   h3: heading(3),
