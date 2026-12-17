@@ -56,18 +56,6 @@ async function githubFetch<T>(path: string): Promise<T> {
   return (await githubRequest(path)).json() as Promise<T>;
 }
 
-/** Every public, non-fork repository, most recently pushed first. */
-export async function getAllRepositories() {
-  const repositories: Repository[] = [];
-  for (let page = 1; ; page++) {
-    const batch = await githubFetch<Repository[]>(
-      `/users/${githubUsername}/repos?sort=pushed&direction=desc&per_page=100&page=${page}`,
-    );
-    repositories.push(...batch.filter((repo) => !repo.fork && !hidden.has(repo.name)));
-    if (batch.length < 100) return repositories;
-  }
-}
-
 /** One of my own repositories, or null if there's no such (non-fork) repository. */
 export async function getRepository(name: string) {
   try {

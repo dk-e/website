@@ -1,116 +1,93 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { Suspense } from "react";
-import { Star } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import BackLink from "../../components/back-link";
 import { Contributions, ContributionsPlaceholder } from "../../components/contributions";
-import { LanguageDot } from "../../components/language";
-import { getAllRepositories, githubUsername, type Repository } from "../../lib/github";
+import { githubUsername } from "../../lib/github";
+import Mugshot from "./mugshot";
+import { Loft, Paperline, Presence } from "./demos";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Things I've built, straight from GitHub.",
+  description: "A few things I’ve built, with interactive demos.",
 };
 
-// GitHub data is cached for an hour; rebuild the page on the same beat.
 export const revalidate = 3600;
 
-const formatMonth = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+const github = `https://github.com/${githubUsername}`;
+const projects = [
+  {
+    name: "Mugshot",
+    icon: "mugshot.svg",
+    description: "Freeze your Mac’s screen and capture just the bit you need.",
+    href: "https://trymugshot.vercel.app",
+    link: "Visit Mugshot",
+    Demo: Mugshot,
+  },
+  {
+    name: "Paperline",
+    icon: "paperline.png",
+    description: "Read and annotate PDFs in Chrome, all on your device.",
+    href: `${github}/paperline`,
+    link: "View on GitHub",
+    Demo: Paperline,
+  },
+  {
+    name: "Loft",
+    icon: "loft.png",
+    description: "Send files to Cloudflare R2 from your Mac menu bar.",
+    href: "https://loft-drive.vercel.app",
+    link: "Visit Loft",
+    Demo: Loft,
+  },
+  {
+    name: "Presence",
+    icon: "presence.png",
+    description: "Let visitors to this site see when I’m at my Mac.",
+    href: `${github}/presence`,
+    link: "View on GitHub",
+    Demo: Presence,
+  },
+];
 
-function ProjectRow({ repo }: { repo: Repository }) {
+export default function ProjectsPage() {
   return (
-    <li>
-      <Link href={`/projects/${encodeURIComponent(repo.name)}`} className="index-row group block! py-2.5!">
-        <span className="flex items-baseline gap-[.65rem]">
-          <span className="index-title">{repo.name}</span>
-          <span className="index-leader" aria-hidden="true" />
-          <span className="flex shrink-0 items-center gap-3 text-xs tabular-nums text-zinc-500">
-            {repo.stargazers_count > 0 && (
-              <span className="inline-flex items-center gap-1" aria-label={`${repo.stargazers_count} stars`}>
-                <Star aria-hidden="true" className="size-3" />
-                {repo.stargazers_count}
-              </span>
-            )}
-            {repo.language && (
-              <span className="inline-flex items-center gap-1.5 max-[480px]:hidden">
-                <LanguageDot language={repo.language} />
-                {repo.language}
-              </span>
-            )}
-            <time dateTime={repo.pushed_at}>{formatMonth(repo.pushed_at)}</time>
-          </span>
-        </span>
-        {repo.description && (
-          <span className="mt-0.5 block text-sm text-pretty text-(--muted)">
-            {repo.description.replace(/\.$/, "")}
-          </span>
-        )}
-      </Link>
-    </li>
-  );
-}
-
-export default async function ProjectsPage() {
-  let repositories: Repository[] | null = null;
-  try {
-    repositories = await getAllRepositories();
-  } catch (error) {
-    console.error("Could not load GitHub repositories:", error);
-  }
-
-  const active = repositories?.filter((repo) => !repo.archived) ?? [];
-  const archived = repositories?.filter((repo) => repo.archived) ?? [];
-  const years = Map.groupBy(active, (repo) => new Date(repo.pushed_at).getFullYear());
-
-  return (
-    <div className="space-y-10 [--muted:var(--color-zinc-500)] [--rule:color-mix(in_srgb,currentColor_24%,transparent)] dark:[--muted:var(--color-zinc-400)]">
-      <section className="space-y-4">
+    <div className="space-y-9">
+      <header className="space-y-4">
         <BackLink href="/" />
         <h1 className="page-title">Projects</h1>
-        <p className="text-sm leading-relaxed text-(--muted)">
-          Everything I’ve made public on{" "}
-          <a href={`https://github.com/${githubUsername}`} target="_blank" rel="noopener noreferrer" className="link-underline">
-            GitHub
-          </a>
-          , most recently worked on first.
-        </p>
-      </section>
-
+      </header>
       <section aria-label="Contributions">
         <Suspense fallback={<ContributionsPlaceholder />}>
           <Contributions />
         </Suspense>
       </section>
-
-      {repositories === null ? (
-        <p className="text-sm text-zinc-500">
-          Projects are temporarily unavailable. You can still browse them on{" "}
-          <a href={`https://github.com/${githubUsername}?tab=repositories`} target="_blank" rel="noopener noreferrer" className="link-underline">
-            GitHub
-          </a>
-          .
-        </p>
-      ) : (
-        <div className="space-y-7">
-          {[...years].map(([year, repos]) => (
-            <section key={year} aria-label={String(year)} className="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline max-[480px]:grid-cols-1 max-[480px]:gap-1">
-              <h2 className="text-sm font-medium tabular-nums tracking-[0.04em] text-zinc-500">{year}</h2>
-              <ul>
-                {repos.map((repo) => <ProjectRow key={repo.name} repo={repo} />)}
-              </ul>
-            </section>
-          ))}
-          {archived.length > 0 && (
-            <section aria-label="Archived" className="space-y-1 pt-3">
-              <h2 className="text-sm font-medium tracking-[0.04em] text-zinc-500">Archived</h2>
-              <ul className="pl-16 opacity-70 max-[480px]:pl-0">
-                {archived.map((repo) => <ProjectRow key={repo.name} repo={repo} />)}
-              </ul>
-            </section>
-          )}
-        </div>
-      )}
+      <section aria-labelledby="selected">
+        <h2 id="selected" className="section-kicker mb-2">Selected projects</h2>
+        {projects.map(({ name, icon, description, href, link, Demo }, index) => (
+          <details key={name} name="projects" open={index === 0} className="group border-b border-zinc-800">
+            <summary className="flex cursor-pointer list-none items-center gap-3 py-4 pr-1 sm:gap-4 [&::-webkit-details-marker]:hidden">
+              <Image src={`/projects/${icon}`} alt="" width={40} height={40} unoptimized
+                className="shrink-0 motion-safe:transition-transform motion-safe:group-has-[summary:hover]:-rotate-6" />
+              <span className="flex-1">
+                <span className="block font-semibold">{name}</span>
+                <span className="block text-sm text-pretty text-zinc-400">{description}</span>
+              </span>
+              <Plus aria-hidden className="size-4 text-zinc-400 group-open:rotate-45 group-open:text-accent motion-safe:transition-transform" />
+            </summary>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
+              <Demo />
+              <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-2 text-sm text-accent hover:underline">
+                {link} <ArrowUpRight aria-hidden className="size-4" />
+              </a>
+            </div>
+          </details>
+        ))}
+        <a className="more-link mt-6" href={`${github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+          More on GitHub <ArrowUpRight aria-hidden className="size-4" />
+        </a>
+      </section>
     </div>
   );
 }
