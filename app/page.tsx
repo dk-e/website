@@ -21,8 +21,8 @@ export default async function Home() {
   return (
     <div className="relative isolate mx-auto w-full max-w-[37rem] [&+footer]:mx-auto [&+footer]:w-full [&+footer]:max-w-[37rem] [&+footer]:pt-12">
       <ManchesterSky />
-      <header className="home-reveal mt-6 flex items-center justify-between gap-5 sm:mt-9">
-        <h1 className="shrink-0 text-[1.375rem] font-semibold tracking-tight">
+      <header className="home-reveal mt-6 sm:mt-9">
+        <h1 className="text-[1.375rem] font-semibold tracking-tight">
           {/* hover, focus or tap and "Dan" spells itself out as "Daniel" */}
           <span className="group/name cursor-default outline-none" tabIndex={0} aria-label="Dan Keenan">
             Dan
@@ -39,15 +39,16 @@ export default async function Home() {
             Keenan
           </span>
         </h1>
-        <Presence />
       </header>
 
-      <div className="home-reveal mt-3 space-y-2 leading-[1.65] text-zinc-300 [--home-delay:80ms]">
-        <p className="text-balance">I’m a {age}-year-old cyber security student &amp; developer based in <Manchester />.</p>
-        <p>
+      <div className="home-reveal mt-3 leading-relaxed text-zinc-300 sm:leading-[1.65] [--home-delay:80ms]">
+        <p className="max-sm:text-pretty">
+          <span className="sm:mb-2 sm:block sm:text-balance">
+            I’m a {age}-year-old cyber security student &amp; developer based in <Manchester />.
+          </span>{" "}
           I’m usually building something.{" "}
-          <span className="inline-block">
-            Some of it makes it{" "}
+          <span className="sm:inline-block">
+            Some of it makes&nbsp;it&nbsp;
             <Link
               href="/projects"
               aria-label="online projects"
@@ -57,7 +58,10 @@ export default async function Home() {
             </Link>.
           </span>
         </p>
-        <Music />
+        <div className="mt-5 grid gap-1.5 leading-5 motion-safe:[&_p]:animate-[home-fade_240ms_ease-out]">
+          <Presence />
+          <Music />
+        </div>
       </div>
 
       <section className="mt-10 sm:mt-12">
