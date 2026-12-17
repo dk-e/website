@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
-import { Karla } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import Footer from "../components/footer";
 import Snowfall from "../components/snowfall";
 import "./globals.css";
 
-// Karla, as on phin.jp: one variable font for everything; code uses the system mono.
-const sans = Karla({
+// One variable font for everything; code uses the system mono.
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-karla",
+  variable: "--font-schibsted",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 // Dark only: tints the browser's own toolbars to match.
-export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
 export default function RootLayout({
   children,
@@ -35,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
+      className={`dark ${sans.variable} bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-100`}
     >
       {/* 8.5rem = mt-10 + mb-24 */}
       <body className="mx-4 mb-24 mt-10 flex min-h-[calc(100dvh-8.5rem)] max-w-3xl flex-col antialiased lg:mx-auto">

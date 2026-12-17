@@ -2,7 +2,6 @@ import type React from "react";
 import Link from "next/link";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
-import Building from "../components/building";
 import Manchester from "../components/manchester";
 import ManchesterSky from "../components/sky/manchester-sky";
 import Music from "../components/music";
@@ -20,7 +19,7 @@ export default async function Home() {
   const posts = (await getBlogPosts()).slice(0, 4);
 
   return (
-    <div className="relative isolate [--muted:#54544e] [--rule:color-mix(in_srgb,currentColor_24%,transparent)] dark:[--muted:var(--color-zinc-400)] [&>section+section]:mt-[clamp(2.25rem,5vw,3.6rem)] [&>section+section]:scroll-mt-6">
+    <div className="relative isolate [&+footer]:pt-9 [--muted:#54544e] [--rule:color-mix(in_srgb,currentColor_24%,transparent)] dark:[--muted:var(--color-zinc-400)] [&>section+section]:mt-[clamp(2.25rem,5vw,3.6rem)] [&>section+section]:scroll-mt-6">
       <ManchesterSky>
         <h1 className="page-title home-reveal">
           {/* hover, focus or tap and "Dan" spells itself out as "Daniel" */}
@@ -56,9 +55,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <Building />
       <section className="space-y-3 [--home-delay:270ms]">
-        <h2 className="section-kicker home-reveal">Blog</h2>
+        <h2 className="section-title home-reveal">Blog</h2>
 
         <div>
           {posts.map((post, i) => (

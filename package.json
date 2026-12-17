@@ -19,6 +19,7 @@
     "remark-gfm": "^4.0.1",
     "shiki": "^4.6.1",
     "swr": "^2.5.1",
+    "topojson-client": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -27,9 +28,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-server": "^3.0.4",
+    "@types/topojson-simplify": "^3.0.3",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4.3.5",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

@@ -119,14 +119,13 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
       <div
         ref={bannerRef}
         aria-hidden="true"
-        className="w-screen dark:w-[min(100vw,calc(var(--sky-h)*4.5))] pointer-events-none shadow-[inset_0_-1px_0_#0000001a] transition-opacity duration-700 ease-out motion-reduce:transition-none dark:opacity-70 dark:shadow-none dark:mask-b-from-62% dark:mask-b-to-90% dark:group-data-open/sky:opacity-100 dark:group-data-vivid/sky:opacity-100 dark:min-[135rem]:mask-x-from-90% absolute left-1/2 top-[-4rem] h-(--sky-h) -translate-x-1/2 overflow-hidden"
+        className="w-screen dark:w-[min(100vw,calc(var(--sky-h)*4.5))] pointer-events-none shadow-[inset_0_-1px_0_#0000001a] transition-opacity duration-700 ease-out motion-reduce:transition-none dark:opacity-70 dark:shadow-none dark:mask-b-from-88% dark:mask-b-to-100% dark:group-data-open/sky:opacity-100 dark:group-data-vivid/sky:opacity-100 dark:min-[135rem]:mask-x-from-90% absolute left-1/2 top-[-4rem] h-(--sky-h) -translate-x-1/2 overflow-hidden"
       >
         <div className="absolute inset-0" style={{ background: fallback }} />
         <canvas
           ref={canvasRef}
           className={`relative block size-full transition-opacity duration-1000 ease-out motion-reduce:transition-none ${ready ? "opacity-100" : "opacity-0"}`}
         />
-        <div className="absolute -inset-1/2 bg-[url(/grain.svg)] bg-size-[160px] bg-position-[0_0] opacity-20 mix-blend-screen motion-safe:animate-[sky-grain_1s_steps(5)_infinite]" />
       </div>
 
       {/* the page's header, over the top of the sky */}
@@ -134,7 +133,7 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
 
       {/* holds the page's place under the sky: below its edge in light mode,
           where it fades out in dark */}
-      <div className="h-[calc(var(--sky-h)-1.5rem)] dark:h-[calc(var(--sky-h)*0.86-4rem)]" />
+      <div className="h-[calc(var(--sky-h)-1.5rem)] dark:h-[calc(var(--sky-h)-2.5rem)]" />
 
       <div className="w-screen dark:w-[min(100vw,calc(var(--sky-h)*4.5))] pointer-events-none absolute left-1/2 top-[-4rem] z-10 -translate-x-1/2">
         <div ref={dialRef} data-dial className="absolute left-3 top-3">

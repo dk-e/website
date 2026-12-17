@@ -1,10 +1,8 @@
-import { travelLandmarks } from "./landmarks";
 import { countries, countryByCode, currentVisitDate, isUpcoming, travelStats } from "./model";
 import type { Visit } from "./model";
 
 /** Matches HOME_AS in app/api/location/route.ts. */
 export const HOME = { code: "GB", city: "Leeds", country: "United Kingdom" };
-export const CONTINENT_TOTAL = 7;
 const STALE_AFTER_MS = 12 * 60 * 60_000;
 
 function normalize(text: string) {
@@ -15,12 +13,6 @@ function normalize(text: string) {
     .replace(/\s+/g, " ")
     .toLowerCase()
     .trim();
-}
-
-function hash(text: string) {
-  let value = 2166136261;
-  for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
-  return value >>> 0;
 }
 
 // OpenStreetMap names that differ from data/travel-countries.json.
@@ -98,7 +90,7 @@ export function liveStatus(
 }
 
 export function passportSummary(allVisits: Visit[], latestCountry = "", today = currentVisitDate()) {
-  const { visited, continents, latest } = travelStats(allVisits, latestCountry, today);
+  const { visited, latest } = travelStats(allVisits, latestCountry, today);
   const visits = allVisits.filter((visit) => !isUpcoming(visit, today));
   /** Planned trips, soonest first. */
   const upcoming = allVisits
@@ -124,87 +116,27 @@ export function passportSummary(allVisits: Visit[], latestCountry = "", today = 
     .map(([continent, codes]) => ({ continent, codes }))
     .sort((a, b) => b.codes.length - a.codes.length || a.continent.localeCompare(b.continent));
 
-  return { visited, continents, latest, recent, groups, upcoming, lastVisit: (code: string) => last.get(code) ?? "" };
+  return { visited, latest, recent, groups, upcoming, lastVisit: (code: string) => last.get(code) ?? "" };
 }
 
 export type PassportSummary = ReturnType<typeof passportSummary>;
 
-const SHAPES = ["oval", "ring", "arrived", "arch", "double", "block", "seal"] as const;
-const INKS = 6;
-
-export type Stamp = {
+export type Trip = {
+  id: string;
   code: string;
   name: string;
-  detail: string;
+  /** YYYY-MM-DD, or "" when not recorded. */
   date: string;
-  shape: (typeof SHAPES)[number];
-  ink: number;
-  tilt: number;
-  live?: Live;
-  home?: boolean;
-  /** A planned trip: drawn faint and dotted until its date arrives. */
-  upcoming?: string;
-  /** The visit's date as YYYY-MM-DD, or "" when not recorded. */
-  visited: string;
+  planned: boolean;
 };
 
-const stampFormat = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "2-digit", timeZone });
-const visitFormat = stampFormat("UTC");
-const liveFormat = stampFormat("Europe/London");
-
-function stampDate(date: string) {
-  return date ? visitFormat.format(new Date(`${date}T00:00:00Z`)).toUpperCase() : "";
-}
-
-export function stampFor(code: string, date: string): Stamp {
-  const seed = hash(code);
-  const stamp: Stamp = {
-    code,
-    name: countryByCode.get(code)?.name ?? code,
-    detail: travelLandmarks[code]?.title ?? "",
-    date: stampDate(date),
-    shape: SHAPES[seed % SHAPES.length]!,
-    ink: (seed >>> 4) % INKS,
-    tilt: ((seed >>> 8) % 17) - 8,
-    visited: date,
-  };
-  return code === HOME.code ? { ...stamp, detail: HOME.city, tilt: 3, home: true } : stamp;
-}
-
-function liveStamp(live: Live & { code: string }): Stamp {
-  return {
-    ...stampFor(live.code, ""),
-    detail: live.city,
-    date: liveFormat.format(new Date(live.at)).toUpperCase(),
-    tilt: -6,
-    live,
-  };
-}
-
-function upcomingStamp(visit: Visit): Stamp {
-  const base = stampFor(visit.country, visit.date);
-  return {
-    ...base,
-    detail: visit.city || (base.home ? base.detail : ""),
-    tilt: -2,
-    home: false,
-    upcoming: visit.id,
-  };
-}
-
-/**
- * Stamps in the order they ride the travel ribbon: a live location away from home
- * first, then every visited country, most recent first, then planned trips as faint
- * "upcoming" stamps, soonest first.
- */
-export function ribbonStamps(summary: PassportSummary, live: Live | null): Stamp[] {
-  const stamps = summary.recent.map((code) => stampFor(code, summary.lastVisit(code)));
-  if (live?.code && live.status !== "home") stamps.unshift(liveStamp({ ...live, code: live.code }));
-  return [...stamps, ...summary.upcoming.map(upcomingStamp)];
-}
-
-/** A stable key for a stamp, unique within ribbonStamps(). */
-export function stampKey(stamp: Stamp) {
-  return stamp.upcoming ? `upcoming-${stamp.upcoming}` : `${stamp.code}${stamp.live ? "-live" : ""}`;
+/** Planned trips, then each visited country by its last visit: newest first throughout. */
+export function tripList({ recent, upcoming, lastVisit }: PassportSummary): Trip[] {
+  const name = (code: string) => countryByCode.get(code)?.name ?? code;
+  return [
+    ...upcoming
+      .map(({ id, country, date }) => ({ id, code: country, name: name(country), date, planned: true }))
+      .reverse(),
+    ...recent.map((code) => ({ id: code, code, name: name(code), date: lastVisit(code), planned: false })),
+  ];
 }
