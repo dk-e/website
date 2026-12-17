@@ -86,7 +86,7 @@ function area(ring: Position[]) {
   return Math.abs(sum / 2);
 }
 
-function mainland(polygons: Polygon[]) {
+export function mainland(polygons: Polygon[]) {
   const ring = polygons.map((polygon) => polygon[0]!).sort((a, b) => area(b) - area(a))[0]!;
   let [sum, x, y] = [0, 0, 0];
   let previous = ring.at(-1)!;
@@ -135,7 +135,7 @@ export function contains({ west, north, scale, width, height, data }: Mask, lon:
 }
 
 /** Everything the globe draws, for these countries: their lights, borders and land. */
-export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }[], home: [lon: number, lat: number]) {
+export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }[]) {
   // Seeded, so the same lights come on every visit.
   let seed = 53479;
   const random = () => {
@@ -238,7 +238,6 @@ export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }
         }
     countries.push({ code, planned, mask, ...mainland(polygons), outline: [start, outlines.length / 3 - start] });
   }
-  lights.push(...vector(...home), 3.1, 1, 0, -1, 0);
 
   return {
     countries,

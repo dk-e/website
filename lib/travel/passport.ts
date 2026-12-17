@@ -1,8 +1,6 @@
 import { countries, countryByCode, currentVisitDate, isUpcoming, travelStats } from "./model";
 import type { Visit } from "./model";
 
-/** Matches HOME_AS in app/api/location/route.ts. */
-export const HOME = { code: "GB", city: "Leeds", country: "United Kingdom" };
 const STALE_AFTER_MS = 12 * 60 * 60_000;
 
 function normalize(text: string) {
@@ -59,34 +57,9 @@ export function countryCodeFromName(name: string | null | undefined) {
 
 export type LivePlace = { city: string | null; country: string | null; at: number };
 
-export type Live = {
-  city: string;
-  country: string;
-  code?: string | undefined;
-  at: number;
-  stale: boolean;
-  /** new: a country not in the visits yet. */
-  status: "home" | "visited" | "new" | "unknown";
-};
-
-export function liveStatus(
-  place: LivePlace | null | undefined,
-  visited: ReadonlySet<string>,
-  now = Date.now(),
-): Live | null {
-  const city = place?.city?.trim();
-  const country = place?.country?.trim();
-  if (!place || !city || !country) return null;
-  const code = countryCodeFromName(country);
-  const home = code === HOME.code && normalize(city) === normalize(HOME.city);
-  return {
-    city,
-    country,
-    code,
-    at: place.at,
-    stale: now - place.at > STALE_AFTER_MS,
-    status: home ? "home" : !code ? "unknown" : visited.has(code) ? "visited" : "new",
-  };
+export function liveCountry(place: LivePlace | null | undefined, now = Date.now()) {
+  if (!place || now - place.at > STALE_AFTER_MS) return;
+  return countryCodeFromName(place.country);
 }
 
 export function passportSummary(allVisits: Visit[], latestCountry = "", today = currentVisitDate()) {

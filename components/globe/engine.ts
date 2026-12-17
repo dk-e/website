@@ -1,5 +1,5 @@
 import { createLandmark, type Landmark } from "./landmark";
-import { contains, loadMap, prepare, type GlobeCountry, type Vector } from "./map";
+import { contains, loadMap, mainland, prepare, type GlobeCountry, type Vector } from "./map";
 import {
   LIGHTS_FRAGMENT,
   lightsVertex,
@@ -15,7 +15,7 @@ const STRIDE = 8;
 /** Facing Europe, turned a little east so the Gulf is in view too. */
 const REST_LON = 10;
 /** Degrees either way the globe sways while left alone. */
-const SWAY = 13;
+const SWAY = 4;
 /** How long it stays where it was dragged to before drifting home. */
 const RETURN_AFTER_MS = 5500;
 /** Where a landmark stands, as a share of the globe's height from the top. */
@@ -25,7 +25,6 @@ export type GlobeTrip = { code: string; name: string; planned: boolean };
 
 type Options = {
   trips: GlobeTrip[];
-  home: [lon: number, lat: number];
   onSelect: (code: string | null) => void;
   onReady: () => void;
   onFail: () => void;
@@ -89,7 +88,7 @@ function layer(className: string) {
  * The earth at night, its horizon across the page: lights where I've been. Drag to turn
  * it; pick a country and the globe rolls round until its landmark can stand on the horizon.
  */
-export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, onFail }: Options) {
+export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail }: Options) {
   const canvas = document.createElement("canvas");
   canvas.className =
     "absolute inset-0 size-full cursor-grab touch-pan-y select-none [-webkit-tap-highlight-color:transparent] data-held:cursor-grabbing data-over:cursor-pointer";
@@ -103,7 +102,20 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
   well.className = "globe-well";
   well.append(shaft);
   plinth.append(well);
-  root.prepend(canvas, plinth, tip);
+  const marker = layer("pointer-events-none absolute left-0 top-0 size-2 -translate-1/2 rounded-full bg-emerald-400 ring-2 ring-black/70 motion-safe:after:absolute motion-safe:after:inset-0 motion-safe:after:animate-[live-ring_1.8s_ease-out_infinite] motion-safe:after:rounded-full motion-safe:after:bg-inherit");
+  marker.hidden = true;
+  root.prepend(canvas, plinth, marker, tip);
+  let locationCode: string | undefined;
+  let locationPoint: Vector | undefined;
+  let geography: Awaited<ReturnType<typeof loadMap>> | undefined;
+
+  function locate(code: string | undefined) {
+    locationCode = code;
+    const polygons = code && geography?.countries.get(code);
+    locationPoint = polygons ? mainland(polygons).centre : undefined;
+    marker.hidden = true;
+    wake();
+  }
 
   const context = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -141,9 +153,9 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
 
   const small = () => width < 640;
   const restApex = () => (small() ? 34 : 26);
-  const restRadius = () => Math.max(410, Math.min(width * 0.49, 670));
+  const restRadius = () => height * (small() ? 0.94 : 0.87);
   const radius = () => restRadius() * Math.exp(view.zoom);
-  const rest = () => ({ lon: REST_LON, lat: small() ? 5 : 2, zoom: 0, apex: restApex() });
+  const rest = () => ({ lon: REST_LON, lat: small() ? 11 : 15, zoom: 0, apex: restApex() });
   const country = (code: string | null) => scene?.countries.find((entry) => entry.code === code);
 
   function turn([x, y, z]: Vector): Vector {
@@ -173,7 +185,7 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
   function aim({ centre: [x, y, z], reach }: GlobeCountry) {
     const base = restRadius();
     const wanted = (small() ? 92 : 170) / Math.sin(Math.min(60, reach) * RAD);
-    const r = Math.max(base * 0.92, Math.min(base * 1.9, wanted));
+    const r = Math.max(base * 0.92, Math.min(base * 1.55, wanted));
     const ground = height * GROUND;
     const apex = ground - (small() ? 74 : 118);
     const lat = (Math.asin(y) - Math.asin((apex + r - ground) / r)) / RAD;
@@ -199,7 +211,7 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
   function setHover(code: string | null) {
     if (hover === code) return;
     hover = code;
-    if (code) tip.textContent = names.get(code) ?? code;
+    if (code) tip.textContent = (names.get(code) ?? code) + (code === locationCode ? " · Here now" : "");
     tip.toggleAttribute("data-on", !!code && code !== selected);
     canvas.toggleAttribute("data-over", !!code);
     wake();
@@ -215,7 +227,6 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
     const { lights, countries } = scene;
     for (let i = 0; i < lights.length; i += STRIDE) {
       const index = lights[i + 6]!;
-      if (index < 0) continue;
       const [px, py, depth] = project([lights[i]!, lights[i + 1]!, lights[i + 2]!]);
       const distance = (px - x) ** 2 + (py - y) ** 2;
       if (depth > 0.02 && distance < best) {
@@ -268,8 +279,13 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
       const now = performance.now();
       const elapsed = Math.max(0.004, (now - held.at) / 1000);
       const scale = 1 / radius() / RAD;
-      const lon = -dx * scale * 1.35;
-      const lat = dy * scale;
+      // Match the local speed of the surface, limiting acceleration near the limb.
+      const [px, py] = spot(event);
+      const point = unproject(px, py);
+      const latitude = (point?.[1] ?? view.lat) * RAD;
+      const offset = ((point?.[0] ?? view.lon) - view.lon) * RAD;
+      const lon = -dx * scale / Math.max(0.4, Math.cos(latitude) * Math.cos(offset));
+      const lat = dy * scale / Math.max(0.5, Math.cos(latitude - view.lat * RAD));
       view.lon += lon;
       view.lat += lat;
       speed.lon += (lon / elapsed - speed.lon) * 0.35;
@@ -313,7 +329,7 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
     const free = !!held || now < freeUntil;
     if (free) {
       if (!held) {
-        const drag = Math.exp(-dt / 0.95);
+        const drag = Math.exp(-dt / 0.36);
         view.lon += speed.lon * dt;
         view.lat += speed.lat * dt;
         speed.lon *= drag;
@@ -427,6 +443,11 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
     });
     if (build(dt)) busy = true;
     draw();
+    if (locationPoint) {
+      const [x, y, depth] = project(locationPoint);
+      marker.hidden = !!selected || depth < 0.1 || y > height * 0.88;
+      marker.style.transform = `translate(${x}px,${y}px)`;
+    }
     if (hover && hover !== selected) {
       const [x, y, depth] = project(country(hover)!.centre);
       tip.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
@@ -493,7 +514,9 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
   async function build3d(gl: WebGL2RenderingContext) {
     const map = await loadMap();
     if (signal.aborted) return;
-    const prepared = prepare(map, trips, home);
+    geography = map;
+    locate(locationCode);
+    const prepared = prepare(map, trips);
     programs = {
       sphere: createProgram(gl, SPHERE_VERTEX, SPHERE_FRAGMENT, new Float32Array([-1, -1, 3, -1, -1, 3]), [["q", 2]]),
       lights: createProgram(gl, lightsVertex(prepared.countries.length), LIGHTS_FRAGMENT, prepared.lights, [
@@ -541,6 +564,7 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
 
   return {
     select,
+    locate,
     stop() {
       abort.abort();
       cancelAnimationFrame(frame);
@@ -552,6 +576,7 @@ export function startGlobe(root: HTMLElement, { trips, home, onSelect, onReady, 
       canvas.remove();
       plinth.remove();
       tip.remove();
+      marker.remove();
     },
   };
 }

@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Globe2 } from "lucide-react";
 import { startGlobe } from "./engine";
 import { flag, formatVisitDate } from "../../lib/travel/model";
 import type { Trip } from "../../lib/travel/passport";
-
-/** Manchester, where the page says I'm based: the yellow light. */
-const HOME_POINT: [lon: number, lat: number] = [-2.245, 53.479];
 
 function when({ date, planned }: Trip) {
   if (!date) return "";
@@ -27,7 +24,7 @@ export function GlobeStage({ ref, children }: { ref?: React.Ref<HTMLDivElement>;
 }
 
 /** Everywhere I've been, as lights on the earth at night, with the whole list underneath. */
-export default function Globe({ trips, children }: { trips: Trip[]; children?: React.ReactNode }) {
+export default function Globe({ trips, live }: { trips: Trip[]; live: string | undefined }) {
   const stage = useRef<HTMLDivElement>(null);
   const globe = useRef<ReturnType<typeof startGlobe>>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -44,7 +41,7 @@ export default function Globe({ trips, children }: { trips: Trip[]; children?: R
   useEffect(() => {
     const started = startGlobe(stage.current!, {
       trips: JSON.parse(key),
-      home: HOME_POINT,
+
       onSelect: setSelected,
       onReady: () => setReady(true),
       onFail: () => setOpen(true),
@@ -58,9 +55,13 @@ export default function Globe({ trips, children }: { trips: Trip[]; children?: R
     };
   }, [key]);
 
+  useEffect(() => {
+    globe.current?.locate(live);
+  }, [key, live]);
+
   function show(code: string) {
     globe.current?.select(code === selected ? null : code);
-    stage.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    stage.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
   }
 
   return (
@@ -81,16 +82,16 @@ export default function Globe({ trips, children }: { trips: Trip[]; children?: R
         </GlobeStage>
       </div>
 
-      <div className="relative -mt-1 flex items-center justify-between gap-4 text-sm text-zinc-500">
-        {children}
+      <div className="relative -mt-2 flex justify-center">
         <button
           type="button"
           aria-expanded={open}
           aria-controls="travel-list"
           onClick={() => setOpen((was) => !was)}
-          className="more-link ml-auto shrink-0 cursor-pointer outline-none"
+          className="inline-flex cursor-pointer items-center gap-2 py-2 text-sm text-zinc-400 transition-colors hover:text-accent focus-visible:text-accent"
         >
-          {open ? "Hide list" : `View all ${visited} countries`}
+          <Globe2 aria-hidden="true" className="size-4" />
+          {visited} countries visited
           <ChevronDown aria-hidden="true" className={`size-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </button>
       </div>
@@ -109,6 +110,7 @@ export default function Globe({ trips, children }: { trips: Trip[]; children?: R
                 className={`min-w-0 transition-colors group-hover:text-accent group-focus-visible:text-accent group-aria-pressed:text-accent ${trip.planned ? "text-zinc-400" : ""}`}
               >
                 {trip.name}
+                {trip.code === live && <span className="ml-2 text-xs text-emerald-400">Here now</span>}
               </span>
               <span className="ml-auto shrink-0 text-xs tabular-nums text-zinc-500">
                 {trip.planned && "Planned, "}

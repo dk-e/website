@@ -51,11 +51,10 @@ export const lightsVertex = (countries: number) => `#version 300 es
 precision highp float;
 in vec3 p;in vec4 a;in float rank;uniform float T,Z,ON,K[${Math.max(1, countries)}];
 ${PROJECT}
-out vec4 c;out float s;flat out float home;
+out vec4 c;out float s;
 void main(){
   vec3 v=turn(p);vec2 px;gl_Position=clip(v,px);
-  home=step(a.w,-.5);
-  float lv=home>.5?1.:K[int(max(a.w,0.))];
+  float lv=K[int(a.w)];
   // Higher ranks surface as the globe gets closer, so density on screen stays even.
   float near=smoothstep(rank-.12,rank+.04,Z);
   float tw=step(.955,a.z);
@@ -64,18 +63,16 @@ void main(){
   float b=a.y*near*flick*on*smoothstep(0.,.09,v.z)*lv;
   vec3 warm=mix(vec3(1.,.66,.34),vec3(1.,.84,.60),fract(a.z*13.7));
   warm=mix(warm,vec3(1.,.95,.87),step(.9,fract(a.z*13.7)));
-  if(home>.5){warm=vec3(1.,.8118,.2118);b=on;}
   b*=fade(px,S/DP);
   s=a.x*mix(.8,1.2,smoothstep(350.,1200.,R))*DP;c=vec4(warm,b);
-  gl_PointSize=(home>.5?22.*DP:s+2.);
+  gl_PointSize=s+2.;
   if(b<.004||v.z<=0.)gl_Position=vec4(2,2,0,1);
 }`;
 
 export const LIGHTS_FRAGMENT = `#version 300 es
-precision highp float;in vec4 c;in float s;flat in float home;uniform float DP;out vec4 o;
+precision highp float;in vec4 c;in float s;uniform float DP;out vec4 o;
 void main(){
   float r=length(gl_PointCoord-.5);
-  if(home>.5){float d=r*22.;float k=1.-smoothstep(2.1-.5/DP,2.1+.5/DP,d);float gap=1.-smoothstep(2.5,7.,d);o=vec4(c.rgb*k+vec3(.10,.065,.02)*gap*(1.-k),gap)*c.a;return;}
   float a=(1.-smoothstep(s*.5-.6,s*.5+.6,r*(s+2.)))*min(1.,c.a);o=vec4(c.rgb*a,a*.72);
 }`;
 
