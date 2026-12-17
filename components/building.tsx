@@ -12,7 +12,10 @@ function Suspect({ className }: { className: string }) {
         <rect x="6" y="3.5" width="24" height="20" rx="3.4" />
         <rect x="2" y="27.5" width="32" height="30" rx="8" />
       </g>
-      <path fill="#ff5a1f" d="M14 20h4v6h6a8 8 0 0 1 8 8v8H0v-8a8 8 0 0 1 8-8h6z" />
+      <path
+        fill="#ff5a1f"
+        d="M14 20h4v6h6a8 8 0 0 1 8 8v8H0v-8a8 8 0 0 1 8-8h6z"
+      />
       <rect x="4" y="2" width="24" height="20" rx="3.4" fill="#fff" />
       <g fill="#16201b">
         <rect x="11" y="9" width="2.2" height="4" rx="1.1" />
@@ -41,7 +44,9 @@ function Freeze() {
         </span>
       </span>
       <span className="scene-note">Everything holds still while you pick.</span>
-      <span className="scene-aside">The app you were in keeps the keyboard.</span>
+      <span className="scene-aside">
+        The app you were in keeps the keyboard.
+      </span>
     </>
   );
 }
@@ -75,15 +80,28 @@ export default function Building() {
       aria-labelledby="building"
       className="home-reveal space-y-4 [--home-delay:180ms]"
     >
-      <h2 id="building" className="section-kicker">Building</h2>
+      <h2 id="building" className="section-kicker">
+        Building
+      </h2>
       <p className="leading-[1.65] text-[#54544e] dark:text-zinc-100">
-        <a href={MUGSHOT} target="_blank" rel="noopener noreferrer" className="chip">
+        <a
+          href={MUGSHOT}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="chip"
+        >
           Mugshot
         </a>{" "}
         is a screenshot tool for Mac. Press a shortcut and your screen{" "}
-        <Tip tip={<Freeze />} className="glass-scene">freezes</Tip>, so you can take the part you
-        want, mark it up and get on with your day. It records video and{" "}
-        <Tip tip={<ReadText />} className="glass-scene">reads text</Tip> out of pictures too.
+        <Tip tip={<Freeze />} className="glass-scene">
+          freezes
+        </Tip>
+        , so you can take the part you want, mark it up and get on with your
+        day. It records video and{" "}
+        <Tip tip={<ReadText />} className="glass-scene">
+          reads text
+        </Tip>{" "}
+        out of pictures too.
       </p>
       <a
         href={MUGSHOT}
@@ -96,21 +114,22 @@ export default function Building() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium">Caught on screen.</span>
-          <span className="block truncate text-xs text-zinc-500">{new URL(MUGSHOT).host}</span>
+          <span className="block truncate text-xs text-zinc-500">
+            {new URL(MUGSHOT).host}
+          </span>
         </span>
         <ArrowRight
           aria-hidden="true"
           className="size-4 shrink-0 text-zinc-500 transition group-hover:text-accent motion-safe:group-hover:translate-x-0.5"
         />
       </a>
-      <div className="flex gap-5">
-        {[["/projects", "All projects"], ["/experiments", "Experiments"]].map(([href, label]) => (
-          <Link key={href} href={href!} className="more-link group">
-            <span>{label}</span>
-            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-        ))}
-      </div>
+      <Link href="/projects" className="more-link group">
+        <span>All projects</span>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
+      </Link>
     </section>
   );
 }
