@@ -95,7 +95,7 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
   hourCycle: "h23",
 });
-const zone = new Intl.DateTimeFormat("en-GB", { timeZone: MANCHESTER.timeZone, timeZoneName: "short" });
+const zone = new Intl.DateTimeFormat("en-GB", { timeZone: MANCHESTER.timeZone, timeZoneName: "shortOffset" });
 
 /** The hour of the day in Manchester, as a fraction (14.5 is half two). */
 export function localHour(date = new Date()) {
@@ -147,7 +147,8 @@ export function relativeToReader(date = new Date()) {
 
 /** GMT or BST. */
 export function zoneName(date = new Date()) {
-  return zone.formatToParts(date).find((part) => part.type === "timeZoneName")?.value ?? "";
+  const offset = zone.formatToParts(date).find((part) => part.type === "timeZoneName")?.value;
+  return offset === "GMT+1" ? "BST" : "GMT";
 }
 
 /** Today's sunrise and sunset, in local hours. */
