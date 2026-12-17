@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { TramFront } from "./tram";
+import { useEffect, useState } from "react";
 
 export type TocHeading = { id: string; text: string; level: number };
 
 // Which heading the reader is in: the last one to have scrolled past this line.
 const READING_LINE = 120;
 
-// How far through the headings the reader is: 1.5 is halfway from the second to the third.
-// Below 0 is the introduction, before the first.
-function readPosition(ids: string[]) {
+function activeHeading(ids: string[]) {
   const doc = document.documentElement;
   // At the very bottom the last short sections can never reach the line: count them as read.
   if (doc.scrollTop > 0 && doc.scrollTop + doc.clientHeight >= doc.scrollHeight - 2) return ids.length - 1;
 
-  const tops = ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity);
-  const next = tops.findIndex((top) => top > READING_LINE);
-  if (next === -1) return ids.length - 1;
-  const from = next > 0 ? tops[next - 1]! : -doc.scrollTop + READING_LINE;
-  return next - 1 + (READING_LINE - from) / (tops[next]! - from);
+  return ids.findLastIndex((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= READING_LINE);
 }
 
 function List({ headings }: { headings: TocHeading[] }) {
@@ -37,24 +30,15 @@ function List({ headings }: { headings: TocHeading[] }) {
   );
 }
 
-// The contents as a tram line: each heading a stop, with the tram where the reader is.
-function Line({ headings }: { headings: TocHeading[] }) {
+function DesktopContents({ headings }: { headings: TocHeading[] }) {
   const [active, setActive] = useState(-1);
-  const list = useRef<HTMLOListElement>(null);
-  const tram = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const ids = headings.map((h) => h.id);
     let frame = 0;
     const update = () => {
       frame = 0;
-      const position = readPosition(ids);
-      const stop = Math.floor(position);
-      setActive(stop);
-
-      const stops = [...list.current!.children] as HTMLElement[];
-      const y = (i: number) => (i < 0 ? -24 : stops[Math.min(i, stops.length - 1)]!.offsetTop);
-      tram.current!.style.translate = `0 ${y(stop) + (y(stop + 1) - y(stop)) * (position - stop)}px`;
+      setActive(activeHeading(ids));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -71,20 +55,19 @@ function Line({ headings }: { headings: TocHeading[] }) {
   }, [headings]);
 
   return (
-    <div className="relative mt-9">
-      <ol ref={list} className="toc-line">
-        {headings.map((h, i) => (
-          <li key={h.id} data-passed={i <= active || undefined}>
-            <a href={`#${h.id}`} aria-current={i === active ? "location" : undefined}>
-              {h.text}
-            </a>
-          </li>
-        ))}
-      </ol>
-      <span ref={tram} aria-hidden="true" className="toc-tram">
-        <TramFront className="h-5.5" />
-      </span>
-    </div>
+    <ol className="mt-3 space-y-3 text-sm">
+      {headings.map((h, i) => (
+        <li key={h.id}>
+          <a
+            href={`#${h.id}`}
+            aria-current={i === active ? "location" : undefined}
+            className="block text-zinc-500 transition-colors hover:text-zinc-200 aria-[current=location]:text-accent"
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -108,7 +91,7 @@ export default function Toc({ headings }: { headings: TocHeading[] }) {
       <aside className="absolute inset-y-0 left-full ml-10 hidden w-48 xl:block">
         <nav aria-label="On this page" className="sticky top-24">
           <p className="section-kicker">On this page</p>
-          <Line headings={headings} />
+          <DesktopContents headings={headings} />
         </nav>
       </aside>
     </>
