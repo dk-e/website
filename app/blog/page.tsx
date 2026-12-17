@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import BackLink from "../../components/back-link";
 import BlogLine from "../../components/blog-line";
-import { experiments } from "../../lib/experiments";
 import { formatDate, getBlogPosts, readingTime } from "../../lib/blog";
 
 export const metadata: Metadata = {
@@ -20,7 +19,6 @@ export default async function BlogPage() {
       </section>
 
       <BlogLine
-        experiments={experiments}
         posts={posts.map(({ slug, content, metadata: { title, description, date } }) => ({
           slug,
           title,

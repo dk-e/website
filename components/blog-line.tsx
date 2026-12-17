@@ -6,9 +6,10 @@ import useSWR from "swr";
 import PostScene, { hasScene } from "./post-scene";
 import { TramFront } from "./tram";
 
-export type Experiment = { slug: string; title: string; description: string };
-
-export type LinePost = Experiment & {
+export type LinePost = {
+  slug: string;
+  title: string;
+  description: string;
   published: string;
   date: string;
   minutes: number;
@@ -25,11 +26,10 @@ function monthsBetween(from: Date, to: Date) {
 
 /**
  * The posts as stops on a tram line, newest first. The tram runs to whichever one is
- * hovered or focused; on touch screens it follows the scroll down the line. Experiments are
- * stops still being built, so the tram waits at the end of the finished track.
+ * hovered or focused; on touch screens it follows the scroll down the line.
  */
-export default function BlogLine({ posts, experiments }: { posts: LinePost[]; experiments: Experiment[] }) {
-  const [active, setActive] = useState(experiments.length);
+export default function BlogLine({ posts }: { posts: LinePost[] }) {
+  const [active, setActive] = useState(0);
   const line = useRef<HTMLUListElement>(null);
   const tram = useRef<HTMLSpanElement>(null);
   const { data } = useSWR("/api/views", fetcher, { revalidateOnFocus: false });
@@ -45,7 +45,7 @@ export default function BlogLine({ posts, experiments }: { posts: LinePost[]; ex
     const list = line.current;
     if (!list) return;
     const park = () => {
-      const dot = list.querySelectorAll("[data-stop]")[Math.max(active, experiments.length)]?.getBoundingClientRect();
+      const dot = list.querySelectorAll("[data-stop]")[active]?.getBoundingClientRect();
       if (!dot || !tram.current) return;
       tram.current.style.translate = `0 ${dot.top + dot.height / 2 - list.getBoundingClientRect().top}px`;
       tram.current.dataset.running = "";
@@ -54,7 +54,7 @@ export default function BlogLine({ posts, experiments }: { posts: LinePost[]; ex
     const observer = new ResizeObserver(park);
     observer.observe(list);
     return () => observer.disconnect();
-  }, [active, experiments.length]);
+  }, [active]);
 
   useEffect(() => {
     if (!window.matchMedia("(hover: none)").matches) return;
@@ -79,29 +79,8 @@ export default function BlogLine({ posts, experiments }: { posts: LinePost[]; ex
         <TramFront className="h-7" />
       </span>
       <ul ref={line} className="blog-line">
-        {experiments.map(({ slug, title, description }, i) => (
-          <li key={slug} className="line-stop line-unbuilt" data-active={i === active || undefined}>
-            <Link
-              href={`/experiments#${slug}`}
-              className="group"
-              onPointerEnter={(event) => event.pointerType === "mouse" && setActive(i)}
-              onFocus={() => setActive(i)}
-            >
-              <span className="line-dot" data-stop aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-zinc-400 transition-colors group-hover:text-accent group-focus-visible:text-accent">{title}</span>
-                <span className="mt-1 block text-sm leading-relaxed text-zinc-500">{description}</span>
-                <span className="mt-2 block text-xs text-zinc-500">Experiment, no post yet</span>
-              </span>
-              <span className="line-scene">
-                <PostScene slug={slug} playing={i === active} />
-              </span>
-            </Link>
-          </li>
-        ))}
-        {posts.map((post, index) => {
-          const i = experiments.length + index;
-          const newer = posts[index - 1];
+        {posts.map((post, i) => {
+          const newer = posts[i - 1];
           const gap = newer ? monthsBetween(new Date(post.published), new Date(newer.published)) : 0;
           const count = views?.[post.slug];
           return (
