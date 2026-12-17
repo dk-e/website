@@ -157,17 +157,18 @@ html {
   }
   .glass-tip::before { opacity: .45; }
 }
-.glass-place { display: block; font-size: .95rem; font-weight: 500; letter-spacing: -.01em; }
-.glass-clock {
-  display: block;
-  margin-top: .25rem;
-  font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .03em;
+.glass-tip[data-compact] {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: max-content;
+  min-width: 0;
+  padding: .65rem .85rem;
+  border-radius: .9rem;
+  background: rgb(24 24 27 / .94);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 6px 18px rgb(0 0 0 / .35);
 }
-.glass-relative { display: block; margin-top: .25rem; font-size: .8rem; opacity: .6; }
+.glass-tip[data-compact]::before { display: none; }
 .glass-scrim { display: none; }
 .edge-ping { opacity: 0; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
@@ -187,7 +188,7 @@ html {
     z-index: 40;
     background: rgb(0 0 0 / .45);
   }
-  .glass-tip {
+  .glass-tip:not([data-compact]) {
     position: fixed;
     inset: auto .75rem calc(.75rem + env(safe-area-inset-bottom));
     z-index: 50;
@@ -200,15 +201,12 @@ html {
     -webkit-backdrop-filter: blur(24px) saturate(190%);
     backdrop-filter: blur(24px) saturate(190%);
   }
-  .glass-place { font-size: 1.15rem; }
-  .glass-clock { margin-top: .4rem; font-size: 1.6rem; }
-  .glass-relative { margin-top: .4rem; font-size: 1rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .glass-tip { animation: glass-in .32s cubic-bezier(.2, .9, .3, 1.2); }
   @media (hover: none) and (max-width: 40rem) {
-    .glass-tip { animation: sheet-in .38s cubic-bezier(.2, .9, .3, 1.05); }
+    .glass-tip:not([data-compact]) { animation: sheet-in .38s cubic-bezier(.2, .9, .3, 1.05); }
     .glass-scrim { animation: scrim-in .25s ease-out; }
   }
 }

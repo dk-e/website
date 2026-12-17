@@ -18,11 +18,11 @@ function place(tip: HTMLSpanElement | null) {
 export default function Tip({
   children,
   tip,
-  className = "",
+  compact = false,
 }: {
   children: ReactNode;
   tip: ReactNode;
-  className?: string;
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -85,8 +85,8 @@ export default function Tip({
       {open && (
         <>
           {/* on phones it's a sheet from the bottom, over a dimmed page */}
-          <span aria-hidden="true" className="glass-scrim" />
-          <span ref={place} id={tipId} role="tooltip" className={`glass-tip ${className}`}>
+          {!compact && <span aria-hidden="true" className="glass-scrim" />}
+          <span ref={place} id={tipId} role="tooltip" className="glass-tip" data-compact={compact || undefined}>
             {tip}
           </span>
         </>
