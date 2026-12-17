@@ -60,7 +60,7 @@ export default async function Post({ params }: Props) {
         }}
       />
 
-      <ReadingProgress contentsBeside={headings.length > 1} />
+      <ReadingProgress />
 
       <BackLink href="/blog" />
 

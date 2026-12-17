@@ -23,7 +23,6 @@ export default async function BlogPage() {
           slug,
           title,
           description,
-          published: date,
           date: formatDate(date),
           minutes: readingTime(content),
         }))}
