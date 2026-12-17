@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import useSWR from "swr";
 import { ArrowUpRight } from "lucide-react";
 import type { Passport } from "../lib/travel/model";
-import { liveCountry, passportSummary, tripList } from "../lib/travel/passport";
+import { passportSummary, tripList } from "../lib/travel/passport";
 import type { LivePlace } from "../lib/travel/passport";
 import Globe, { GlobeStage } from "./globe/globe";
 
@@ -19,7 +19,7 @@ async function fetcher<T>(url: string): Promise<T> {
 /** Also the travel editor's preview, which has no live location. */
 export function PassportCard({ passport, place }: { passport: PublicPassport; place?: LivePlace | null | undefined }) {
   const summary = useMemo(() => passportSummary(passport.visits, passport.latestCountry), [passport]);
-  return <Globe trips={tripList(summary)} live={liveCountry(place)} />;
+  return <Globe trips={tripList(summary)} place={place} />;
 }
 
 export default function Travel() {

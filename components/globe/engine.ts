@@ -103,13 +103,16 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
   well.append(shaft);
   plinth.append(well);
   const marker = layer("pointer-events-none absolute left-0 top-0 size-2 -translate-1/2 rounded-full bg-emerald-400 ring-2 ring-black/70 motion-safe:after:absolute motion-safe:after:inset-0 motion-safe:after:animate-[live-ring_1.8s_ease-out_infinite] motion-safe:after:rounded-full motion-safe:after:bg-inherit");
+  const cityLabel = layer("absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-emerald-300 [text-shadow:0_0_3px_black,0_0_8px_black]");
+  marker.append(cityLabel);
   marker.hidden = true;
   root.prepend(canvas, plinth, marker, tip);
   let locationCode: string | undefined;
   let locationPoint: Vector | undefined;
   let geography: Awaited<ReturnType<typeof loadMap>> | undefined;
 
-  function locate(code: string | undefined) {
+  function locate(code: string | undefined, city = "") {
+    cityLabel.textContent = city;
     locationCode = code;
     const polygons = code && geography?.countries.get(code);
     locationPoint = polygons ? mainland(polygons).centre : undefined;
@@ -445,6 +448,7 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
     draw();
     if (locationPoint) {
       const [x, y, depth] = project(locationPoint);
+      cityLabel.hidden = !!hover && hover !== locationCode;
       marker.hidden = !!selected || depth < 0.1 || y > height * 0.88;
       marker.style.transform = `translate(${x}px,${y}px)`;
     }
@@ -515,7 +519,7 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
     const map = await loadMap();
     if (signal.aborted) return;
     geography = map;
-    locate(locationCode);
+    locate(locationCode, cityLabel.textContent ?? "");
     const prepared = prepare(map, trips);
     programs = {
       sphere: createProgram(gl, SPHERE_VERTEX, SPHERE_FRAGMENT, new Float32Array([-1, -1, 3, -1, -1, 3]), [["q", 2]]),

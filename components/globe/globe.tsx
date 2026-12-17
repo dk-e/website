@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { startGlobe } from "./engine";
 import { flag, formatVisitDate } from "../../lib/travel/model";
-import type { Trip } from "../../lib/travel/passport";
+import { liveCountry, type LivePlace, type Trip } from "../../lib/travel/passport";
 
 function when({ date, planned }: Trip) {
   if (!date) return "";
@@ -24,7 +24,10 @@ export function GlobeStage({ ref, children }: { ref?: React.Ref<HTMLDivElement>;
 }
 
 /** Everywhere I've been, as lights on the earth at night, with the whole list underneath. */
-export default function Globe({ trips, live }: { trips: Trip[]; live: string | undefined }) {
+export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePlace | null | undefined }) {
+  const live = liveCountry(place);
+  const city = live && place?.city?.trim();
+  const here = city ? `${city} · Here now` : "Here now";
   const stage = useRef<HTMLDivElement>(null);
   const globe = useRef<ReturnType<typeof startGlobe>>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -56,8 +59,8 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
   }, [key]);
 
   useEffect(() => {
-    globe.current?.locate(live);
-  }, [key, live]);
+    globe.current?.locate(live, city);
+  }, [key, live, city]);
 
   useEffect(() => {
     const menu = picker.current!;
@@ -99,6 +102,7 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
             {current && (
               <span key={current.code} className="block motion-safe:animate-[home-fade_500ms_ease-out_350ms_backwards]">
                 <span className="block text-lg font-semibold text-zinc-50">{current.name}</span>
+                {current.code === live && <span className="block text-sm text-emerald-400">{here}</span>}
                 <span className="block text-sm text-zinc-400">{when(current)}</span>
               </span>
             )}
@@ -127,7 +131,7 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
                 <span aria-hidden="true" className="font-[family-name:Country_Flags] text-base">{flag(trip.code)}</span>
                 {trip.name}
                 <span className="ml-auto text-right text-xs tabular-nums text-zinc-400">
-                  {trip.code === live && <span className="block text-emerald-400">Here now</span>}
+                  {trip.code === live && <span className="block text-emerald-400">{here}</span>}
                   {when(trip)}
                 </span>
               </button>
