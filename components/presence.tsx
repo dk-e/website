@@ -10,15 +10,14 @@ type Presence = {
 };
 
 function describe({ status, app, lastSeen, call }: Presence) {
-  if (status === "offline") return lastSeen ? `last online ${ago(lastSeen)}` : null;
-  if (call) return "in a call";
-  return app ? `in ${app}` : null;
+  if (status === "offline") return lastSeen ? `Last online ${ago(lastSeen)}` : "Offline";
+  if (call) return "On a call";
+  if (status === "idle") return "Away from my Mac";
+  return app ? `Using ${app}` : "Online";
 }
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 const relative = new Intl.RelativeTimeFormat("en", { style: "long" });
-
-const label = { online: "Online", idle: "Away", offline: "Offline" };
 
 // Online pulses a ring outward, unless the reader prefers less motion.
 const dot = {
@@ -47,17 +46,13 @@ export default function Presence() {
   });
   if (!data) return <PresencePlaceholder />;
   const { status } = data;
-  const detail = describe(data);
 
   return (
     <p className="live-line">
       <span className="live-icon">
         <span className={`relative size-2 rounded-full ${dot[status]}`} />
       </span>
-      <span className="truncate">
-        <span className="text-zinc-900 dark:text-zinc-100">{label[status]}</span>
-        {detail && <> · {detail}</>}
-      </span>
+      <span className="truncate">{describe(data)}</span>
     </p>
   );
 }

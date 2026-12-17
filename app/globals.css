@@ -88,14 +88,8 @@ html {
          dark:text-zinc-100 dark:decoration-zinc-500 dark:hover:text-accent dark:hover:decoration-accent;
 }
 
-/* Type, in four steps: .page-title for a page's name ("Dan Keenan", "Blog", a post's
-   title), .section-title for the home page's sections ("Blog"), .section-kicker for
-   a quiet grey label elsewhere ("ON THIS PAGE"), and .more-link for "All …" and "Back". */
 .page-title {
   @apply text-lg font-semibold leading-tight tracking-[0.03em] text-zinc-900 dark:text-zinc-50;
-}
-.section-title {
-  @apply text-xl font-semibold leading-tight tracking-[-0.01em] text-zinc-900 dark:text-zinc-50;
 }
 .section-kicker {
   @apply text-xs font-medium uppercase leading-tight tracking-[0.14em] text-zinc-500;

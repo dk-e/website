@@ -18,7 +18,7 @@ const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value 
  * the viaduct. Hover to bring it up, and turn the dial to see another time.
  * At Christmas it snows, and there's a tree, a dressed-up train and more.
  */
-export default function ManchesterSky({ children }: { children?: React.ReactNode }) {
+export default function ManchesterSky() {
   const now = useClock();
   const [hour, setHour] = useState<number | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -114,7 +114,7 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
     <div
       data-open={hovering || dialOpen || undefined}
       data-vivid={vivid || undefined}
-      className="group/sky relative [--sky-h:clamp(15rem,34vw,28rem)]"
+      className="group/sky relative [--sky-h:clamp(14rem,29vw,24rem)]"
     >
       <div
         ref={bannerRef}
@@ -128,12 +128,7 @@ export default function ManchesterSky({ children }: { children?: React.ReactNode
         />
       </div>
 
-      {/* the page's header, over the top of the sky */}
-      <header className="absolute inset-x-0 top-0 z-[5] [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">{children}</header>
-
-      {/* holds the page's place under the sky: below its edge in light mode,
-          where it fades out in dark */}
-      <div className="h-[calc(var(--sky-h)-1.5rem)] dark:h-[calc(var(--sky-h)-2.5rem)]" />
+      <div className="h-[calc(var(--sky-h)-4rem)]" />
 
       <div className="w-screen dark:w-[min(100vw,calc(var(--sky-h)*4.5))] pointer-events-none absolute left-1/2 top-[-4rem] z-10 -translate-x-1/2">
         <div ref={dialRef} data-dial className="absolute left-3 top-3">
