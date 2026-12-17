@@ -103,10 +103,14 @@ export default function Building() {
           className="size-4 shrink-0 text-zinc-500 transition group-hover:text-accent motion-safe:group-hover:translate-x-0.5"
         />
       </a>
-      <Link href="/projects" className="more-link group">
-        <span>All projects</span>
-        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </Link>
+      <div className="flex gap-5">
+        {[["/projects", "All projects"], ["/experiments", "Experiments"]].map(([href, label]) => (
+          <Link key={href} href={href!} className="more-link group">
+            <span>{label}</span>
+            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }
