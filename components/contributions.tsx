@@ -46,7 +46,11 @@ export async function Contributions() {
     const first = week[0];
     if (!first || (i === 0 && offset > 0)) return null;
     const date = new Date(`${first.date}T00:00:00Z`);
-    return date.getUTCDate() <= 7 ? date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }) : null;
+    if (date.getUTCDate() > 7) return null;
+    return {
+      label: date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }),
+      compact: date.getUTCMonth() % 2 === 0 && weeks.length - i >= 4,
+    };
   });
 
   const grid = { gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` } satisfies React.CSSProperties;
@@ -56,7 +60,7 @@ export async function Contributions() {
       <div className={height}>
         <div aria-hidden="true" className="grid gap-x-(--gap) pb-1.5 text-[.6875rem] leading-none text-zinc-500" style={grid}>
           {months.map((month, i) => (
-            <span key={i} className="overflow-visible whitespace-nowrap">{month}</span>
+            <span key={i} className={month?.compact ? "" : "invisible sm:visible"}>{month?.label}</span>
           ))}
         </div>
         <div
@@ -79,11 +83,11 @@ export async function Contributions() {
       <figcaption className="flex items-center justify-between gap-4 text-xs tabular-nums text-zinc-500">
         <span>{total.toLocaleString("en-GB")} contributions in the last year</span>
         <span aria-hidden="true" className="flex items-center gap-1">
-          Less
+          <span className="hidden sm:inline">Less</span>
           {fills.map((fill) => (
             <span key={fill} className="size-2.5 rounded-[2px]" style={{ background: fill }} />
           ))}
-          More
+          <span className="hidden sm:inline">More</span>
         </span>
       </figcaption>
     </figure>

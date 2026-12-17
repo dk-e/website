@@ -1,93 +1,123 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
+import { Contributions, ContributionsPlaceholder } from "../../components/contributions";
 import { ArrowUpRight, Plus } from "lucide-react";
 import BackLink from "../../components/back-link";
-import { Contributions, ContributionsPlaceholder } from "../../components/contributions";
 import { githubUsername } from "../../lib/github";
 import Mugshot from "./mugshot";
 import { Loft, Paperline, Presence } from "./demos";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "A few things I’ve built, with interactive demos.",
+  description: "Tools I’ve built, interactive demos and experiments.",
 };
 
-export const revalidate = 3600;
-
 const github = `https://github.com/${githubUsername}`;
-const projects = [
-  {
-    name: "Mugshot",
-    icon: "mugshot.svg",
-    description: "Freeze your Mac’s screen and capture just the bit you need.",
-    href: "https://trymugshot.vercel.app",
-    link: "Visit Mugshot",
-    Demo: Mugshot,
-  },
+const tools = [
   {
     name: "Paperline",
-    icon: "paperline.png",
-    description: "Read and annotate PDFs in Chrome, all on your device.",
+    description: "A PDF reader for Chrome. Highlights and notes stay on your device.",
     href: `${github}/paperline`,
     link: "View on GitHub",
     Demo: Paperline,
   },
   {
     name: "Loft",
-    icon: "loft.png",
-    description: "Send files to Cloudflare R2 from your Mac menu bar.",
+    description: "Drop a file into the Mac menu bar and get a link back from Cloudflare R2.",
     href: "https://loft-drive.vercel.app",
     link: "Visit Loft",
     Demo: Loft,
   },
   {
     name: "Presence",
-    icon: "presence.png",
-    description: "Let visitors to this site see when I’m at my Mac.",
+    description: "The little Mac app that tells this site when I’m at my desk.",
     href: `${github}/presence`,
     link: "View on GitHub",
     Demo: Presence,
   },
+  {
+    name: "Mugshot",
+    description: "Freeze your Mac’s screen while you pick what to capture.",
+    href: "https://trymugshot.vercel.app",
+    link: "Visit Mugshot",
+    Demo: Mugshot,
+  },
 ];
+
+const experiments = [
+  {
+    name: "Nandglass",
+    description: "A 16-bit computer built from 1,528 NAND gates. You can play a game on it.",
+    href: "/experiments#nandglass",
+  },
+  {
+    name: "Kova",
+    description: "A programming language that compiles itself.",
+    href: "/experiments#kova",
+  },
+];
+
+const section = "grid items-start gap-2 sm:grid-cols-[9rem_1fr] sm:gap-6";
+const row = "flex items-center justify-between gap-4 py-3.5 transition-colors hover:text-accent focus-visible:text-accent";
+const descriptionStyle = "mt-1 block text-sm leading-relaxed text-pretty text-zinc-400";
 
 export default function ProjectsPage() {
   return (
-    <div className="space-y-9">
+    <div className="space-y-12">
       <header className="space-y-4">
         <BackLink href="/" />
         <h1 className="page-title">Projects</h1>
+        <p className="max-w-[56ch] leading-relaxed text-pretty text-zinc-400">
+          Some of these started with “I wish I had a tool for that”. Others were just an excuse to figure out how something works.
+        </p>
       </header>
-      <section aria-label="Contributions">
-        <Suspense fallback={<ContributionsPlaceholder />}>
-          <Contributions />
-        </Suspense>
+
+      <Suspense fallback={<ContributionsPlaceholder />}>
+        <Contributions />
+      </Suspense>
+
+      <section className={section}>
+        <h2 className="font-semibold sm:pt-3.5">Tools</h2>
+        <div className="min-w-0 divide-y divide-white/10">
+          {tools.map(({ name, description, href, link, Demo }) => (
+            <details key={name} name="tools" className="group">
+              <summary className={`${row} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                <span>
+                  <span className="font-medium">{name}</span>
+                  <span className={descriptionStyle}>{description}</span>
+                </span>
+                <Plus aria-hidden className="size-4 shrink-0 text-zinc-400 group-open:rotate-45 group-open:text-accent motion-safe:transition-transform" />
+              </summary>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
+                <Demo />
+                <a href={href} className="inline-flex items-center gap-1 py-2 text-sm text-accent hover:underline">
+                  {link} <ArrowUpRight aria-hidden className="size-4" />
+                </a>
+              </div>
+            </details>
+          ))}
+        </div>
       </section>
-      <section aria-labelledby="selected">
-        <h2 id="selected" className="section-kicker mb-2">Selected projects</h2>
-        {projects.map(({ name, icon, description, href, link, Demo }, index) => (
-          <details key={name} name="projects" open={index === 0} className="group border-b border-zinc-800">
-            <summary className="flex cursor-pointer list-none items-center gap-3 py-4 pr-1 sm:gap-4 [&::-webkit-details-marker]:hidden">
-              <Image src={`/projects/${icon}`} alt="" width={40} height={40} unoptimized
-                className="shrink-0 motion-safe:transition-transform motion-safe:group-has-[summary:hover]:-rotate-6" />
-              <span className="flex-1">
-                <span className="block font-semibold">{name}</span>
-                <span className="block text-sm text-pretty text-zinc-400">{description}</span>
+
+      <section className={section}>
+        <h2 className="font-semibold sm:pt-3.5">Experiments</h2>
+        <div className="divide-y divide-white/10">
+          {experiments.map(({ name, description, href }) => (
+            <Link key={name} href={href} className={row}>
+              <span>
+                <span className="font-medium">{name}</span>
+                <span className={descriptionStyle}>{description}</span>
               </span>
-              <Plus aria-hidden className="size-4 text-zinc-400 group-open:rotate-45 group-open:text-accent motion-safe:transition-transform" />
-            </summary>
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
-              <Demo />
-              <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-2 text-sm text-accent hover:underline">
-                {link} <ArrowUpRight aria-hidden className="size-4" />
-              </a>
-            </div>
-          </details>
-        ))}
-        <a className="more-link mt-6" href={`${github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
-          More on GitHub <ArrowUpRight aria-hidden className="size-4" />
-        </a>
+              <ArrowUpRight aria-hidden className="size-4 shrink-0 text-zinc-400" />
+            </Link>
+          ))}
+        </div>
       </section>
+
+      <a className="more-link" href={`${github}?tab=repositories`}>
+        More on GitHub <ArrowUpRight aria-hidden className="size-4" />
+      </a>
     </div>
   );
 }
