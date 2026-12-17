@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Globe2 } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import { startGlobe } from "./engine";
 import { flag, formatVisitDate } from "../../lib/travel/model";
 import type { Trip } from "../../lib/travel/passport";
@@ -29,7 +29,8 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
   const globe = useRef<ReturnType<typeof startGlobe>>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [open, setOpen] = useState(false);
+  const picker = useRef<HTMLDetailsElement>(null);
+  const [failed, setFailed] = useState(false);
 
   // A country both visited and planned again counts as visited.
   const places = [...new Map([...trips].sort((a, b) => Number(b.planned) - Number(a.planned)).map((trip) => [trip.code, trip])).values()];
@@ -41,10 +42,9 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
   useEffect(() => {
     const started = startGlobe(stage.current!, {
       trips: JSON.parse(key),
-
       onSelect: setSelected,
       onReady: () => setReady(true),
-      onFail: () => setOpen(true),
+      onFail: () => setFailed(true),
     });
     globe.current = started;
     return () => {
@@ -59,7 +59,31 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
     globe.current?.locate(live);
   }, [key, live]);
 
+  useEffect(() => {
+    const menu = picker.current!;
+    function dismiss(event: Event) {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && menu.open) {
+        event.stopPropagation();
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape, true);
+    };
+  }, []);
+
   function show(code: string) {
+    picker.current!.open = false;
+    picker.current!.querySelector("summary")?.focus({ preventScroll: true });
     globe.current?.select(code === selected ? null : code);
     stage.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
   }
@@ -82,44 +106,35 @@ export default function Globe({ trips, live }: { trips: Trip[]; live: string | u
         </GlobeStage>
       </div>
 
-      <div className="relative -mt-2 flex justify-center">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="travel-list"
-          onClick={() => setOpen((was) => !was)}
-          className="inline-flex cursor-pointer items-center gap-2 py-2 text-sm text-zinc-400 transition-colors hover:text-accent focus-visible:text-accent"
+      <details ref={picker} className="group relative mx-auto -mt-2 w-fit">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 py-2 text-sm text-zinc-400 transition-colors hover:text-accent focus-visible:text-accent [&::-webkit-details-marker]:hidden">
+          {visited} countries
+          <ChevronUp aria-hidden="true" className="size-3.5 transition-transform group-open:rotate-180" />
+        </summary>
+        <ul
+          aria-label="Countries and visit dates"
+          className="absolute bottom-full left-1/2 mb-2 max-h-[min(19rem,55dvh)] w-[min(21rem,90vw)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-zinc-950/90 p-1.5 text-sm shadow-2xl backdrop-blur-xl [scrollbar-width:thin]"
         >
-          <Globe2 aria-hidden="true" className="size-4" />
-          {visited} countries visited
-          <ChevronDown aria-hidden="true" className={`size-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-        </button>
-      </div>
-
-      <ul id="travel-list" hidden={!open} className="mt-3 gap-x-12 sm:columns-2 motion-safe:animate-[home-fade_240ms_ease-out]">
-        {trips.map((trip) => (
-          <li key={trip.id} className="break-inside-avoid">
-            <button
-              type="button"
-              aria-pressed={trip.code === selected}
-              onClick={() => show(trip.code)}
-              className="group flex w-full cursor-pointer items-baseline gap-3 py-1.5 text-left outline-none"
-            >
-              <span aria-hidden="true">{flag(trip.code)}</span>
-              <span
-                className={`min-w-0 transition-colors group-hover:text-accent group-focus-visible:text-accent group-aria-pressed:text-accent ${trip.planned ? "text-zinc-400" : ""}`}
+          {trips.map((trip) => (
+            <li key={trip.id}>
+              <button
+                type="button"
+                disabled={failed}
+                aria-pressed={trip.code === selected}
+                onClick={() => show(trip.code)}
+                className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-zinc-200 hover:bg-white/10 focus-visible:bg-white/10 aria-pressed:text-accent disabled:cursor-default"
               >
+                <span aria-hidden="true" className="font-[family-name:Country_Flags] text-base">{flag(trip.code)}</span>
                 {trip.name}
-                {trip.code === live && <span className="ml-2 text-xs text-emerald-400">Here now</span>}
-              </span>
-              <span className="ml-auto shrink-0 text-xs tabular-nums text-zinc-500">
-                {trip.planned && "Planned, "}
-                {trip.date && formatVisitDate(trip.date)}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+                <span className="ml-auto text-right text-xs tabular-nums text-zinc-400">
+                  {trip.code === live && <span className="block text-emerald-400">Here now</span>}
+                  {when(trip)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   );
 }
