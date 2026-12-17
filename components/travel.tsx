@@ -4,9 +4,9 @@ import { useMemo } from "react";
 import useSWR from "swr";
 import { ArrowUpRight } from "lucide-react";
 import type { Passport } from "../lib/travel/model";
-import { liveStatus, passportSummary } from "../lib/travel/passport";
+import { passportSummary, tripList } from "../lib/travel/passport";
 import type { LivePlace } from "../lib/travel/passport";
-import { RibbonSkeleton, TravelRibbon } from "./stamp-ribbon";
+import Globe, { GlobeStage } from "./globe/globe";
 
 type PublicPassport = Pick<Passport, "visits" | "latestCountry">;
 
@@ -19,8 +19,7 @@ async function fetcher<T>(url: string): Promise<T> {
 /** Also the travel editor's preview, which has no live location. */
 export function PassportCard({ passport, place }: { passport: PublicPassport; place?: LivePlace | null | undefined }) {
   const summary = useMemo(() => passportSummary(passport.visits, passport.latestCountry), [passport]);
-  const live = useMemo(() => liveStatus(place, new Set(summary.visited)), [place, summary]);
-  return <TravelRibbon summary={summary} live={live} />;
+  return <Globe trips={tripList(summary)} place={place} />;
 }
 
 export default function Travel() {
@@ -33,28 +32,24 @@ export default function Travel() {
     keepPreviousData: true,
   });
   return (
-    <section aria-label="Travel" className="home-reveal space-y-4 [--home-delay:510ms]">
-      <h2 className="section-kicker">Travel</h2>
+    <section aria-label="Travel" className="pt-10 sm:pt-16">
       {data ? (
-        <div className="home-data-reveal">
-          <PassportCard passport={data} place={location?.location} />
-        </div>
+        <PassportCard passport={data} place={location?.location} />
       ) : (
-        <RibbonSkeleton>
-          {error && (
-            <p role="status">
-              Travel details are temporarily unavailable.{" "}
-              <button type="button" className="link-underline" onClick={() => void mutate()}>
-                Try again <ArrowUpRight aria-hidden="true" className="inline h-3 w-3" />
-              </button>
-            </p>
-          )}
-        </RibbonSkeleton>
-      )}
-      {!data && !error && (
-        <span role="status" className="sr-only">
-          Loading travel stamps
-        </span>
+        <GlobeStage>
+          <p role="status" className="absolute inset-x-4 top-1/2 text-center text-sm text-zinc-500">
+            {error ? (
+              <>
+                Travel details are temporarily unavailable.{" "}
+                <button type="button" className="link-underline" onClick={() => void mutate()}>
+                  Try again <ArrowUpRight aria-hidden="true" className="inline h-3 w-3" />
+                </button>
+              </>
+            ) : (
+              <span className="sr-only">Loading travel map</span>
+            )}
+          </p>
+        </GlobeStage>
       )}
     </section>
   );

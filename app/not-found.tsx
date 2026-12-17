@@ -9,7 +9,7 @@ function LastTram() {
     <svg viewBox="0 0 600 210" aria-hidden className="w-full">
       <defs>
         <linearGradient id="dusk" x2="0" y2="1">
-          <stop stopColor="#09090b" />
+          <stop stopColor="#000" />
           <stop offset=".6" stopColor="#383557" />
           <stop offset="1" stopColor="#c08176" />
         </linearGradient>
@@ -29,12 +29,12 @@ function LastTram() {
       <path d="M0 111h37v40h86v-22h54v29h108v-32h27v41h92v-32h62v18h55v-33h79v90H0" fill="#131221" />
       <path d="M0 144H453v12h-9v9h-9v45H0" fill="#453540" />
       {[0, 110, 220, 330].map((x) => (
-        <path key={x} transform={`translate(${x} 0)`} d="M10 210v-7a42 42 0 0 1 84 0v7" fill="#09090b" />
+        <path key={x} transform={`translate(${x} 0)`} d="M10 210v-7a42 42 0 0 1 84 0v7" fill="#000" />
       ))}
       <path d="M0 144H453M0 100H432M60 95v49m165-49v49m165-49v49" stroke="#0f0e18" strokeWidth="3" />
       <g mask="url(#end-of-line)">
         <g className="last-tram">
-          <path d="m60 117 15-9-15-7h15" fill="none" stroke="#09090b" strokeWidth="2" />
+          <path d="m60 117 15-9-15-7h15" fill="none" stroke="#000" strokeWidth="2" />
           {[0, 66].map((x) => (
             <g key={x} transform={`translate(${x} 0)`}>
               <path d="M0 141v-19q0-6 6-6h50q5 0 9 15v10z" fill="#ffcf36" />

@@ -32,7 +32,7 @@ function Homeserver() {
 function Mac() {
   return (
     <>
-      <path d="M0 0h160v7H0z" fill="#09090b" opacity=".6" />
+      <path d="M0 0h160v7H0z" fill="#000" opacity=".6" />
       <rect x="12" y="15" width="84" height="52" rx="4" fill="#e4e4e7" />
       <path d="M12 24h84" stroke="#a1a1aa" strokeWidth=".7" />
       <path d="M20 33h44M20 41h60M20 49h36" stroke="#a1a1aa" strokeWidth="3" strokeLinecap="round" />

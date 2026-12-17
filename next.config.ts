@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   // Lets the dev server be opened over the tailnet (`tailscale serve`).
-  allowedDevOrigins: ["**.ts.net"],
+  allowedDevOrigins: ["**.ts.net", "100.64.99.115"],
   images: {
     remotePatterns: [new URL("https://files.dann.my/**")],
     minimumCacheTTL: 60 * 60 * 24 * 31,
