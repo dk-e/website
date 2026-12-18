@@ -1,9 +1,11 @@
 import { BUILDINGS, FRAGMENT, VERTEX } from "./shader";
 import { FAIR_WEATHER, skyAt, VIEW, type Weather } from "../../lib/sky";
 
-type SkyInput = { date: () => Date; weather: () => Weather; festive: () => boolean };
+type SkyInput = { date: () => Date; weather: () => Weather; festive: () => boolean; banner: () => string | null };
 
 const FRAME_MS = 1000 / 30;
+const BANNER_FLIGHT_S = 40;
+const BANNER_EVERY_S = 90;
 
 /**
  * Draws the scene into the canvas until stopped. Returns null when WebGL
@@ -41,6 +43,36 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
   gl.uniform1fv(at("uBz"), BUILDINGS.map((b) => b[4]));
   gl.uniform1f(at("uFocus"), VIEW.width / 2 + 40);
 
+  // The banner's words, drawn in the page's own font when they're first flown.
+  let lettered: string | null = null;
+  const text = gl.createTexture();
+  const letter = (banner: string) => {
+    const words = document.createElement("canvas");
+    const ctx = words.getContext("2d")!;
+    const font = `700 84px ${getComputedStyle(canvas).fontFamily}`;
+    ctx.font = font;
+    words.width = Math.ceil(ctx.measureText(banner).width + 96);
+    words.height = 128;
+    ctx.font = font;
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(banner, words.width / 2, 68);
+    gl.bindTexture(gl.TEXTURE_2D, text);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, words);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1f(at("uBannerAspect"), words.width / words.height);
+  };
+  const ensureLettered = (banner: string) => {
+    if (lettered === banner) return;
+    lettered = banner;
+    letter(banner);
+    document.fonts.ready.then(() => lettered === banner && letter(banner));
+  };
+  let todays: string | null = null;
+
   // Smooth changes in the weather rather than jumping.
   let weather = { ...FAIR_WEATHER, ...input.weather() };
   const updateSky = (blend: number) => {
@@ -70,6 +102,7 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
     gl.uniform1f(at("uFestive"), festive);
     gl.uniform1f(at("uSnow"), Math.max(weather.snow < 0.01 ? 0 : weather.snow, festive * 0.4));
     gl.uniform1f(at("uFog"), weather.fog);
+    todays = input.banner();
   };
   updateSky(1);
 
@@ -77,8 +110,26 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
   // Start a little way in, so something is already on its way.
   const start = performance.now() - 8000;
   const timeUniform = at("uTime");
+  const bannerUniform = at("uBanner");
+  const elapsed = () => (performance.now() - start) / 1000;
+  // On a day with its own banner it goes over every minute and a half; any
+  // other time only when asked for.
+  let flownAt = -Infinity;
+  let asked = "";
+  const bannerAt = (time: number) => {
+    const across = (time - flownAt) / BANNER_FLIGHT_S;
+    if (across >= 0 && across <= 1) return { across, words: asked };
+    if (!todays) return null;
+    if (reduced) return { across: 0.5, words: todays };
+    const due = (time % BANNER_EVERY_S) / BANNER_FLIGHT_S;
+    return due <= 1 ? { across: due, words: todays } : null;
+  };
   const draw = () => {
-    gl.uniform1f(timeUniform, reduced ? 8 : (performance.now() - start) / 1000);
+    const time = reduced ? 8 : elapsed();
+    const banner = bannerAt(time);
+    if (banner) ensureLettered(banner.words);
+    gl.uniform1f(timeUniform, time);
+    gl.uniform1f(bannerUniform, banner?.across ?? -1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -126,6 +177,12 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
       } else updateSky(1);
       draw();
     },
+    /** Send a banner over now, unless one's already up there. */
+    flyBanner(words: string) {
+      if (reduced || bannerAt(elapsed())) return;
+      asked = words;
+      flownAt = elapsed();
+    },
     stop() {
       cancelAnimationFrame(frame);
       clearInterval(clock);
@@ -134,6 +191,7 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
       // Free what we made, but keep the context: the canvas may be drawn
       // into again (React mounts effects twice in development).
       gl.deleteBuffer(buffer);
+      gl.deleteTexture(text);
       gl.deleteProgram(program);
     },
   };

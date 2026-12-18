@@ -87,6 +87,9 @@ uniform float uRain;
 uniform float uSnow;
 uniform float uFog;
 uniform float uFestive; // 1 from December to Twelfth Night
+uniform float uBanner;  // how far the Christmas banner is across, 0 to 1; off below 0
+uniform float uBannerAspect;
+uniform sampler2D uText; // what the banner says, white on clear
 uniform vec4 uB[${N}];  // x, half width, height, kind
 uniform float uBz[${N}]; // depth
 
@@ -650,6 +653,75 @@ vec4 sleigh(vec2 d, inout vec3 glow) {
   return vec4(haze(acc.rgb / acc.a, 0.2), acc.a);
 }
 
+// On Christmas Day and New Year's Day a little red plane tows a banner
+// across, behind the towers, with lights along its edges for after dark
+vec4 banner(vec2 d, inout vec3 glow) {
+  const float H = 28.0, PLANE = 22.0, ROPE = 18.0;
+  float len = H * uBannerAspect;
+  float hx = mix(-30.0, D.x + PLANE + ROPE + len + 30.0, uBanner);
+  // high in whatever part of the sky is showing: wide views crop the top
+  float hy = max(D.y - uRes.y * PX, 0.0) + 46.0 + 3.0 * sin(uTime * 0.5);
+  vec2 q = vec2(d.x - hx, hy - d.y);   // forwards from the nose, and up
+  if (q.x > 3.0 || q.x < -(PLANE + ROPE + len + 4.0) || abs(q.y) > H * 0.5 + 9.0) return vec4(0.0);
+
+  vec4 acc = vec4(0.0);
+  float bx = -(q.x + PLANE + ROPE);    // back along the banner from its pole
+  if (bx > -ROPE - 1.0) {
+    // it flaps more the further back it goes
+    float phase = bx * 0.075 - uTime * 5.0;
+    float by = q.y - (0.4 + 2.6 * clamp(bx / len, 0.0, 1.0)) * sin(phase);
+    float cloth = max(max(-bx, bx - len), abs(by) - H * 0.5);
+    float pole = box(vec2(bx, by), vec2(0.0, 0.0), vec2(0.45, H * 0.5 + 0.8));
+    float bridle = min(segment(q, vec2(-PLANE, 0.6), vec2(-PLANE - ROPE, H * 0.45)),
+                       segment(q, vec2(-PLANE, 0.6), vec2(-PLANE - ROPE, -H * 0.45))) - 0.15;
+    vec3 c = vec3(0.97, 0.95, 0.9);
+    c = mix(c, vec3(0.1, 0.42, 0.2), step(H * 0.5 - 1.8, abs(by)));
+    float ink = texture2D(uText, vec2(1.0 - bx / len, 0.5 - by / H)).a;
+    c = mix(c, vec3(0.78, 0.08, 0.07), ink);
+    c *= 0.82 + 0.18 * cos(phase);
+    c = lit(c, vec3(0.0, 1.0, 0.0)) + c * 0.45 * uNight;
+    float a = cover(cloth);
+    acc = vec4(c * a, a);
+    float rig = cover(min(pole, bridle));
+    acc = acc * (1.0 - rig) + vec4(vec3(0.15) * rig, rig);
+    // the lights along the top and bottom edges
+    float k = floor(bx / 4.5);
+    float r = length(vec2(bx - (k + 0.5) * 4.5, abs(by) - H * 0.5));
+    float on = step(0.0, bx) * step(bx, len);
+    vec3 lamp = bulb(k);
+    float tw = 0.6 + 0.4 * sin(uTime * (1.3 + hash1(k)) + hash1(k + 7.0) * 30.0);
+    acc = mix(acc, vec4(lamp, 1.0), (1.0 - smoothstep(0.5, 0.9, r)) * on);
+    glow += lamp * exp(-r / 1.4) * on * tw * (0.15 + 0.85 * uNight);
+  }
+
+  // the plane: a high wing, red with a white tail, its propeller a blur
+  float body = (length((q - vec2(-10.5, 0.0)) / vec2(10.5, 2.6)) - 1.0) * 2.6;
+  float fin = max(abs(q.x + 19.5 + (q.y - 1.0) * 0.45) - 1.5, max(1.0 - q.y, q.y - 6.5));
+  float tailplane = segment(q, vec2(-22.0, 1.0), vec2(-16.0, 1.0)) - 0.6;
+  float wing = segment(q, vec2(-14.0, 2.9), vec2(-5.5, 2.9)) - 0.8;
+  float strut = segment(q, vec2(-10.0, 2.6), vec2(-11.5, -1.2)) - 0.3;
+  float gear = min(length(q - vec2(-7.5, -3.6)) - 1.1, segment(q, vec2(-7.0, -1.5), vec2(-7.5, -3.6)) - 0.3);
+  float window = (length((q - vec2(-6.2, 1.2)) / vec2(2.2, 0.9)) - 1.0) * 0.9;
+  float prop = (length((q - vec2(0.8, 0.0)) / vec2(0.5, 4.2)) - 1.0) * 0.5;
+  vec3 red = vec3(0.78, 0.09, 0.08), white = vec3(0.95);
+  float sds[7];
+  sds[0] = strut; sds[1] = gear; sds[2] = body; sds[3] = fin; sds[4] = tailplane; sds[5] = wing; sds[6] = window;
+  vec3 cols[7];
+  cols[0] = vec3(0.3); cols[1] = vec3(0.12); cols[2] = red; cols[3] = white; cols[4] = white; cols[5] = white; cols[6] = vec3(0.55, 0.7, 0.85);
+  for (int i = 0; i < 7; i++) {
+    float a = cover(sds[i]);
+    vec3 col = lit(cols[i], vec3(0.0, 1.0, 0.0)) + cols[i] * 0.12 * uNight;
+    acc = acc * (1.0 - a) + vec4(col * a, a);
+  }
+  float blur = cover(prop) * 0.35;
+  acc = acc * (1.0 - blur) + vec4(vec3(0.2) * blur, blur);
+  // a beacon on the tail, after dark
+  float beat = step(0.85, fract(uTime * 0.9));
+  glow += vec3(1.0, 0.15, 0.1) * exp(-length(q - vec2(-20.5, 6.8)) / 1.5) * beat * (0.2 + 1.2 * uNight);
+  if (acc.a <= 0.0) return vec4(0.0);
+  return vec4(haze(acc.rgb / acc.a, 0.35), acc.a);
+}
+
 // ---- the viaduct, and what runs along it ----
 
 
@@ -865,6 +937,12 @@ vec3 scene(vec2 d) {
   if (uFestive > 0.0) {
     vec4 s = sleigh(d, glow);
     col = mix(col, s.rgb, s.a);
+  }
+  if (uBanner >= 0.0) {
+    // its lights' glow kept to it, so they don't shine through the towers
+    vec3 lights = vec3(0.0);
+    vec4 b = banner(d, lights);
+    col = mix(col, b.rgb, b.a) + lights;
   }
 
   // the far hills, then the city from the back forwards
