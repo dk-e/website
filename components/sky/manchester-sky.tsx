@@ -5,7 +5,7 @@ import useSWR from "swr";
 import SkyDial from "./dial";
 import { startSky } from "./renderer";
 import { useClock } from "./use-clock";
-import { isFestive } from "../../lib/festive";
+import { bannerFor, isFestive } from "../../lib/festive";
 import { dateAtHour, FAIR_WEATHER, localHour, skyAt, type Weather } from "../../lib/sky";
 
 const fetcher = (url: string) => fetch(url).then((response) => response.json());
@@ -16,7 +16,8 @@ const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value 
  * The sky over Manchester right now, across the top of the page: the sun
  * or moon where they really are, today's weather, trams and trains along
  * the viaduct. Hover to bring it up, and turn the dial to see another time.
- * At Christmas it snows, and there's a tree, a dressed-up train and more.
+ * At Christmas it snows, and there's a tree, a dressed-up train and more;
+ * on Christmas Day and New Year's Day a plane tows a banner over.
  */
 export default function ManchesterSky() {
   const now = useClock();
@@ -43,6 +44,7 @@ export default function ManchesterSky() {
         date: () => (input.current.hour === null ? new Date() : dateAtHour(input.current.hour)),
         weather: () => input.current.weather,
         festive: () => isFestive(),
+        banner: () => bannerFor(),
       },
       () => setReady(true),
     );
@@ -62,6 +64,19 @@ export default function ManchesterSky() {
     input.current.weather = weather;
     skyRef.current?.refresh(true);
   }, [weather]);
+
+  // Typing "ho ho ho" (spaces or not) at Christmas sends a banner over.
+  useEffect(() => {
+    let typed = "";
+    const key = (event: KeyboardEvent) => {
+      if ((event.target as Element).closest("input, textarea, [contenteditable]")) return;
+      if (event.key.length !== 1) return;
+      typed = (typed + event.key.toLowerCase()).replace(/[^a-z]/g, "").slice(-6);
+      if (typed === "hohoho" && isFestive()) skyRef.current?.flyBanner(bannerFor() ?? "Merry Christmas!");
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, []);
 
   // Bright while the pointer is over the sky; on touch, a tap toggles it.
   useEffect(() => {
