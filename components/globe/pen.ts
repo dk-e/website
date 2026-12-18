@@ -10,7 +10,15 @@ type LampStyle = {
   /** Only lit once the trip has happened. */
   later?: boolean;
 };
-export type Lamp = { x: number; y: number; w: number; h: number; arch: number; colour: string; phase: number };
+export type Lamp = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  arch: number;
+  colour: string;
+  phase: number;
+};
 
 export type Pen = {
   /** A filled shape. */
@@ -20,7 +28,14 @@ export type Pen = {
   /** A rectangle, corner to corner. */
   r(colour: Colour, x0: number, y0: number, x1: number, y1: number): void;
   /** An ellipse. */
-  e(colour: Colour, x: number, y: number, rx: number, ry: number, angle?: number): void;
+  e(
+    colour: Colour,
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    angle?: number,
+  ): void;
   /** A line. */
   s(colour: Colour, width: number, points: Point[]): void;
   /** A lit window or lamp. */
@@ -38,7 +53,8 @@ function inside(points: Point[], x: number, y: number) {
   let hit = false;
   let [px, py] = points[points.length - 1]!;
   for (const [qx, qy] of points) {
-    if (qy > y !== py > y && x < ((px - qx) * (y - qy)) / (py - qy) + qx) hit = !hit;
+    if (qy > y !== py > y && x < ((px - qx) * (y - qy)) / (py - qy) + qx)
+      hit = !hit;
     [px, py] = [qx, qy];
   }
   return hit;
@@ -50,19 +66,23 @@ export function createPen(g: CanvasRenderingContext2D, planned: boolean) {
   // Stone and brick take the orange of the streetlights; glass and snow stay cool.
   const dim = planned ? 0.62 : 1;
   const paint = (colour: Colour) => {
-    const tone = colour[2] >= colour[0] ? [0.5, 0.53, 0.58] : [0.66, 0.55, 0.44];
+    const tone =
+      colour[2] >= colour[0] ? [0.5, 0.53, 0.58] : [0.66, 0.55, 0.44];
     return css(colour.map((value, i) => value * tone[i]! * dim));
   };
   let count = 0;
 
   function make(side: number, ox: number, oy: number): Pen {
-    const place = (points: Point[]) => points.map(([x, y]): Point => [ox + x * side, oy + y]);
-    const trace = (points: Point[]) => points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    const place = (points: Point[]) =>
+      points.map(([x, y]): Point => [ox + x * side, oy + y]);
+    const trace = (points: Point[]) =>
+      points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
     // Anything solid drawn later hides the windows behind it.
     const hide = (points: Point[]) => {
-      for (let i = lamps.length; i--; ) {
+      for (let i = lamps.length; i--;) {
         const lamp = lamps[i]!;
-        if (inside(points, lamp.x + lamp.w / 2, lamp.y + lamp.h / 2)) lamps.splice(i, 1);
+        if (inside(points, lamp.x + lamp.w / 2, lamp.y + lamp.h / 2))
+          lamps.splice(i, 1);
       }
     };
     return {
@@ -83,10 +103,19 @@ export function createPen(g: CanvasRenderingContext2D, planned: boolean) {
         g.fill("evenodd");
       },
       r(colour, x0, y0, x1, y1) {
-        const [a, b] = place([[x0, y0], [x1, y1]]) as [Point, Point];
+        const [a, b] = place([
+          [x0, y0],
+          [x1, y1],
+        ]) as [Point, Point];
         g.fillStyle = paint(colour);
-        g.fillRect(Math.min(a[0], b[0]), a[1], Math.abs(b[0] - a[0]), b[1] - a[1]);
-        if (Math.min(Math.abs(x1 - x0), y1 - y0) > 3) hide([a, [b[0], a[1]], b, [a[0], b[1]]]);
+        g.fillRect(
+          Math.min(a[0], b[0]),
+          a[1],
+          Math.abs(b[0] - a[0]),
+          b[1] - a[1],
+        );
+        if (Math.min(Math.abs(x1 - x0), y1 - y0) > 3)
+          hide([a, [b[0], a[1]], b, [a[0], b[1]]]);
       },
       e(colour, x, y, rx, ry, angle = 0) {
         g.fillStyle = paint(colour);
@@ -105,7 +134,15 @@ export function createPen(g: CanvasRenderingContext2D, planned: boolean) {
       L(x, y, w, h, { on = 1, arch = 0, col = WARM, later }) {
         if (later ? planned : on < 0.5) return;
         const phase = (count++ * 0.618) % 1;
-        lamps.push({ x: ox + (side < 0 ? -x - w : x), y: oy + y, w, h, arch, colour: css(col), phase });
+        lamps.push({
+          x: ox + (side < 0 ? -x - w : x),
+          y: oy + y,
+          w,
+          h,
+          arch,
+          colour: css(col),
+          phase,
+        });
       },
       beacon(x, y) {
         g.fillStyle = "rgb(255 74 58)";
@@ -122,7 +159,10 @@ export function createPen(g: CanvasRenderingContext2D, planned: boolean) {
   return { pen: make(1, 0, 0), lamps };
 }
 
-export function drawLamp(g: CanvasRenderingContext2D, { x, y, w, h, arch }: Lamp) {
+export function drawLamp(
+  g: CanvasRenderingContext2D,
+  { x, y, w, h, arch }: Lamp,
+) {
   if (!arch) return g.fillRect(x, y, w, h);
   const r = Math.min(h * 0.6, (w / 2) * arch);
   g.beginPath();

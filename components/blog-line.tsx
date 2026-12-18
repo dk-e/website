@@ -14,9 +14,14 @@ export type LinePost = {
 };
 
 const fetcher = (url: string) =>
-  fetch(url).then((r) => r.json() as Promise<{ views: Record<string, number> | null }>);
+  fetch(url).then(
+    (r) => r.json() as Promise<{ views: Record<string, number> | null }>,
+  );
 
-const compact = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat("en-GB", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
 export default function BlogLine({ posts }: { posts: LinePost[] }) {
   const [active, setActive] = useState(0);
@@ -27,13 +32,16 @@ export default function BlogLine({ posts }: { posts: LinePost[] }) {
   // With only a few posts, being the most read doesn't say much.
   const mostRead =
     views && posts.length > 3
-      ? posts.reduce((top, post) => ((views[post.slug] ?? 0) > (views[top.slug] ?? 0) ? post : top)).slug
+      ? posts.reduce((top, post) =>
+          (views[post.slug] ?? 0) > (views[top.slug] ?? 0) ? post : top,
+        ).slug
       : null;
 
   useEffect(() => {
     if (!window.matchMedia("(hover: none)").matches) return;
     const follow = () => {
-      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      const { scrollTop, scrollHeight, clientHeight } =
+        document.documentElement;
       const max = scrollHeight - clientHeight;
       if (max <= 0) return;
       // Sweeps from the top of the window to the bottom, so the first and last posts can both be reached.
@@ -56,7 +64,9 @@ export default function BlogLine({ posts }: { posts: LinePost[] }) {
             <Link
               href={`/blog/${post.slug}`}
               className="group flex items-start gap-3.5 py-5 min-[481px]:min-h-33 min-[481px]:gap-5"
-              onPointerEnter={(event) => event.pointerType === "mouse" && setActive(i)}
+              onPointerEnter={(event) =>
+                event.pointerType === "mouse" && setActive(i)
+              }
               onFocus={() => setActive(i)}
             >
               <span className="min-w-0 flex-1">
@@ -74,11 +84,17 @@ export default function BlogLine({ posts }: { posts: LinePost[] }) {
                       {compact.format(count)} {count === 1 ? "view" : "views"}
                     </span>
                   )}
-                  {post.slug === mostRead && <span className="text-accent">Most read</span>}
+                  {post.slug === mostRead && (
+                    <span className="text-accent">Most read</span>
+                  )}
                 </span>
               </span>
               {hasScene(post.slug) && (
-                <ViewTransition name={`scene-${post.slug}`} share="scene-morph" default="none">
+                <ViewTransition
+                  name={`scene-${post.slug}`}
+                  share="scene-morph"
+                  default="none"
+                >
                   <span className="line-scene">
                     <PostScene slug={post.slug} playing={i === active} />
                   </span>

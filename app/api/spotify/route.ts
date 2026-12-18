@@ -1,7 +1,9 @@
 import { cdnCache } from "../../../lib/cache";
 
 const BASIC = new TextEncoder()
-  .encode(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`)
+  .encode(
+    `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`,
+  )
   .toBase64();
 
 const NOT_PLAYING = { isPlaying: false };
@@ -65,7 +67,8 @@ async function getNowPlaying() {
     : (item.show?.name ?? "");
 
   // Spotify lists covers largest first; the last one (64px) is plenty for a 16px thumbnail.
-  const images: { url: string }[] = item.album?.images ?? item.images ?? item.show?.images ?? [];
+  const images: { url: string }[] =
+    item.album?.images ?? item.images ?? item.show?.images ?? [];
 
   return {
     isPlaying: data.is_playing,

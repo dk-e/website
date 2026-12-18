@@ -10,7 +10,8 @@ type Presence = {
 };
 
 function describe({ status, app, lastSeen, call }: Presence) {
-  if (status === "offline") return lastSeen ? `Last online ${ago(lastSeen)}` : "Offline";
+  if (status === "offline")
+    return lastSeen ? `Last online ${ago(lastSeen)}` : "Offline";
   if (call) return "On a call";
   if (status === "idle") return "Away from my Mac";
   return app ? `Using ${app}` : "Online";
@@ -34,8 +35,10 @@ const DAY = 24 * HOUR;
 function ago(at: number) {
   const elapsed = Date.now() - at;
   if (elapsed < MINUTE) return "just now";
-  if (elapsed < HOUR) return relative.format(-Math.floor(elapsed / MINUTE), "minute");
-  if (elapsed < DAY) return relative.format(-Math.floor(elapsed / HOUR), "hour");
+  if (elapsed < HOUR)
+    return relative.format(-Math.floor(elapsed / MINUTE), "minute");
+  if (elapsed < DAY)
+    return relative.format(-Math.floor(elapsed / HOUR), "hour");
   return relative.format(-Math.floor(elapsed / DAY), "day");
 }
 

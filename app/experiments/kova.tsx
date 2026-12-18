@@ -33,15 +33,42 @@ const rounds = [
 
 function Highlighted({ code }: { code: string }) {
   return code.split(/\b(enum|fn|match|int|\d+)\b/).map((part, i) =>
-    i % 2 ? <span key={i} className={/\d/.test(part) ? "text-[#fab387]" : "text-accent"}>{part}</span> : part,
+    i % 2 ? (
+      <span
+        key={i}
+        className={/\d/.test(part) ? "text-[#fab387]" : "text-accent"}
+      >
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
 
 function Fingerprint({ hash }: { hash: string }) {
-  const bits = [...hash].flatMap((digit) => [8, 4, 2, 1].map((bit) => parseInt(digit, 16) & bit));
+  const bits = [...hash].flatMap((digit) =>
+    [8, 4, 2, 1].map((bit) => parseInt(digit, 16) & bit),
+  );
   return (
-    <svg viewBox="0 0 8 8" aria-hidden="true" shapeRendering="crispEdges" className={styles.fingerprint}>
-      {bits.map((on, i) => on > 0 && <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" />)}
+    <svg
+      viewBox="0 0 8 8"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+      className={styles.fingerprint}
+    >
+      {bits.map(
+        (on, i) =>
+          on > 0 && (
+            <rect
+              key={i}
+              x={i % 8}
+              y={Math.floor(i / 8)}
+              width="1"
+              height="1"
+            />
+          ),
+      )}
     </svg>
   );
 }
@@ -53,10 +80,16 @@ export default function Kova() {
   return (
     <div className="space-y-8">
       <div className={styles.code}>
-        <pre tabIndex={0} aria-label="shapes.kv"><code><Highlighted code={example} /></code></pre>
+        <pre tabIndex={0} aria-label="shapes.kv">
+          <code>
+            <Highlighted code={example} />
+          </code>
+        </pre>
         <div>
           <p className="text-xs text-zinc-500">Prints</p>
-          <pre><samp>{"25\n42\n0"}</samp></pre>
+          <pre>
+            <samp>{"25\n42\n0"}</samp>
+          </pre>
         </div>
       </div>
 
@@ -67,26 +100,52 @@ export default function Kova() {
         <ol className={styles.rounds}>
           {rounds.map(({ by, hash }, i) => (
             <li key={by} data-done={i < done || undefined}>
-              <div className={styles.print}>{i < done && <Fingerprint hash={hash} />}</div>
+              <div className={styles.print}>
+                {i < done && <Fingerprint hash={hash} />}
+              </div>
               <div>
                 <p className="text-sm font-medium">Round {i + 1}</p>
-                <p className="text-sm text-pretty text-zinc-400">Compiled by {by}</p>
-                {i < done && <p className="mt-1 font-mono text-xs text-zinc-500">{hash.slice(0, 8)}</p>}
+                <p className="text-sm text-pretty text-zinc-400">
+                  Compiled by {by}
+                </p>
+                {i < done && (
+                  <p className="mt-1 font-mono text-xs text-zinc-500">
+                    {hash.slice(0, 8)}
+                  </p>
+                )}
               </div>
             </li>
           ))}
         </ol>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" className={styles.button} onClick={() => setDone(finished ? 0 : done + 1)}>
-            {finished ? <><Undo2 aria-hidden /> Start again</> : <>{done ? "Compile it again" : "Compile the compiler"} <ArrowRight aria-hidden /></>}
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => setDone(finished ? 0 : done + 1)}
+          >
+            {finished ? (
+              <>
+                <Undo2 aria-hidden /> Start again
+              </>
+            ) : (
+              <>
+                {done ? "Compile it again" : "Compile the compiler"}{" "}
+                <ArrowRight aria-hidden />
+              </>
+            )}
           </button>
-          <p role="status" className="flex-1 basis-64 text-sm text-pretty text-zinc-400">
-            {[
-              "Each round compiles the same file, compiler.kv.",
-              "That’s the first compiler written in Kova. The picture is a fingerprint of the C it became.",
-              "Kova has compiled itself, and the fingerprint matches.",
-              "All three match, so Kova can build itself without changing. These are from a real build.",
-            ][done]}
+          <p
+            role="status"
+            className="flex-1 basis-64 text-sm text-pretty text-zinc-400"
+          >
+            {
+              [
+                "Each round compiles the same file, compiler.kv.",
+                "That’s the first compiler written in Kova. The picture is a fingerprint of the C it became.",
+                "Kova has compiled itself, and the fingerprint matches.",
+                "All three match, so Kova can build itself without changing. These are from a real build.",
+              ][done]
+            }
           </p>
         </div>
       </div>

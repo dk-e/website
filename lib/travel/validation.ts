@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { countryByCode, currentVisitDate, isUpcoming, latestAllowedDate } from "./model";
+import {
+  countryByCode,
+  currentVisitDate,
+  isUpcoming,
+  latestAllowedDate,
+} from "./model";
 import type { Visit } from "./model";
 
 const INVALID_VISIT = "Invalid visit.";
@@ -22,22 +27,20 @@ const visitSchema = z.object(
       .refine((code) => countryByCode.has(code), {
         message: INVALID_COUNTRY,
       }),
-    date: z
-      .string({ error: INVALID_DATE })
-      .superRefine((date, context) => {
-        if (!date) return;
+    date: z.string({ error: INVALID_DATE }).superRefine((date, context) => {
+      if (!date) return;
 
-        const parsed = new Date(`${date}T00:00:00Z`);
-        if (
-          !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-          Number.isNaN(parsed.valueOf()) ||
-          parsed.toISOString().slice(0, 10) !== date ||
-          date < "1900-01-01" ||
-          date > latestAllowedDate()
-        ) {
-          context.addIssue({ code: "custom", message: INVALID_DATE_RANGE });
-        }
-      }),
+      const parsed = new Date(`${date}T00:00:00Z`);
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        Number.isNaN(parsed.valueOf()) ||
+        parsed.toISOString().slice(0, 10) !== date ||
+        date < "1900-01-01" ||
+        date > latestAllowedDate()
+      ) {
+        context.addIssue({ code: "custom", message: INVALID_DATE_RANGE });
+      }
+    }),
     city: z
       .string({ error: INVALID_CITY })
       .max(100, { message: INVALID_CITY })
@@ -84,13 +87,19 @@ export function parseVisits(value: unknown): Visit[] {
   return result.data;
 }
 
-export function parseLatestCountry(value: unknown, visits: Visit[], today = currentVisitDate()) {
+export function parseLatestCountry(
+  value: unknown,
+  visits: Visit[],
+  today = currentVisitDate(),
+) {
   const result = z
     .string({ error: INVALID_LATEST_COUNTRY })
     .refine(
       (country) =>
         country === "" ||
-        visits.some((visit) => visit.country === country && !isUpcoming(visit, today)),
+        visits.some(
+          (visit) => visit.country === country && !isUpcoming(visit, today),
+        ),
       { message: INVALID_LATEST_COUNTRY },
     )
     .safeParse(value);

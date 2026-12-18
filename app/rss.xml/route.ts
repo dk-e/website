@@ -6,7 +6,11 @@ const SITE = "https://dann.my";
 export const dynamic = "force-static";
 
 const escape = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 export async function GET() {
   const posts = await getBlogPosts();
@@ -36,5 +40,7 @@ ${posts[0] ? `    <lastBuildDate>${new Date(posts[0].metadata.date).toUTCString(
 </rss>
 `;
 
-  return new Response(xml, { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } });
+  return new Response(xml, {
+    headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
+  });
 }

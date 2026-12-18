@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Contributions, ContributionsPlaceholder } from "../../components/contributions";
+import {
+  Contributions,
+  ContributionsPlaceholder,
+} from "../../components/contributions";
 import { ArrowUpRight, Plus } from "lucide-react";
 import BackLink from "../../components/back-link";
 import { githubUsername } from "../../lib/github";
@@ -17,14 +20,16 @@ const github = `https://github.com/${githubUsername}`;
 const tools = [
   {
     name: "Paperline",
-    description: "A PDF reader for Chrome. Highlights and notes stay on your device.",
+    description:
+      "A PDF reader for Chrome. Highlights and notes stay on your device.",
     href: `${github}/paperline`,
     link: "View on GitHub",
     Demo: Paperline,
   },
   {
     name: "Loft",
-    description: "Drop a file into the Mac menu bar and get a link back from Cloudflare R2.",
+    description:
+      "Drop a file into the Mac menu bar and get a link back from Cloudflare R2.",
     href: "https://loft-drive.vercel.app",
     link: "Visit Loft",
     Demo: Loft,
@@ -48,7 +53,8 @@ const tools = [
 const experiments = [
   {
     name: "Nandglass",
-    description: "A 16-bit computer built from 1,528 NAND gates. You can play a game on it.",
+    description:
+      "A 16-bit computer built from 1,528 NAND gates. You can play a game on it.",
     href: "/experiments#nandglass",
   },
   {
@@ -59,8 +65,10 @@ const experiments = [
 ];
 
 const section = "grid items-start gap-2 sm:grid-cols-[9rem_1fr] sm:gap-6";
-const row = "flex items-center justify-between gap-4 py-3.5 transition-colors hover:text-accent focus-visible:text-accent";
-const descriptionStyle = "mt-1 block text-sm leading-relaxed text-pretty text-zinc-400";
+const row =
+  "flex items-center justify-between gap-4 py-3.5 transition-colors hover:text-accent focus-visible:text-accent";
+const descriptionStyle =
+  "mt-1 block text-sm leading-relaxed text-pretty text-zinc-400";
 
 export default function ProjectsPage() {
   return (
@@ -69,7 +77,8 @@ export default function ProjectsPage() {
         <BackLink href="/" />
         <h1 className="page-title">Projects</h1>
         <p className="max-w-[56ch] leading-relaxed text-pretty text-zinc-400">
-          Some of these started with “I wish I had a tool for that”. Others were just an excuse to figure out how something works.
+          Some of these started with “I wish I had a tool for that”. Others were
+          just an excuse to figure out how something works.
         </p>
       </header>
 
@@ -82,16 +91,24 @@ export default function ProjectsPage() {
         <div className="min-w-0 divide-y divide-white/10">
           {tools.map(({ name, description, href, link, Demo }) => (
             <details key={name} name="tools" className="group">
-              <summary className={`${row} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+              <summary
+                className={`${row} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+              >
                 <span>
                   <span className="font-medium">{name}</span>
                   <span className={descriptionStyle}>{description}</span>
                 </span>
-                <Plus aria-hidden className="size-4 shrink-0 text-zinc-400 group-open:rotate-45 group-open:text-accent motion-safe:transition-transform" />
+                <Plus
+                  aria-hidden
+                  className="size-4 shrink-0 text-zinc-400 group-open:rotate-45 group-open:text-accent motion-safe:transition-transform"
+                />
               </summary>
               <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
                 <Demo />
-                <a href={href} className="inline-flex items-center gap-1 py-2 text-sm text-accent hover:underline">
+                <a
+                  href={href}
+                  className="inline-flex items-center gap-1 py-2 text-sm text-accent hover:underline"
+                >
                   {link} <ArrowUpRight aria-hidden className="size-4" />
                 </a>
               </div>
@@ -109,7 +126,10 @@ export default function ProjectsPage() {
                 <span className="font-medium">{name}</span>
                 <span className={descriptionStyle}>{description}</span>
               </span>
-              <ArrowUpRight aria-hidden className="size-4 shrink-0 text-zinc-400" />
+              <ArrowUpRight
+                aria-hidden
+                className="size-4 shrink-0 text-zinc-400"
+              />
             </Link>
           ))}
         </div>

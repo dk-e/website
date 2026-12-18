@@ -12,9 +12,14 @@ const links = [
 export default function Footer() {
   return (
     <footer className="mt-auto pt-20 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-white/10 pt-5 text-xs text-zinc-400 sm:gap-x-5 sm:text-sm [&_a]:transition-colors [&_a:hover]:text-accent [&_a:focus-visible]:text-accent">
+      <nav
+        aria-label="Footer"
+        className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-white/10 pt-5 text-xs text-zinc-400 sm:gap-x-5 sm:text-sm [&_a]:transition-colors [&_a:hover]:text-accent [&_a:focus-visible]:text-accent"
+      >
         {links.map(([label, href]) => (
-          <a key={label} href={href}>{label}</a>
+          <a key={label} href={href}>
+            {label}
+          </a>
         ))}
         <Edge build={`next ${version}${commit ? ` (${commit})` : ""}`} />
       </nav>

@@ -4,15 +4,27 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { startGlobe } from "./engine";
 import { flag, formatVisitDate } from "../../lib/travel/model";
-import { liveCountry, type LivePlace, type Trip } from "../../lib/travel/passport";
+import {
+  liveCountry,
+  type LivePlace,
+  type Trip,
+} from "../../lib/travel/passport";
 
 function when({ date, planned }: Trip) {
   if (!date) return "";
-  return planned ? `Planned for ${formatVisitDate(date)}` : formatVisitDate(date);
+  return planned
+    ? `Planned for ${formatVisitDate(date)}`
+    : formatVisitDate(date);
 }
 
 /** Holds the globe's place on the page, full width, while it loads. */
-export function GlobeStage({ ref, children }: { ref?: React.Ref<HTMLDivElement>; children?: React.ReactNode }) {
+export function GlobeStage({
+  ref,
+  children,
+}: {
+  ref?: React.Ref<HTMLDivElement>;
+  children?: React.ReactNode;
+}) {
   return (
     <div
       ref={ref}
@@ -24,7 +36,13 @@ export function GlobeStage({ ref, children }: { ref?: React.Ref<HTMLDivElement>;
 }
 
 /** Everywhere I've been, as lights on the earth at night, with the whole list underneath. */
-export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePlace | null | undefined }) {
+export default function Globe({
+  trips,
+  place,
+}: {
+  trips: Trip[];
+  place?: LivePlace | null | undefined;
+}) {
   const live = liveCountry(place);
   const city = live && place?.city?.trim();
   const here = city ? `${city} · Here now` : "Here now";
@@ -36,12 +54,20 @@ export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePla
   const [failed, setFailed] = useState(false);
 
   // A country both visited and planned again counts as visited.
-  const places = [...new Map([...trips].sort((a, b) => Number(b.planned) - Number(a.planned)).map((trip) => [trip.code, trip])).values()];
+  const places = [
+    ...new Map(
+      [...trips]
+        .sort((a, b) => Number(b.planned) - Number(a.planned))
+        .map((trip) => [trip.code, trip]),
+    ).values(),
+  ];
   const current = places.find((trip) => trip.code === selected);
   const visited = places.filter((trip) => !trip.planned).length;
 
   // Starting over is costly, so only when the countries themselves change.
-  const key = JSON.stringify(places.map(({ code, name, planned }) => ({ code, name, planned })));
+  const key = JSON.stringify(
+    places.map(({ code, name, planned }) => ({ code, name, planned })),
+  );
   useEffect(() => {
     const started = startGlobe(stage.current!, {
       trips: JSON.parse(key),
@@ -93,17 +119,28 @@ export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePla
 
   return (
     <>
-      <div className={`transition-opacity duration-1000 motion-reduce:transition-none ${ready ? "opacity-100" : "opacity-0"}`}>
+      <div
+        className={`transition-opacity duration-1000 motion-reduce:transition-none ${ready ? "opacity-100" : "opacity-0"}`}
+      >
         <GlobeStage ref={stage}>
           <p
             role="status"
             className="pointer-events-none absolute inset-x-0 bottom-3 text-center leading-snug [text-shadow:0_0_6px_#000,0_0_14px_#000] sm:bottom-5"
           >
             {current && (
-              <span key={current.code} className="block motion-safe:animate-[home-fade_500ms_ease-out_350ms_backwards]">
-                <span className="block text-lg font-semibold text-zinc-50">{current.name}</span>
-                {current.code === live && <span className="block text-sm text-emerald-400">{here}</span>}
-                <span className="block text-sm text-zinc-400">{when(current)}</span>
+              <span
+                key={current.code}
+                className="block motion-safe:animate-[home-fade_500ms_ease-out_350ms_backwards]"
+              >
+                <span className="block text-lg font-semibold text-zinc-50">
+                  {current.name}
+                </span>
+                {current.code === live && (
+                  <span className="block text-sm text-emerald-400">{here}</span>
+                )}
+                <span className="block text-sm text-zinc-400">
+                  {when(current)}
+                </span>
               </span>
             )}
           </p>
@@ -113,7 +150,10 @@ export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePla
       <details ref={picker} className="group relative mx-auto -mt-2 w-fit">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 py-2 text-sm text-zinc-400 transition-colors hover:text-accent focus-visible:text-accent [&::-webkit-details-marker]:hidden">
           {visited} countries
-          <ChevronUp aria-hidden="true" className="size-3.5 transition-transform group-open:rotate-180" />
+          <ChevronUp
+            aria-hidden="true"
+            className="size-3.5 transition-transform group-open:rotate-180"
+          />
         </summary>
         <ul
           aria-label="Countries and visit dates"
@@ -129,7 +169,10 @@ export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePla
                 className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-zinc-200 hover:bg-white/10 focus-visible:bg-white/10 aria-pressed:bg-white/10 disabled:cursor-default"
               >
                 {/* Keep Safari from painting the rest of the row with the colour font’s last fill. */}
-                <span aria-hidden="true" className="transform-gpu font-[family-name:'Apple_Color_Emoji','Country_Flags'] text-base">
+                <span
+                  aria-hidden="true"
+                  className="transform-gpu font-[family-name:'Apple_Color_Emoji','Country_Flags'] text-base"
+                >
                   {flag(trip.code)}
                 </span>
                 {trip.name}

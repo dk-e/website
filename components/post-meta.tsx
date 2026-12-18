@@ -14,7 +14,9 @@ export default function PostMeta({ slug, date, content }: Props) {
     <div className="flex flex-wrap items-center gap-x-[1.125rem] gap-y-1.5 text-sm tabular-nums text-zinc-500">
       <span className="inline-flex items-center gap-1.5">
         <CalendarDays aria-hidden="true" className="size-3.5" />
-        <time dateTime={new Date(date).toISOString()}>{formatDate(date, "long")}</time>
+        <time dateTime={new Date(date).toISOString()}>
+          {formatDate(date, "long")}
+        </time>
       </span>
       <span className="inline-flex items-center gap-1.5">
         <Clock aria-hidden="true" className="size-3.5" />

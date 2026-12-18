@@ -4,11 +4,21 @@ import { type KeyboardEvent, useReducer } from "react";
 
 const MAX_LINE = 26;
 
-type State = { lines: string[]; row: number; col: number; hyper: boolean; terminal: boolean };
+type State = {
+  lines: string[];
+  row: number;
+  col: number;
+  hyper: boolean;
+  terminal: boolean;
+};
 type Action = { press: string } | { hyper: boolean };
 
 const start: State = {
-  lines: ["hyper turns I J K L", "into arrow keys, so my", "hands never have to move"],
+  lines: [
+    "hyper turns I J K L",
+    "into arrow keys, so my",
+    "hands never have to move",
+  ],
   row: 1,
   col: 5,
   hyper: false,
@@ -34,13 +44,21 @@ function reducer(state: State, action: Action): State {
     const line = state.lines[state.row]!;
     if (line.length >= MAX_LINE) return state;
     const typed = line.slice(0, state.col) + key + line.slice(state.col);
-    return { ...state, lines: state.lines.with(state.row, typed), col: state.col + 1 };
+    return {
+      ...state,
+      lines: state.lines.with(state.row, typed),
+      col: state.col + 1,
+    };
   }
 
   if (key === "t") return { ...state, terminal: !state.terminal };
   const [down, right] = moves[key]!;
   const row = clamp(state.row + down, state.lines.length - 1);
-  return { ...state, row, col: clamp(state.col + right, state.lines[row]!.length) };
+  return {
+    ...state,
+    row,
+    col: clamp(state.col + right, state.lines[row]!.length),
+  };
 }
 
 // What each key does while hyper is on.
@@ -56,7 +74,10 @@ const keys: Record<string, { hint: string; label: string }> = {
 
 /** A toy of my Mac's hyper key: with it off the keys type, with it on they move the cursor. */
 export default function HyperKey() {
-  const [{ lines, row, col, hyper, terminal }, dispatch] = useReducer(reducer, start);
+  const [{ lines, row, col, hyper, terminal }, dispatch] = useReducer(
+    reducer,
+    start,
+  );
 
   function keyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -68,7 +89,8 @@ export default function HyperKey() {
 
   // macOS sends Caps Lock as a keydown when it goes on and a keyup when it goes off.
   function capsLock(event: KeyboardEvent) {
-    if (event.key === "CapsLock") dispatch({ hyper: event.getModifierState("CapsLock") });
+    if (event.key === "CapsLock")
+      dispatch({ hyper: event.getModifierState("CapsLock") });
   }
 
   const capRow = (letters: string) =>
@@ -79,7 +101,11 @@ export default function HyperKey() {
           key={letter}
           type="button"
           className="hyper-cap"
-          aria-label={hyper ? `Hyper ${letter.toUpperCase()}: ${label}` : letter.toUpperCase()}
+          aria-label={
+            hyper
+              ? `Hyper ${letter.toUpperCase()}: ${label}`
+              : letter.toUpperCase()
+          }
           onClick={() => dispatch({ press: letter })}
         >
           <span>{letter.toUpperCase()}</span>

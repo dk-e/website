@@ -20,9 +20,7 @@ export default async function TravelAdminPage() {
       </Link>
       <header>
         <p className="section-kicker">Just for you</p>
-        <h1 className="page-title mt-3">
-          Your travel passport
-        </h1>
+        <h1 className="page-title mt-3">Your travel passport</h1>
         <p className="mt-3 text-sm leading-relaxed text-zinc-500">
           Keep track of where you&apos;ve been. Your map and country totals
           update together.

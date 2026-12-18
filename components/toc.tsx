@@ -10,9 +10,17 @@ const READING_LINE = 120;
 function activeHeading(ids: string[]) {
   const doc = document.documentElement;
   // At the very bottom the last short sections can never reach the line: count them as read.
-  if (doc.scrollTop > 0 && doc.scrollTop + doc.clientHeight >= doc.scrollHeight - 2) return ids.length - 1;
+  if (
+    doc.scrollTop > 0 &&
+    doc.scrollTop + doc.clientHeight >= doc.scrollHeight - 2
+  )
+    return ids.length - 1;
 
-  return ids.findLastIndex((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= READING_LINE);
+  return ids.findLastIndex(
+    (id) =>
+      (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <=
+      READING_LINE,
+  );
 }
 
 function List({ headings }: { headings: TocHeading[] }) {
@@ -21,7 +29,10 @@ function List({ headings }: { headings: TocHeading[] }) {
     <ol className="space-y-1.5 text-sm">
       {headings.map((h) => (
         <li key={h.id} style={{ paddingLeft: `${(h.level - top) * 0.75}rem` }}>
-          <a href={`#${h.id}`} className="block leading-snug text-zinc-500 transition-colors hover:text-zinc-200">
+          <a
+            href={`#${h.id}`}
+            className="block leading-snug text-zinc-500 transition-colors hover:text-zinc-200"
+          >
             {h.text}
           </a>
         </li>
@@ -80,7 +91,10 @@ export default function Toc({ headings }: { headings: TocHeading[] }) {
     <>
       <details className="group rounded-lg border border-zinc-800 px-4 py-2.5 xl:hidden">
         <summary className="section-kicker cursor-pointer list-none select-none py-0.5 marker:hidden">
-          <span className="inline-block transition-transform group-open:rotate-90">›</span> On this page
+          <span className="inline-block transition-transform group-open:rotate-90">
+            ›
+          </span>{" "}
+          On this page
         </summary>
         <nav aria-label="On this page" className="pb-1 pt-3">
           <List headings={headings} />

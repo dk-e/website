@@ -27,7 +27,10 @@ export default function CopyButton({ code }: { code: string }) {
       aria-label={copied ? "Copied" : "Copy code"}
       className="inline-flex size-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200 focus-visible:text-accent"
     >
-      <Icon aria-hidden="true" className={`size-3.5 ${copied ? "text-accent" : ""}`} />
+      <Icon
+        aria-hidden="true"
+        className={`size-3.5 ${copied ? "text-accent" : ""}`}
+      />
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
       </span>

@@ -5,25 +5,88 @@ function Homeserver() {
   return (
     <>
       <path d="M0 82h160v18H0z" fill="#131221" />
-      <rect x="22" y="26" width="38" height="56" rx="3" fill="#1f1d33" stroke="#4b466b" />
+      <rect
+        x="22"
+        y="26"
+        width="38"
+        height="56"
+        rx="3"
+        fill="#1f1d33"
+        stroke="#4b466b"
+      />
       <rect x="27" y="31" width="28" height="34" rx="2" fill="#0c0b16" />
       <g className="server-fan">
-        <circle cx="41" cy="48" r="11" fill="none" stroke="#b4befe" strokeWidth="1.5" />
-        <path d="M41 48q-6-3-3-9 5 2 3 9 3-6 9-3-2 5-9 3 6 3 3 9-5-2-3-9-3 6-9 3 2-5 9-3" fill="#b4befe" opacity=".75" />
+        <circle
+          cx="41"
+          cy="48"
+          r="11"
+          fill="none"
+          stroke="#b4befe"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M41 48q-6-3-3-9 5 2 3 9 3-6 9-3-2 5-9 3 6 3 3 9-5-2-3-9-3 6-9 3 2-5 9-3"
+          fill="#b4befe"
+          opacity=".75"
+        />
       </g>
       <circle className="server-led" cx="29" cy="73" r="1.8" fill="#a6e3a1" />
-      <path d="M36 73h17" stroke="#4b466b" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M36 73h17"
+        stroke="#4b466b"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
 
-      <path d="M41 22C52 4 106 4 118 44" fill="none" stroke="#b4befe" strokeOpacity=".45" strokeDasharray="1 4" strokeLinecap="round" />
+      <path
+        d="M41 22C52 4 106 4 118 44"
+        fill="none"
+        stroke="#b4befe"
+        strokeOpacity=".45"
+        strokeDasharray="1 4"
+        strokeLinecap="round"
+      />
       {[0, 1, 2].map((i) => (
-        <rect key={i} className="server-packet" x="-3" y="-3" width="6" height="6" rx="1.5" fill="#ffcf36" style={{ animationDelay: `${i * 0.55}s` }} />
+        <rect
+          key={i}
+          className="server-packet"
+          x="-3"
+          y="-3"
+          width="6"
+          height="6"
+          rx="1.5"
+          fill="#ffcf36"
+          style={{ animationDelay: `${i * 0.55}s` }}
+        />
       ))}
 
-      <rect x="94" y="48" width="48" height="31" rx="2.5" fill="#1f1d33" stroke="#71717a" />
+      <rect
+        x="94"
+        y="48"
+        width="48"
+        height="31"
+        rx="2.5"
+        fill="#1f1d33"
+        stroke="#71717a"
+      />
       <path d="M88 79h60l-3 4H91z" fill="#a1a1aa" />
-      <text x="118" y="62" textAnchor="middle" fontSize="6.5" fill="#e4e4e7">backed up</text>
-      <path d="M102 69h32" stroke="#3f3b5c" strokeWidth="3" strokeLinecap="round" />
-      <path className="server-bar" d="M102 69h32" pathLength="1" stroke="#ffcf36" strokeWidth="3" strokeLinecap="round" />
+      <text x="118" y="62" textAnchor="middle" fontSize="6.5" fill="#e4e4e7">
+        backed up
+      </text>
+      <path
+        d="M102 69h32"
+        stroke="#3f3b5c"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        className="server-bar"
+        d="M102 69h32"
+        pathLength="1"
+        stroke="#ffcf36"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
     </>
   );
 }
@@ -35,23 +98,61 @@ function Mac() {
       <path d="M0 0h160v7H0z" fill="#000" opacity=".6" />
       <rect x="12" y="15" width="84" height="52" rx="4" fill="#e4e4e7" />
       <path d="M12 24h84" stroke="#a1a1aa" strokeWidth=".7" />
-      <path d="M20 33h44M20 41h60M20 49h36" stroke="#a1a1aa" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M20 33h44M20 41h60M20 49h36"
+        stroke="#a1a1aa"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
       <g className="mac-terminal">
-        <rect x="62" y="28" width="86" height="50" rx="4" fill="#11111b" stroke="#4b466b" strokeWidth=".7" />
+        <rect
+          x="62"
+          y="28"
+          width="86"
+          height="50"
+          rx="4"
+          fill="#11111b"
+          stroke="#4b466b"
+          strokeWidth=".7"
+        />
         <circle cx="68" cy="34" r="1.6" fill="#f38ba8" />
         <circle cx="73.5" cy="34" r="1.6" fill="#ffcf36" />
         <circle cx="79" cy="34" r="1.6" fill="#a6e3a1" />
-        <text x="68" y="49" fontSize="8" className="scene-mono" fill="#b4befe">~ ❯</text>
+        <text x="68" y="49" fontSize="8" className="scene-mono" fill="#b4befe">
+          ~ ❯
+        </text>
         <rect x="87" y="42" width="4.5" height="8.5" fill="#e4e4e7" />
       </g>
       <g fontSize="7" fontWeight="600" textAnchor="middle" fill="#f4f4f5">
         <g className="mac-key">
-          <rect x="12" y="78" width="36" height="15" rx="3.5" fill="#27272a" stroke="#71717a" strokeWidth=".7" />
-          <text x="30" y="88">hyper</text>
+          <rect
+            x="12"
+            y="78"
+            width="36"
+            height="15"
+            rx="3.5"
+            fill="#27272a"
+            stroke="#71717a"
+            strokeWidth=".7"
+          />
+          <text x="30" y="88">
+            hyper
+          </text>
         </g>
         <g className="mac-key mac-key-t">
-          <rect x="52" y="78" width="16" height="15" rx="3.5" fill="#27272a" stroke="#71717a" strokeWidth=".7" />
-          <text x="60" y="88">T</text>
+          <rect
+            x="52"
+            y="78"
+            width="16"
+            height="15"
+            rx="3.5"
+            fill="#27272a"
+            stroke="#71717a"
+            strokeWidth=".7"
+          />
+          <text x="60" y="88">
+            T
+          </text>
         </g>
       </g>
     </>
@@ -62,17 +163,34 @@ function Mac() {
 function HelloWorld() {
   return (
     <>
-      <rect x="14" y="15" width="132" height="70" rx="5" fill="#11111b" stroke="#4b466b" strokeWidth=".8" />
+      <rect
+        x="14"
+        y="15"
+        width="132"
+        height="70"
+        rx="5"
+        fill="#11111b"
+        stroke="#4b466b"
+        strokeWidth=".8"
+      />
       <path d="M14 27h132" stroke="#313244" strokeWidth=".8" />
       <circle cx="21.5" cy="21" r="1.8" fill="#f38ba8" />
       <circle cx="28" cy="21" r="1.8" fill="#ffcf36" />
       <circle cx="34.5" cy="21" r="1.8" fill="#a6e3a1" />
       <g fontSize="9.5" className="scene-mono">
-        <text x="22" y="45" fill="#b4befe">❯</text>
-        <text className="hello-typed" x="33" y="45" fill="#e4e4e7">echo hello world</text>
+        <text x="22" y="45" fill="#b4befe">
+          ❯
+        </text>
+        <text className="hello-typed" x="33" y="45" fill="#e4e4e7">
+          echo hello world
+        </text>
         <g className="hello-output">
-          <text x="22" y="60" fill="#ffcf36">hello world</text>
-          <text x="22" y="75" fill="#b4befe">❯</text>
+          <text x="22" y="60" fill="#ffcf36">
+            hello world
+          </text>
+          <text x="22" y="75" fill="#b4befe">
+            ❯
+          </text>
           <rect x="33" y="67.5" width="5.5" height="9.5" fill="#e4e4e7" />
         </g>
       </g>
@@ -90,11 +208,22 @@ const scenes: Record<string, () => ReactNode> = {
 export const hasScene = (slug: string) => slug in scenes;
 
 /** A post's little film: plays through once when `playing`, and loops while hovered. */
-export default function PostScene({ slug, playing = true }: { slug: string; playing?: boolean }) {
+export default function PostScene({
+  slug,
+  playing = true,
+}: {
+  slug: string;
+  playing?: boolean;
+}) {
   const Scene = scenes[slug];
   if (!Scene) return null;
   return (
-    <svg viewBox="0 0 160 100" aria-hidden="true" className="post-scene" data-playing={playing || undefined}>
+    <svg
+      viewBox="0 0 160 100"
+      aria-hidden="true"
+      className="post-scene"
+      data-playing={playing || undefined}
+    >
       <defs>
         <linearGradient id={`dusk-${slug}`} x2="0" y2="1">
           <stop stopColor="#14131f" />

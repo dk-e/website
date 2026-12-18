@@ -3,7 +3,13 @@ import Link from "next/link";
 import type { Post } from "../lib/blog";
 import { formatDate } from "../lib/blog";
 
-function Card({ post, direction }: { post: Post; direction: "older" | "newer" }) {
+function Card({
+  post,
+  direction,
+}: {
+  post: Post;
+  direction: "older" | "newer";
+}) {
   const Arrow = direction === "older" ? ArrowLeft : ArrowRight;
   return (
     <Link
@@ -15,21 +21,37 @@ function Card({ post, direction }: { post: Post; direction: "older" | "newer" })
     >
       <span className="section-kicker inline-flex items-center gap-1.5">
         {direction === "older" && (
-          <Arrow aria-hidden="true" className="size-3 transition-transform group-hover:-translate-x-0.5" />
+          <Arrow
+            aria-hidden="true"
+            className="size-3 transition-transform group-hover:-translate-x-0.5"
+          />
         )}
         {direction === "older" ? "Older" : "Newer"}
         {direction === "newer" && (
-          <Arrow aria-hidden="true" className="size-3 transition-transform group-hover:translate-x-0.5" />
+          <Arrow
+            aria-hidden="true"
+            className="size-3 transition-transform group-hover:translate-x-0.5"
+          />
         )}
       </span>
-      <span className="font-semibold text-zinc-50 transition-colors group-hover:text-accent">{post.metadata.title}</span>
-      <span className="text-xs tabular-nums text-zinc-500">{formatDate(post.metadata.date)}</span>
+      <span className="font-semibold text-zinc-50 transition-colors group-hover:text-accent">
+        {post.metadata.title}
+      </span>
+      <span className="text-xs tabular-nums text-zinc-500">
+        {formatDate(post.metadata.date)}
+      </span>
     </Link>
   );
 }
 
 // The posts either side of this one, at the foot of the page.
-export default function PostNav({ older, newer }: { older: Post | undefined; newer: Post | undefined }) {
+export default function PostNav({
+  older,
+  newer,
+}: {
+  older: Post | undefined;
+  newer: Post | undefined;
+}) {
   if (!older && !newer) return null;
   return (
     <nav aria-label="More posts" className="grid gap-3 sm:grid-cols-2">

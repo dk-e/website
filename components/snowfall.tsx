@@ -11,7 +11,15 @@ const subscribe = (onChange: () => void) => {
   return () => clearInterval(id);
 };
 
-type Flake = { x: number; y: number; r: number; speed: number; sway: number; phase: number; alpha: number };
+type Flake = {
+  x: number;
+  y: number;
+  r: number;
+  speed: number;
+  sway: number;
+  phase: number;
+  alpha: number;
+};
 
 const FRAME_MS = 1000 / 30;
 
@@ -19,11 +27,17 @@ const FRAME_MS = 1000 / 30;
 export default function Snowfall() {
   // Only on the home page: it gets in the way of reading everywhere else.
   const home = usePathname() === "/";
-  const festive = useSyncExternalStore(subscribe, () => isFestive(), () => false) && home;
+  const festive =
+    useSyncExternalStore(
+      subscribe,
+      () => isFestive(),
+      () => false,
+    ) && home;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!festive || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!festive || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -51,7 +65,9 @@ export default function Snowfall() {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.round(Math.min(140, Math.max(35, (width * height) / 12_000)));
+      const count = Math.round(
+        Math.min(140, Math.max(35, (width * height) / 12_000)),
+      );
       flakes = flakes.slice(0, count);
       while (flakes.length < count) flakes.push(make(true));
     };
@@ -90,5 +106,11 @@ export default function Snowfall() {
   }, [festive]);
 
   if (!festive) return null;
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 size-full" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-50 size-full"
+    />
+  );
 }
