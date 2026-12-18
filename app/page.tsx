@@ -44,7 +44,7 @@ export default async function Home() {
       <div className="home-reveal mt-3 leading-relaxed text-zinc-300 sm:leading-[1.65] [--home-delay:80ms]">
         <p className="max-sm:text-pretty">
           <span className="sm:mb-2 sm:block sm:text-balance">
-            I’m a {age}-year-old cyber security student &amp; developer based in <Manchester />.
+            I’m a {age} year old cyber security student &amp; developer based in <Manchester />.
           </span>{" "}
           I’m usually building something.{" "}
           <span className="sm:inline-block">

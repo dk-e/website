@@ -126,12 +126,12 @@ export default function Globe({ trips, place }: { trips: Trip[]; place?: LivePla
                 disabled={failed}
                 aria-pressed={trip.code === selected}
                 onClick={() => show(trip.code)}
-                className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-zinc-200 hover:bg-white/10 focus-visible:bg-white/10 aria-pressed:text-accent disabled:cursor-default"
+                className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-zinc-200 hover:bg-white/10 focus-visible:bg-white/10 aria-pressed:bg-white/10 disabled:cursor-default"
               >
                 <span aria-hidden="true" className="font-[family-name:Country_Flags] text-base">{flag(trip.code)}</span>
                 {trip.name}
-                <span className="ml-auto text-right text-xs tabular-nums text-zinc-400">
-                  {trip.code === live && <span className="block text-emerald-400">{here}</span>}
+                <span className="ml-auto text-right text-xs tabular-nums">
+                  {trip.code === live && <span className="block">{here}</span>}
                   {when(trip)}
                 </span>
               </button>
