@@ -91,7 +91,7 @@ function layer(className: string) {
 export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail }: Options) {
   const canvas = document.createElement("canvas");
   canvas.className =
-    "absolute inset-0 size-full cursor-grab touch-pan-y select-none [-webkit-tap-highlight-color:transparent] data-held:cursor-grabbing data-over:cursor-pointer";
+    "absolute inset-0 size-full cursor-grab touch-pinch-zoom select-none [-webkit-tap-highlight-color:transparent] data-held:cursor-grabbing data-over:cursor-pointer";
   canvas.setAttribute("aria-hidden", "true");
   const tip = layer(
     "pointer-events-none absolute left-0 top-0 whitespace-nowrap text-sm font-medium leading-none text-zinc-100 opacity-0 transition-opacity duration-200 [text-shadow:0_0_4px_#000,0_0_10px_#000,0_0_18px_#000] data-on:opacity-100",
@@ -248,7 +248,7 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
   canvas.addEventListener(
     "pointerdown",
     (event) => {
-      if (event.button) return;
+      if (event.button || held) return;
       held = {
         id: event.pointerId,
         x: event.clientX,
@@ -270,8 +270,7 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
       }
       if (event.pointerId !== held.id) return;
       const dx = event.clientX - held.x;
-      // Touch only spins it: up and down still scrolls the page.
-      const dy = held.touch ? 0 : event.clientY - held.y;
+      const dy = event.clientY - held.y;
       if (held.moved < 5) {
         held.moved += Math.abs(dx) + Math.abs(dy);
         if (held.moved < 5) return;
@@ -311,6 +310,7 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
     } else {
       if (performance.now() - at > 90) speed.lon = speed.lat = 0;
       speed.lon = Math.max(-220, Math.min(220, speed.lon));
+      speed.lat = Math.max(-220, Math.min(220, speed.lat));
       freeUntil = performance.now() + RETURN_AFTER_MS;
     }
     wake();
@@ -338,8 +338,9 @@ export function startGlobe(root: HTMLElement, { trips, onSelect, onReady, onFail
         speed.lon *= drag;
         speed.lat *= drag;
       }
-      // Further than the poles only when a country far south has been brought over the top.
-      const low = Math.min(-58, selected ? goal.lat : 0);
+      // Only the upper part of the sphere is visible. Bring the south pole up to landmark height.
+      const r = radius();
+      const low = -90 - Math.asin((view.apex + r - height * GROUND) / r) / RAD;
       view.lat = Math.max(low, Math.min(62, view.lat));
       const away = selected && country(selected);
       if (away && turn(away.centre)[2] < 0.04) {
