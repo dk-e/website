@@ -7,7 +7,12 @@ import PostNav from "../../../components/post-nav";
 import PostScene, { hasScene } from "../../../components/post-scene";
 import ReadingProgress from "../../../components/reading-progress";
 import Toc from "../../../components/toc";
-import { getAdjacentPosts, getBlogPost, getBlogPosts, getHeadings } from "../../../lib/blog";
+import {
+  getAdjacentPosts,
+  getBlogPost,
+  getBlogPosts,
+  getHeadings,
+} from "../../../lib/blog";
 import { MDX } from "./mdx";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,7 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/blog/${post.slug}`,
     },
     // The card with the big preview image (opengraph-image.tsx) when shared on X.
-    twitter: { card: "summary_large_image", title, description, creator: "@lootings" },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      creator: "@lootings",
+    },
   };
 }
 
@@ -70,7 +80,11 @@ export default async function Post({ params }: Props) {
           <PostMeta slug={post.slug} date={date} content={post.content} />
         </div>
         {hasScene(post.slug) && (
-          <ViewTransition name={`scene-${post.slug}`} share="scene-morph" default="none">
+          <ViewTransition
+            name={`scene-${post.slug}`}
+            share="scene-morph"
+            default="none"
+          >
             <div className="w-32 shrink-0 sm:w-56">
               <PostScene slug={post.slug} />
             </div>

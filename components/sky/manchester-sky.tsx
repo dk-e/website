@@ -6,11 +6,18 @@ import SkyDial from "./dial";
 import { startSky } from "./renderer";
 import { useClock } from "./use-clock";
 import { bannerFor, isFestive } from "../../lib/festive";
-import { dateAtHour, FAIR_WEATHER, localHour, skyAt, type Weather } from "../../lib/sky";
+import {
+  dateAtHour,
+  FAIR_WEATHER,
+  localHour,
+  skyAt,
+  type Weather,
+} from "../../lib/sky";
 
 const fetcher = (url: string) => fetch(url).then((response) => response.json());
 
-const rgb = (colour: number[]) => `rgb(${colour.map((value) => Math.round(value * 255)).join(",")})`;
+const rgb = (colour: number[]) =>
+  `rgb(${colour.map((value) => Math.round(value * 255)).join(",")})`;
 
 /**
  * The sky over Manchester right now, across the top of the page: the sun
@@ -25,10 +32,14 @@ export default function ManchesterSky() {
   const [hovering, setHovering] = useState(false);
   const [dialOpen, setDialOpen] = useState(false);
   const [ready, setReady] = useState(false);
-  const { data: weather = FAIR_WEATHER } = useSWR<Weather>("/api/weather", fetcher, {
-    refreshInterval: 15 * 60_000,
-    revalidateOnFocus: false,
-  });
+  const { data: weather = FAIR_WEATHER } = useSWR<Weather>(
+    "/api/weather",
+    fetcher,
+    {
+      refreshInterval: 15 * 60_000,
+      revalidateOnFocus: false,
+    },
+  );
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
@@ -41,7 +52,10 @@ export default function ManchesterSky() {
     const sky = startSky(
       canvasRef.current!,
       {
-        date: () => (input.current.hour === null ? new Date() : dateAtHour(input.current.hour)),
+        date: () =>
+          input.current.hour === null
+            ? new Date()
+            : dateAtHour(input.current.hour),
         weather: () => input.current.weather,
         festive: () => isFestive(),
         banner: () => bannerFor(),
@@ -69,10 +83,16 @@ export default function ManchesterSky() {
   useEffect(() => {
     let typed = "";
     const key = (event: KeyboardEvent) => {
-      if ((event.target as Element).closest("input, textarea, [contenteditable]")) return;
+      if (
+        (event.target as Element).closest("input, textarea, [contenteditable]")
+      )
+        return;
       if (event.key.length !== 1) return;
-      typed = (typed + event.key.toLowerCase()).replace(/[^a-z]/g, "").slice(-6);
-      if (typed === "hohoho" && isFestive()) skyRef.current?.flyBanner(bannerFor() ?? "Merry Christmas!");
+      typed = (typed + event.key.toLowerCase())
+        .replace(/[^a-z]/g, "")
+        .slice(-6);
+      if (typed === "hohoho" && isFestive())
+        skyRef.current?.flyBanner(bannerFor() ?? "Merry Christmas!");
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
@@ -82,13 +102,23 @@ export default function ManchesterSky() {
   useEffect(() => {
     const over = (event: PointerEvent) => {
       const box = bannerRef.current?.getBoundingClientRect();
-      return !!box && event.clientY >= box.top && event.clientY < box.bottom - box.height * 0.2;
+      return (
+        !!box &&
+        event.clientY >= box.top &&
+        event.clientY < box.bottom - box.height * 0.2
+      );
     };
-    const move = (event: PointerEvent) => event.pointerType === "mouse" && setHovering(over(event));
+    const move = (event: PointerEvent) =>
+      event.pointerType === "mouse" && setHovering(over(event));
     const leave = () => setHovering(false);
     const tap = (event: PointerEvent) => {
       if (event.pointerType === "mouse") return;
-      if ((event.target as Element).closest("a, button, [role=button], [data-dial]")) return;
+      if (
+        (event.target as Element).closest(
+          "a, button, [role=button], [data-dial]",
+        )
+      )
+        return;
       setHovering((was) => (over(event) ? !was : false));
     };
     document.addEventListener("pointermove", move, { passive: true });
@@ -123,7 +153,9 @@ export default function ManchesterSky() {
   const sky = shown && skyAt(shown);
   // Dusk and night are the best of it: show them in full.
   const vivid = !!sky && sky.night > 0.15;
-  const fallback = sky ? `linear-gradient(to bottom, ${rgb(sky.top)}, ${rgb(sky.horizon)} 70%, ${rgb(sky.shade)})` : undefined;
+  const fallback = sky
+    ? `linear-gradient(to bottom, ${rgb(sky.top)}, ${rgb(sky.horizon)} 70%, ${rgb(sky.shade)})`
+    : undefined;
 
   return (
     <div
@@ -159,14 +191,26 @@ export default function ManchesterSky() {
                 : "opacity-0 group-data-open/sky:opacity-100 [@media(hover:none)]:pointer-events-none [@media(hover:none)]:group-data-open/sky:pointer-events-auto"
             }`}
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="size-3.5" aria-hidden="true">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="size-3.5"
+              aria-hidden="true"
+            >
               <circle cx="8" cy="8" r="6.25" />
               <path d="M8 4.75V8l2.25 1.5" />
             </svg>
           </button>
           {dialOpen && (
             <div className="pointer-events-auto motion-safe:animate-[sky-dial-in_.18s_ease-out] absolute left-0 top-full mt-2 w-56 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-3 pt-4 shadow-2xl shadow-black/50">
-              <SkyDial hour={hour} liveHour={now ? localHour(now) : 12} onChange={setHour} />
+              <SkyDial
+                hour={hour}
+                liveHour={now ? localHour(now) : 12}
+                onChange={setHour}
+              />
             </div>
           )}
         </div>

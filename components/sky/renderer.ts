@@ -1,7 +1,12 @@
 import { BUILDINGS, FRAGMENT, VERTEX } from "./shader";
 import { FAIR_WEATHER, skyAt, VIEW, type Weather } from "../../lib/sky";
 
-type SkyInput = { date: () => Date; weather: () => Weather; festive: () => boolean; banner: () => string | null };
+type SkyInput = {
+  date: () => Date;
+  weather: () => Weather;
+  festive: () => boolean;
+  banner: () => string | null;
+};
 
 const FRAME_MS = 1000 / 30;
 const BANNER_FLIGHT_S = 40;
@@ -11,19 +16,31 @@ const BANNER_EVERY_S = 90;
  * Draws the scene into the canvas until stopped. Returns null when WebGL
  * isn't available, so the gradient behind the canvas stays.
  */
-export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFrame: () => void) {
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+export function startSky(
+  canvas: HTMLCanvasElement,
+  input: SkyInput,
+  onFirstFrame: () => void,
+) {
+  const gl = canvas.getContext("webgl", {
+    antialias: false,
+    alpha: false,
+    powerPreference: "low-power",
+  });
   if (!gl) return null;
 
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(shader));
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      console.warn(gl.getShaderInfoLog(shader));
     return shader;
   };
   const program = gl.createProgram()!;
-  const shaders = [compile(gl.VERTEX_SHADER, VERTEX), compile(gl.FRAGMENT_SHADER, FRAGMENT)];
+  const shaders = [
+    compile(gl.VERTEX_SHADER, VERTEX),
+    compile(gl.FRAGMENT_SHADER, FRAGMENT),
+  ];
   for (const shader of shaders) gl.attachShader(program, shader);
   gl.bindAttribLocation(program, 0, "aPos");
   gl.linkProgram(program);
@@ -34,13 +51,23 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
   // one triangle over the whole view
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  gl.uniform4fv(at("uB"), BUILDINGS.flatMap(([x, hw, h, kind]) => [x, hw, h, kind]));
-  gl.uniform1fv(at("uBz"), BUILDINGS.map((b) => b[4]));
+  gl.uniform4fv(
+    at("uB"),
+    BUILDINGS.flatMap(([x, hw, h, kind]) => [x, hw, h, kind]),
+  );
+  gl.uniform1fv(
+    at("uBz"),
+    BUILDINGS.map((b) => b[4]),
+  );
   gl.uniform1f(at("uFocus"), VIEW.width / 2 + 40);
 
   // The banner's words, drawn in the page's own font when they're first flown.
@@ -100,7 +127,10 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
     // at Christmas it snows, whatever the forecast says
     const festive = input.festive() ? 1 : 0;
     gl.uniform1f(at("uFestive"), festive);
-    gl.uniform1f(at("uSnow"), Math.max(weather.snow < 0.01 ? 0 : weather.snow, festive * 0.4));
+    gl.uniform1f(
+      at("uSnow"),
+      Math.max(weather.snow < 0.01 ? 0 : weather.snow, festive * 0.4),
+    );
     gl.uniform1f(at("uFog"), weather.fog);
     todays = input.banner();
   };
@@ -135,8 +165,14 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
 
   let first = true;
   const resize = () => {
-    canvas.width = Math.max(1, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.5)));
-    canvas.height = Math.max(1, Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 1.5)));
+    canvas.width = Math.max(
+      1,
+      Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.5)),
+    );
+    canvas.height = Math.max(
+      1,
+      Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 1.5)),
+    );
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(at("uRes"), canvas.width, canvas.height);
     draw();
@@ -149,7 +185,9 @@ export function startSky(canvas: HTMLCanvasElement, input: SkyInput, onFirstFram
   resizer.observe(canvas);
 
   let visible = true;
-  const watcher = new IntersectionObserver(([entry]) => (visible = entry?.isIntersecting ?? true));
+  const watcher = new IntersectionObserver(
+    ([entry]) => (visible = entry?.isIntersecting ?? true),
+  );
   watcher.observe(canvas);
 
   let frame = 0;

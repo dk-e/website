@@ -6,7 +6,8 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
-    "lint": "bun --bun eslint .",
+    "lint": "bun lint",
+    "format": "bun fmt",
     "travel:password": "bun scripts/travel-password.ts"
   },
   "dependencies": {

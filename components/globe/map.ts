@@ -15,7 +15,14 @@ type GlobeMap = {
   cities: Record<string, number[]>;
 };
 /** A country drawn small, to ask whether a point is inside it. */
-type Mask = { west: number; north: number; scale: number; width: number; height: number; data: Uint8ClampedArray };
+type Mask = {
+  west: number;
+  north: number;
+  scale: number;
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+};
 
 export type GlobeCountry = {
   code: string;
@@ -30,7 +37,11 @@ export type GlobeCountry = {
 
 export function vector(lon: number, lat: number): Vector {
   const flat = Math.cos(lat * RAD);
-  return [flat * Math.sin(lon * RAD), Math.sin(lat * RAD), flat * Math.cos(lon * RAD)];
+  return [
+    flat * Math.sin(lon * RAD),
+    Math.sin(lat * RAD),
+    flat * Math.cos(lon * RAD),
+  ];
 }
 
 let loading: Promise<GlobeMap> | undefined;
@@ -38,7 +49,8 @@ let loading: Promise<GlobeMap> | undefined;
 export function loadMap() {
   loading ??= fetch("/globe.json")
     .then(async (response) => {
-      if (!response.ok) throw new Error(`The globe's map returned ${response.status}`);
+      if (!response.ok)
+        throw new Error(`The globe's map returned ${response.status}`);
       const { map, cities } = (await response.json()) as {
         map: Topology<{ countries: GeometryCollection }>;
         cities: GlobeMap["cities"];
@@ -46,7 +58,9 @@ export function loadMap() {
       const countries = new Map(
         feature(map, map.objects.countries).features.map(({ id, geometry }) => [
           String(id),
-          geometry.type === "Polygon" ? [geometry.coordinates] : (geometry as MultiPolygon).coordinates,
+          geometry.type === "Polygon"
+            ? [geometry.coordinates]
+            : (geometry as MultiPolygon).coordinates,
         ]),
       );
       return { countries, cities };
@@ -65,11 +79,18 @@ function canvas(width: number, height: number, readBack = false) {
   return element.getContext("2d", { willReadFrequently: readBack })!;
 }
 
-function fill(g: CanvasRenderingContext2D, polygons: Polygon[], x: (lon: number) => number, y: (lat: number) => number) {
+function fill(
+  g: CanvasRenderingContext2D,
+  polygons: Polygon[],
+  x: (lon: number) => number,
+  y: (lat: number) => number,
+) {
   g.beginPath();
   for (const polygon of polygons)
     for (const ring of polygon) {
-      ring.forEach(([lon, lat], i) => g[i ? "lineTo" : "moveTo"](x(lon!), y(lat!)));
+      ring.forEach(([lon, lat], i) =>
+        g[i ? "lineTo" : "moveTo"](x(lon!), y(lat!)),
+      );
       g.closePath();
     }
   g.fill("evenodd");
@@ -80,14 +101,18 @@ function area(ring: Position[]) {
   let sum = 0;
   let previous = ring.at(-1)!;
   for (const point of ring) {
-    sum += (previous[0]! * point[1]! - point[0]! * previous[1]!) * Math.cos(((previous[1]! + point[1]!) / 2) * RAD);
+    sum +=
+      (previous[0]! * point[1]! - point[0]! * previous[1]!) *
+      Math.cos(((previous[1]! + point[1]!) / 2) * RAD);
     previous = point;
   }
   return Math.abs(sum / 2);
 }
 
 export function mainland(polygons: Polygon[]) {
-  const ring = polygons.map((polygon) => polygon[0]!).sort((a, b) => area(b) - area(a))[0]!;
+  const ring = polygons
+    .map((polygon) => polygon[0]!)
+    .sort((a, b) => area(b) - area(a))[0]!;
   let [sum, x, y] = [0, 0, 0];
   let previous = ring.at(-1)!;
   for (const point of ring) {
@@ -119,23 +144,51 @@ function bounds(polygons: Polygon[]) {
   return { west, south, east, north };
 }
 
-function createMask(polygons: Polygon[], { west, south, east, north }: ReturnType<typeof bounds>): Mask {
+function createMask(
+  polygons: Polygon[],
+  { west, south, east, north }: ReturnType<typeof bounds>,
+): Mask {
   const scale = Math.min(40, 1600 / (east - west), 800 / (north - south));
   const width = Math.ceil((east - west) * scale) + 1;
   const height = Math.ceil((north - south) * scale) + 1;
   const g = canvas(width, height, true);
-  fill(g, polygons, (lon) => (lon - west) * scale, (lat) => (north - lat) * scale);
-  return { west, north, scale, width, height, data: g.getImageData(0, 0, width, height).data };
+  fill(
+    g,
+    polygons,
+    (lon) => (lon - west) * scale,
+    (lat) => (north - lat) * scale,
+  );
+  return {
+    west,
+    north,
+    scale,
+    width,
+    height,
+    data: g.getImageData(0, 0, width, height).data,
+  };
 }
 
-export function contains({ west, north, scale, width, height, data }: Mask, lon: number, lat: number) {
+export function contains(
+  { west, north, scale, width, height, data }: Mask,
+  lon: number,
+  lat: number,
+) {
   const x = Math.floor((lon - west) * scale);
   const y = Math.floor((north - lat) * scale);
-  return x >= 0 && y >= 0 && x < width && y < height && data[(y * width + x) * 4 + 3]! > 127;
+  return (
+    x >= 0 &&
+    y >= 0 &&
+    x < width &&
+    y < height &&
+    data[(y * width + x) * 4 + 3]! > 127
+  );
 }
 
 /** Everything the globe draws, for these countries: their lights, borders and land. */
-export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }[]) {
+export function prepare(
+  map: GlobeMap,
+  trips: { code: string; planned: boolean }[],
+) {
   // Seeded, so the same lights come on every visit.
   let seed = 53479;
   const random = () => {
@@ -172,13 +225,17 @@ export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }
     const mask = createMask(polygons, box);
     const cities: Vector[] = [];
     const list = map.cities[code] ?? [];
-    for (let i = 0; i < list.length; i += 3) cities.push([list[i]!, list[i + 1]!, list[i + 2]!]);
-    const thousands = polygons.reduce((sum, polygon) => sum + area(polygon[0]!), 0) * 12.36;
+    for (let i = 0; i < list.length; i += 3)
+      cities.push([list[i]!, list[i + 1]!, list[i + 2]!]);
+    const thousands =
+      polygons.reduce((sum, polygon) => sum + area(polygon[0]!), 0) * 12.36;
 
     // Every light carries a rank: low ones always show, higher ones join as the globe comes closer.
     const add = (lon: number, lat: number, core: number, rank: number) => {
       const r = random();
-      const brightness = planned ? 0.18 + 0.4 * r * r : Math.min(1, 0.16 + 0.5 * r * r + core * 0.55 * random());
+      const brightness = planned
+        ? 0.18 + 0.4 * r * r
+        : Math.min(1, 0.16 + 0.5 * r * r + core * 0.55 * random());
       const size = planned ? 0.9 + r * 0.5 : 0.7 + r * r * 0.55 + core * 0.5;
       lights.push(...vector(lon, lat), size, brightness, random(), index, rank);
     };
@@ -194,10 +251,15 @@ export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }
       n++;
       // Deserts and ice stay dark: lights thin out away from the cities.
       const nearest = cities.reduce(
-        (best, [cx, cy]) => Math.min(best, Math.hypot((cx - lon) * Math.cos(lat * RAD), cy - lat)),
+        (best, [cx, cy]) =>
+          Math.min(
+            best,
+            Math.hypot((cx - lon) * Math.cos(lat * RAD), cy - lat),
+          ),
         cities.length ? Infinity : 0,
       );
-      if (random() < 0.12 + 0.88 * Math.exp(-((nearest / 3) ** 2))) add(lon, lat, 0, n / spread);
+      if (random() < 0.12 + 0.88 * Math.exp(-((nearest / 3) ** 2)))
+        add(lon, lat, 0, n / spread);
     }
 
     const total = cities.reduce((sum, city) => sum + city[2], 0);
@@ -208,18 +270,30 @@ export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }
         const distance = -Math.log(1 - random()) * 0.8;
         const angle = random() * 2 * Math.PI;
         const lat = cy + Math.sin(angle) * distance * size;
-        const lon = cx + (Math.cos(angle) * distance * size) / Math.cos(lat * RAD);
+        const lon =
+          cx + (Math.cos(angle) * distance * size) / Math.cos(lat * RAD);
         if (contains(mask, lon, lat))
-          add(lon, lat, Math.exp(-distance * 1.6) * Math.min(1, weight / 8), n++ / count);
+          add(
+            lon,
+            lat,
+            Math.exp(-distance * 1.6) * Math.min(1, weight / 8),
+            n++ / count,
+          );
       }
       if (planned) continue;
       const r = 2.2 + weight * 0.55;
       glow.save();
-      glow.translate(((cx + 180) / 360) * GLOW_WIDTH, ((90 - cy) / 360) * GLOW_WIDTH);
+      glow.translate(
+        ((cx + 180) / 360) * GLOW_WIDTH,
+        ((90 - cy) / 360) * GLOW_WIDTH,
+      );
       glow.scale(1 / Math.cos(cy * RAD), 1);
       const gradient = glow.createRadialGradient(0, 0, 0, 0, 0, r);
       gradient.addColorStop(0, `rgb(255 255 255 / ${0.1 + weight * 0.035})`);
-      gradient.addColorStop(0.4, `rgb(255 255 255 / ${0.035 + weight * 0.012})`);
+      gradient.addColorStop(
+        0.4,
+        `rgb(255 255 255 / ${0.035 + weight * 0.012})`,
+      );
       gradient.addColorStop(1, "rgb(255 255 255 / 0)");
       glow.fillStyle = gradient;
       glow.fillRect(-r, -r, 2 * r, 2 * r);
@@ -236,7 +310,13 @@ export function prepare(map: GlobeMap, trips: { code: string; planned: boolean }
           if (Math.abs(a[0]!) > 179.9 && Math.abs(b[0]!) > 179.9) continue;
           outlines.push(...vector(a[0]!, a[1]!), ...vector(b[0]!, b[1]!));
         }
-    countries.push({ code, planned, mask, ...mainland(polygons), outline: [start, outlines.length / 3 - start] });
+    countries.push({
+      code,
+      planned,
+      mask,
+      ...mainland(polygons),
+      outline: [start, outlines.length / 3 - start],
+    });
   }
 
   return {

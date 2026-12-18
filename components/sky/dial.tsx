@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { dateAtHour, formatHour, localHour, sunTimes, swatch } from "../../lib/sky";
+import {
+  dateAtHour,
+  formatHour,
+  localHour,
+  sunTimes,
+  swatch,
+} from "../../lib/sky";
 
 const SIZE = 172;
 const RING = 14;
@@ -58,16 +64,23 @@ export default function SkyDial({
   };
   const hourAt = (event: React.PointerEvent) => {
     const box = ref.current!.getBoundingClientRect();
-    const turn = Math.atan2(event.clientX - (box.left + box.width / 2), -(event.clientY - (box.top + box.height / 2)));
+    const turn = Math.atan2(
+      event.clientX - (box.left + box.width / 2),
+      -(event.clientY - (box.top + box.height / 2)),
+    );
     // to the nearest five minutes
-    return Math.round((((12 + (turn / (Math.PI * 2)) * 24) % 24) + 24) * 12) / 12 % 24;
+    return (
+      (Math.round((((12 + (turn / (Math.PI * 2)) * 24) % 24) + 24) * 12) / 12) %
+      24
+    );
   };
   // Spin back to now the short way round.
   const backToNow = () => {
     cancelAnimationFrame(animation.current);
     const from = shown;
     const distance = ((localHour() - from + 36) % 24) - 12;
-    if (!distance || matchMedia("(prefers-reduced-motion: reduce)").matches) return onChange(null);
+    if (!distance || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return onChange(null);
     const start = performance.now();
     const duration = 300 + Math.abs(distance) * 30;
     const step = (now: number) => {
@@ -91,7 +104,8 @@ export default function SkyDial({
           set_(hourAt(event));
         }}
         onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) set_(hourAt(event));
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            set_(hourAt(event));
         }}
       >
         <div
@@ -106,7 +120,10 @@ export default function SkyDial({
             key={tick}
             aria-hidden="true"
             className="absolute h-1.5 w-px -translate-x-1/2 -translate-y-1/2 bg-white/25"
-            style={{ ...around(tick, SIZE / 2 - RING - 5), rotate: `${(angle(tick) * 180) / Math.PI}deg` }}
+            style={{
+              ...around(tick, SIZE / 2 - RING - 5),
+              rotate: `${(angle(tick) * 180) / Math.PI}deg`,
+            }}
           />
         ))}
         {/* where now is */}
@@ -131,11 +148,15 @@ export default function SkyDial({
           aria-valuetext={`${formatHour(shown)}, ${label}`}
           onKeyDown={(event) => {
             const step =
-              event.key === "ArrowRight" || event.key === "ArrowUp" ? 0.25
-              : event.key === "ArrowLeft" || event.key === "ArrowDown" ? -0.25
-              : event.key === "PageUp" ? 1
-              : event.key === "PageDown" ? -1
-              : 0;
+              event.key === "ArrowRight" || event.key === "ArrowUp"
+                ? 0.25
+                : event.key === "ArrowLeft" || event.key === "ArrowDown"
+                  ? -0.25
+                  : event.key === "PageUp"
+                    ? 1
+                    : event.key === "PageDown"
+                      ? -1
+                      : 0;
             if (step) {
               event.preventDefault();
               set_(Math.round((shown + step) * 4) / 4);
@@ -145,7 +166,10 @@ export default function SkyDial({
             }
           }}
           className="absolute size-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full shadow-[0_1px_4px_rgb(0_0_0/0.5)] ring-2 ring-white outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:cursor-grabbing"
-          style={{ ...around(shown, KNOB_R), background: swatch(dateAtHour(shown)) }}
+          style={{
+            ...around(shown, KNOB_R),
+            background: swatch(dateAtHour(shown)),
+          }}
         />
       </div>
       <div className="flex h-7 items-center">

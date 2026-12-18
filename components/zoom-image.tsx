@@ -6,12 +6,17 @@ import { createPortal } from "react-dom";
 
 // A post image that opens full size over a dimmed page. Click anywhere or press
 // Escape to close. The overlay is portalled to <body>, as images sit inside <p>.
-export default function ZoomImage({ alt = "", className = "", ...props }: ComponentProps<"img">) {
+export default function ZoomImage({
+  alt = "",
+  className = "",
+  ...props
+}: ComponentProps<"img">) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const close = (event: KeyboardEvent) =>
+      event.key === "Escape" && setOpen(false);
     const overflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", close);

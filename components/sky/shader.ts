@@ -53,7 +53,9 @@ export const BUILDINGS = [...LANDMARKS].sort((a, b) => b[4] - a[4]);
 
 // At Christmas a little tree goes up on the end of the tallest crane's jib,
 // as they do on the real ones.
-const TALLEST_CRANE = LANDMARKS.filter((b) => b[3] === KIND.crane).sort((a, b) => b[2] - a[2])[0]!;
+const TALLEST_CRANE = LANDMARKS.filter((b) => b[3] === KIND.crane).sort(
+  (a, b) => b[2] - a[2],
+)[0]!;
 const CRANE_TREE = {
   x: TALLEST_CRANE[0] + TALLEST_CRANE[1] * 0.82,
   y: 300 - TALLEST_CRANE[2] - 2.4,

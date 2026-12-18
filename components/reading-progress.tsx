@@ -13,7 +13,8 @@ export default function ReadingProgress() {
       frame = 0;
       const el = document.documentElement;
       const max = el.scrollHeight - el.clientHeight;
-      const progress = max > 0 ? Math.min(Math.max(el.scrollTop / max, 0), 1) : 0;
+      const progress =
+        max > 0 ? Math.min(Math.max(el.scrollTop / max, 0), 1) : 0;
       bar.style.setProperty("--progress", String(progress));
     };
     const schedule = () => {

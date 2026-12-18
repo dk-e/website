@@ -6,7 +6,8 @@ import type { RedisClient } from "bun";
 export function redisConfigured() {
   return Boolean(
     process.env.REDIS_URL ||
-      (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN),
+    (process.env.UPSTASH_REDIS_REST_URL &&
+      process.env.UPSTASH_REDIS_REST_TOKEN),
   );
 }
 
@@ -24,7 +25,9 @@ let client: Promise<RedisClient> | null = null;
 let tcpDownUntil = 0;
 
 function restConfigured() {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(
+    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN,
+  );
 }
 
 // Bun's auto-reconnect would hold commands until the timeout when Redis is
@@ -82,7 +85,10 @@ export async function redis(command: (string | number)[]): Promise<unknown> {
     if (!restConfigured()) throw new Error("Redis is unavailable.");
     console.warn("Redis TCP failed; falling back to REST.", error);
     tcpDownUntil = Date.now() + TCP_RETRY_MS;
-    client?.then((tcp) => tcp.close(), () => {});
+    client?.then(
+      (tcp) => tcp.close(),
+      () => {},
+    );
     client = null;
     return viaRest(command);
   }

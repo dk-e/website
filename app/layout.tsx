@@ -15,7 +15,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://dann.my"),
   title: { default: "Dan Keenan", template: "%s | Dan Keenan" },
   description: "Cyber security student.",
-  alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: "Dan Keenan" }] } },
+  alternates: {
+    types: {
+      "application/rss+xml": [{ url: "/rss.xml", title: "Dan Keenan" }],
+    },
+  },
   openGraph: {
     siteName: "Dan Keenan",
     locale: "en_GB",
@@ -25,7 +29,10 @@ export const metadata: Metadata = {
 };
 
 // Dark only: tints the browser's own toolbars to match.
-export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+};
 
 export default function RootLayout({
   children,

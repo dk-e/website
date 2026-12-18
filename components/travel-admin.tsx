@@ -134,7 +134,9 @@ export default function TravelAdmin({
     setDraft({
       ...draft,
       visits,
-      latestCountry: visits.some((item) => item.country === draft.latestCountry && !isUpcoming(item))
+      latestCountry: visits.some(
+        (item) => item.country === draft.latestCountry && !isUpcoming(item),
+      )
         ? draft.latestCountry
         : "",
     });
@@ -486,7 +488,8 @@ export default function TravelAdmin({
                       visits,
                       latestCountry: visits.some(
                         (item) =>
-                          item.country === draft.latestCountry && !isUpcoming(item),
+                          item.country === draft.latestCountry &&
+                          !isUpcoming(item),
                       )
                         ? draft.latestCountry
                         : "",

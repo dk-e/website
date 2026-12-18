@@ -15,7 +15,13 @@ type Node = {
   data?: { meta?: string };
 };
 
-export const CALLOUTS = ["note", "tip", "important", "warning", "caution"] as const;
+export const CALLOUTS = [
+  "note",
+  "tip",
+  "important",
+  "warning",
+  "caution",
+] as const;
 export type CalloutKind = (typeof CALLOUTS)[number];
 
 function codeTitle(code: Node) {
@@ -38,8 +44,11 @@ function callout(quote: Node) {
 
   text.value = text.value.slice(match[0].length);
   // `> [!NOTE]` on a line of its own leaves an empty first paragraph: drop it.
-  const rest = first.children!.filter((child) => child.type !== "text" || child.value?.trim());
-  if (!rest.length) quote.children = quote.children!.filter((child) => child !== first);
+  const rest = first.children!.filter(
+    (child) => child.type !== "text" || child.value?.trim(),
+  );
+  if (!rest.length)
+    quote.children = quote.children!.filter((child) => child !== first);
   quote.properties = { ...quote.properties, dataCallout: kind };
 }
 

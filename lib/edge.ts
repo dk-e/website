@@ -24,7 +24,10 @@ export const regions: Partial<Record<string, Region>> = {
 };
 
 /** Where a place falls on LAND's grid: a dot every 3°, from 180°W and 84°N. */
-export const onMap = ({ lat, lon }: Region) => ({ cx: (lon + 180) / 3, cy: (84 - lat) / 3 });
+export const onMap = ({ lat, lon }: Region) => ({
+  cx: (lon + 180) / 3,
+  cy: (84 - lat) / 3,
+});
 
 /** Natural Earth's land, as one line per run of dots. A "0 1" dash with round caps draws the dots. */
 export const LAND =

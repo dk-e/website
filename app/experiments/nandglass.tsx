@@ -1,10 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CornerDownRight, Pause, Play, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CornerDownRight,
+  Pause,
+  Play,
+  Undo2,
+} from "lucide-react";
 import styles from "./experiments.module.css";
 
-const SPACE = 32, LEFT = 37, RIGHT = 39;
+const SPACE = 32,
+  LEFT = 37,
+  RIGHT = 39;
 const CYCLES_PER_MS = 1600;
 
 type Gate = { name: string; a?: number; b?: number; part?: string };
@@ -19,13 +28,35 @@ type Move = {
   nodes: Gate[];
   output: number;
 };
-type Pins = [a: number, d: number, pc: number, memory: number, instruction: number];
+type Pins = [
+  a: number,
+  d: number,
+  pc: number,
+  memory: number,
+  instruction: number,
+];
 // What's used of lib/nandglass, which is plain JavaScript.
 type Glass = {
-  machine: { ram: Uint16Array; screen: Uint16Array; pc: number; frames: number; pins(): Pins; run(count: number, stop?: number): void };
-  program: { asm: string[]; lines: string[]; origins: number[]; vars: Map<string, number> };
+  machine: {
+    ram: Uint16Array;
+    screen: Uint16Array;
+    pc: number;
+    frames: number;
+    pins(): Pins;
+    run(count: number, stop?: number): void;
+  };
+  program: {
+    asm: string[];
+    lines: string[];
+    origins: number[];
+    vars: Map<string, number>;
+  };
 };
-type Cpu = { nodes: Gate[]; outputs: { out: number[] }; probe(...pins: Pins): number[] };
+type Cpu = {
+  nodes: Gate[];
+  outputs: { out: number[] };
+  probe(...pins: Pins): number[];
+};
 type Controls = { press: (key: number) => void; pause: () => void };
 
 const registers: Record<string, string> = {
@@ -41,19 +72,25 @@ async function start(
   signal: AbortSignal,
   on: { move: (move: Move) => void; running: (running: boolean) => void },
 ): Promise<Controls | undefined> {
-  const [{ system }, { cpu, KEY, TICK }, { default: source }] = await Promise.all([
-    import("../../lib/nandglass/system"),
-    import("../../lib/nandglass/machine"),
-    import("../../lib/nandglass/glass"),
-  ]);
+  const [{ system }, { cpu, KEY, TICK }, { default: source }] =
+    await Promise.all([
+      import("../../lib/nandglass/system"),
+      import("../../lib/nandglass/machine"),
+      import("../../lib/nandglass/glass"),
+    ]);
   if (signal.aborted) return;
 
   const { machine, program } = system(source) as unknown as Glass;
-  const { nodes, outputs: { out }, probe } = cpu as unknown as Cpu;
+  const {
+    nodes,
+    outputs: { out },
+    probe,
+  } = cpu as unknown as Cpu;
   const context = canvas.getContext("2d")!;
   const picture = context.createImageData(320, 200);
   const variable = (name: string) => machine.ram[program.vars.get(name)!]!;
-  const startOf = (line: string) => program.origins.indexOf(program.lines.indexOf(line));
+  const startOf = (line: string) =>
+    program.origins.indexOf(program.lines.indexOf(line));
   const moves: Record<number, number> = {
     [LEFT]: startOf("lane = lane - 1"),
     [RIGHT]: startOf("lane = lane + 1"),
@@ -120,7 +157,12 @@ async function start(
     }
     // A slow device draws fewer frames. The game keeps its own time from TICK.
     const until = performance.now() + 10;
-    for (let cycles = delta * CYCLES_PER_MS; cycles > 0 && performance.now() < until; cycles -= 4000) machine.run(4000);
+    for (
+      let cycles = delta * CYCLES_PER_MS;
+      cycles > 0 && performance.now() < until;
+      cycles -= 4000
+    )
+      machine.run(4000);
 
     if (machine.frames !== drawn) draw();
     if (pauseAfter > 0 && machine.frames >= pauseAfter) {
@@ -133,7 +175,8 @@ async function start(
   function update() {
     const playing = machine.frames > 0 && variable("playing") === 1;
     if (playing) lastFrame = machine.frames + 1;
-    const busy = machine.frames < lastFrame || keys.length > 0 || machine.ram[KEY] !== 0;
+    const busy =
+      machine.frames < lastFrame || keys.length > 0 || machine.ram[KEY] !== 0;
     const go = visible && !paused && busy;
     cancelAnimationFrame(request);
     if (go) request = requestAnimationFrame(frame);
@@ -170,7 +213,14 @@ async function start(
   window.addEventListener(
     "keydown",
     (event) => {
-      if (!visible || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (
+        !visible ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.shiftKey
+      )
+        return;
       const key = { ArrowLeft: LEFT, ArrowRight: RIGHT }[event.key];
       if (!key) return;
       event.preventDefault();
@@ -198,7 +248,9 @@ function GateView({ move, onInspect }: { move: Move; onInspect: () => void }) {
         <p className={styles.source}>
           <b>{value}</b>
           <span>
-            {pin ? `The end of the trail: this wire is bit ${pin[2]} of ${registers[pin[1]!]}.` : `The end of the trail: this wire is always ${value}.`}
+            {pin
+              ? `The end of the trail: this wire is bit ${pin[2]} of ${registers[pin[1]!]}.`
+              : `The end of the trail: this wire is always ${value}.`}
           </span>
         </p>
       ) : (
@@ -219,9 +271,20 @@ function GateView({ move, onInspect }: { move: Move; onInspect: () => void }) {
               </button>
             ))}
           </div>
-          <svg viewBox="0 0 120 72" aria-hidden="true" fill="none" strokeWidth="2">
-            <path d="M0 18h34" data-on={move.wires[gate.a] === 1 || undefined} />
-            <path d="M0 54h34" data-on={move.wires[gate.b!] === 1 || undefined} />
+          <svg
+            viewBox="0 0 120 72"
+            aria-hidden="true"
+            fill="none"
+            strokeWidth="2"
+          >
+            <path
+              d="M0 18h34"
+              data-on={move.wires[gate.a] === 1 || undefined}
+            />
+            <path
+              d="M0 54h34"
+              data-on={move.wires[gate.b!] === 1 || undefined}
+            />
             <path d="M92 36h28" data-on={value === 1 || undefined} />
             <path className={styles.body} d="M34 6h20a30 30 0 0 1 0 60H34z" />
             <circle className={styles.body} cx="88" cy="36" r="4" />
@@ -233,10 +296,16 @@ function GateView({ move, onInspect }: { move: Move; onInspect: () => void }) {
         <span>
           {path.length === 0
             ? "This gate gives the answer’s last bit. Tap an input to go deeper."
-            : gate.a === undefined ? null : `${gate.part}, ${path.length} ${path.length === 1 ? "gate" : "gates"} back`}
+            : gate.a === undefined
+              ? null
+              : `${gate.part}, ${path.length} ${path.length === 1 ? "gate" : "gates"} back`}
         </span>
         {path.length > 0 && (
-          <button type="button" className="more-link shrink-0 cursor-pointer text-xs" onClick={() => setPath(path.slice(0, -1))}>
+          <button
+            type="button"
+            className="more-link shrink-0 cursor-pointer text-xs"
+            onClick={() => setPath(path.slice(0, -1))}
+          >
             <Undo2 aria-hidden className="size-3" /> Back
           </button>
         )}
@@ -285,25 +354,74 @@ export default function Nandglass() {
           }}
         />
         <div className={styles.controls}>
-          <button type="button" className={styles.button} aria-label="Move left" onClick={() => press(LEFT)}><ArrowLeft aria-hidden /></button>
-          <button type="button" className={styles.button} onClick={() => (running ? controls.current?.pause() : press(SPACE))}>
-            {running ? <><Pause aria-hidden /> Pause</> : <><Play aria-hidden /> Play</>}
+          <button
+            type="button"
+            className={styles.button}
+            aria-label="Move left"
+            onClick={() => press(LEFT)}
+          >
+            <ArrowLeft aria-hidden />
           </button>
-          <button type="button" className={styles.button} aria-label="Move right" onClick={() => press(RIGHT)}><ArrowRight aria-hidden /></button>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => (running ? controls.current?.pause() : press(SPACE))}
+          >
+            {running ? (
+              <>
+                <Pause aria-hidden /> Pause
+              </>
+            ) : (
+              <>
+                <Play aria-hidden /> Play
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            aria-label="Move right"
+            onClick={() => press(RIGHT)}
+          >
+            <ArrowRight aria-hidden />
+          </button>
         </div>
       </div>
 
       <div className={styles.trace}>
         {move && (
           <ol key={count}>
-            <li><span>Key pressed</span><code>{move.key === LEFT ? "←" : "→"}</code></li>
-            <li><span>The game’s code</span><code>{move.source}</code></li>
-            <li><span>One instruction of it</span><code>{move.instruction}</code></li>
-            <li><span>As the processor sees it</span><code>{move.word.replace(/(.{4})(?=.)/g, "$1 ")}</code></li>
-            <li><span>Which works out</span><code>{move.from} {sign} 1 = {move.to}</code></li>
             <li>
-              <span className="flex items-center gap-1.5"><CornerDownRight aria-hidden className="size-3.5" /> One NAND gate</span>
-              <GateView move={move} onInspect={() => controls.current?.pause()} />
+              <span>Key pressed</span>
+              <code>{move.key === LEFT ? "←" : "→"}</code>
+            </li>
+            <li>
+              <span>The game’s code</span>
+              <code>{move.source}</code>
+            </li>
+            <li>
+              <span>One instruction of it</span>
+              <code>{move.instruction}</code>
+            </li>
+            <li>
+              <span>As the processor sees it</span>
+              <code>{move.word.replace(/(.{4})(?=.)/g, "$1 ")}</code>
+            </li>
+            <li>
+              <span>Which works out</span>
+              <code>
+                {move.from} {sign} 1 = {move.to}
+              </code>
+            </li>
+            <li>
+              <span className="flex items-center gap-1.5">
+                <CornerDownRight aria-hidden className="size-3.5" /> One NAND
+                gate
+              </span>
+              <GateView
+                move={move}
+                onInspect={() => controls.current?.pause()}
+              />
             </li>
           </ol>
         )}

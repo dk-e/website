@@ -25,7 +25,13 @@ export default function Music() {
       <span className="live-icon mt-0.5 self-start">
         {data.albumArt ? (
           // eslint-disable-next-line @next/next/no-img-element -- 16px Spotify thumbnail; not worth the image optimiser.
-          <img src={data.albumArt} alt="" width={16} height={16} className="block size-4 rounded-[3px] bg-zinc-800 object-cover ring-1 ring-white/8" />
+          <img
+            src={data.albumArt}
+            alt=""
+            width={16}
+            height={16}
+            className="block size-4 rounded-[3px] bg-zinc-800 object-cover ring-1 ring-white/8"
+          />
         ) : (
           <span className="block size-4 rounded-[3px] bg-zinc-800 object-cover ring-1 ring-white/8" />
         )}
@@ -33,7 +39,12 @@ export default function Music() {
       <span className="min-w-0 wrap-anywhere text-pretty">
         Listening to{" "}
         {data.trackUrl ? (
-          <a href={data.trackUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-zinc-900 dark:text-zinc-100">
+          <a
+            href={data.trackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-underline text-zinc-900 dark:text-zinc-100"
+          >
             {data.title}
           </a>
         ) : (

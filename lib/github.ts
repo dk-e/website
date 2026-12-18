@@ -38,7 +38,9 @@ function headers(accept = "application/vnd.github+json") {
   return {
     Accept: accept,
     // Unauthenticated limit is 60/hour per IP.
-    ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+    ...(process.env.GITHUB_TOKEN && {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+    }),
   };
 }
 
@@ -63,7 +65,12 @@ export async function getRepository(name: string) {
       `/repos/${githubUsername}/${encodeURIComponent(name)}`,
     );
     // GitHub follows renames, so check the name too, and only show my own work.
-    if (repo.private || repo.fork || hidden.has(repo.name) || repo.name.toLowerCase() !== name.toLowerCase())
+    if (
+      repo.private ||
+      repo.fork ||
+      hidden.has(repo.name) ||
+      repo.name.toLowerCase() !== name.toLowerCase()
+    )
       return null;
     return repo;
   } catch (error) {
@@ -106,7 +113,11 @@ export async function getReadme(name: string) {
   }
 }
 
-export type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+export type ContributionDay = {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+};
 
 const levels = {
   NONE: 0,
@@ -137,45 +148,70 @@ export async function getContributions(): Promise<ContributionDay[][]> {
     });
     if (!response.ok) throw new GitHubError(response.status);
     const { data } = (await response.json()) as {
-      data: { user: { contributionsCollection: { contributionCalendar: { weeks: {
-        contributionDays: { date: string; contributionCount: number; contributionLevel: keyof typeof levels }[];
-      }[] } } } };
+      data: {
+        user: {
+          contributionsCollection: {
+            contributionCalendar: {
+              weeks: {
+                contributionDays: {
+                  date: string;
+                  contributionCount: number;
+                  contributionLevel: keyof typeof levels;
+                }[];
+              }[];
+            };
+          };
+        };
+      };
     };
-    return data.user.contributionsCollection.contributionCalendar.weeks.map((week) =>
-      week.contributionDays.map((day) => ({
-        date: day.date,
-        count: day.contributionCount,
-        level: levels[day.contributionLevel],
-      })),
+    return data.user.contributionsCollection.contributionCalendar.weeks.map(
+      (week) =>
+        week.contributionDays.map((day) => ({
+          date: day.date,
+          count: day.contributionCount,
+          level: levels[day.contributionLevel],
+        })),
     );
   }
 
-  const response = await fetch(`https://github.com/users/${githubUsername}/contributions`, {
-    next: { revalidate: REVALIDATE },
-    signal: AbortSignal.timeout(8000),
-  });
+  const response = await fetch(
+    `https://github.com/users/${githubUsername}/contributions`,
+    {
+      next: { revalidate: REVALIDATE },
+      signal: AbortSignal.timeout(8000),
+    },
+  );
   if (!response.ok) throw new GitHubError(response.status);
   const html = await response.text();
 
   // Each day is a <td data-date data-level id>, with a <tool-tip for=id> saying "N contributions on …".
   const counts = new Map<string, number>();
-  for (const [, id, text] of html.matchAll(/<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)</g))
+  for (const [, id, text] of html.matchAll(
+    /<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)</g,
+  ))
     counts.set(id!, Number.parseInt(text!.replace(/,/g, ""), 10) || 0);
 
   const days: ContributionDay[] = [];
   for (const [cell] of html.matchAll(/<td[^>]*\bdata-date="[^"]+"[^>]*>/g)) {
     const date = /data-date="([^"]+)"/.exec(cell)![1]!;
-    const level = Number(/data-level="(\d)"/.exec(cell)?.[1] ?? 0) as ContributionDay["level"];
+    const level = Number(
+      /data-level="(\d)"/.exec(cell)?.[1] ?? 0,
+    ) as ContributionDay["level"];
     const id = /\bid="([^"]+)"/.exec(cell)?.[1];
     days.push({ date, level, count: (id && counts.get(id)) || 0 });
   }
-  if (days.length === 0) throw new Error("GitHub's contribution calendar changed shape");
+  if (days.length === 0)
+    throw new Error("GitHub's contribution calendar changed shape");
 
   // The table is laid out by weekday row; regroup it into weeks.
   days.sort((a, b) => a.date.localeCompare(b.date));
   const weeks: ContributionDay[][] = [];
   for (const day of days) {
-    if (new Date(`${day.date}T00:00:00Z`).getUTCDay() === 0 || weeks.length === 0) weeks.push([]);
+    if (
+      new Date(`${day.date}T00:00:00Z`).getUTCDay() === 0 ||
+      weeks.length === 0
+    )
+      weeks.push([]);
     weeks.at(-1)!.push(day);
   }
   return weeks;

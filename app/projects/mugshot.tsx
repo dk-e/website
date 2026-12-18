@@ -7,13 +7,25 @@ import styles from "./demos.module.css";
 type Point = { x: number; y: number };
 type Crop = Point & { width: number; height: number };
 
-function draw(canvas: HTMLCanvasElement, pointer: Point | null, blink: boolean, caught: boolean) {
+function draw(
+  canvas: HTMLCanvasElement,
+  pointer: Point | null,
+  blink: boolean,
+  caught: boolean,
+) {
   const c = canvas.getContext("2d")!;
   const w = canvas.width / 2;
   const h = canvas.height / 2;
   c.setTransform(2, 0, 0, 2, 0, 0);
   const ink = "#16201b";
-  function box(x: number, y: number, width: number, height: number, radius: number, color: string) {
+  function box(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    color: string,
+  ) {
     c.fillStyle = color;
     c.beginPath();
     c.roundRect(x, y, width, height, radius);
@@ -35,16 +47,18 @@ function draw(canvas: HTMLCanvasElement, pointer: Point | null, blink: boolean, 
   box(-7, 84, 14, 30, 0, "#ff5a1f");
   c.save();
   c.translate(dx * 4, dy * 2);
-  c.rotate(dx * .055);
+  c.rotate(dx * 0.055);
   box(-55, 6, 128, 96, 15, "#9eb7a7");
   box(-64, 0, 128, 96, 15, "#fff");
   for (const x of [-55, -45, -35]) box(x, 8, 6, 6, 3, "#b4c9bc");
-  for (const x of [-25, 15]) box(x + dx * 8, 34 + dy * 6 + (blink ? 8 : 0), 10, blink ? 2 : 19, 5, ink);
+  for (const x of [-25, 15])
+    box(x + dx * 8, 34 + dy * 6 + (blink ? 8 : 0), 10, blink ? 2 : 19, 5, ink);
   if (caught) box(-5, 63, 10, 13, 5, ink);
   else box(-11 + dx * 3, 67, 22, 4, 2, ink);
   c.restore();
   box(-64, 136, 128, 58, 5, ink);
-  for (const x of [-69, 55]) for (const y of [151, 161, 171]) box(x, y, 14, 8, 4, "white");
+  for (const x of [-69, 55])
+    for (const y of [151, 161, 171]) box(x, y, 14, 8, 4, "white");
   c.fillStyle = "white";
   c.textAlign = "center";
   c.font = "bold 17px sans-serif";
@@ -72,7 +86,13 @@ export default function Mugshot() {
     resize.observe(scene);
     let reopen: ReturnType<typeof setTimeout>;
     const blink = setInterval(() => {
-      if (!scene.clientWidth || start.current || photo || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (
+        !scene.clientWidth ||
+        start.current ||
+        photo ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
       draw(scene, gaze.current, true, false);
       reopen = setTimeout(() => {
         if (!start.current) draw(scene, gaze.current, false, false);
@@ -95,13 +115,25 @@ export default function Mugshot() {
 
   function selection(end: Point): Crop {
     const { x, y } = start.current!;
-    return { x: Math.min(x, end.x), y: Math.min(y, end.y), width: Math.abs(x - end.x), height: Math.abs(y - end.y) };
+    return {
+      x: Math.min(x, end.x),
+      y: Math.min(y, end.y),
+      width: Math.abs(x - end.x),
+      height: Math.abs(y - end.y),
+    };
   }
 
   function capture(area?: Crop) {
     const scene = canvas.current!;
-    const { x, y, width, height } = area && area.width >= 12 && area.height >= 12
-      ? area : { x: scene.clientWidth / 2 - 98, y: scene.clientHeight - 213, width: 196, height: 213 };
+    const { x, y, width, height } =
+      area && area.width >= 12 && area.height >= 12
+        ? area
+        : {
+            x: scene.clientWidth / 2 - 98,
+            y: scene.clientHeight - 213,
+            width: 196,
+            height: 213,
+          };
     const print = document.createElement("canvas");
     print.width = width * 2;
     print.height = height * 2;
@@ -115,7 +147,9 @@ export default function Mugshot() {
   return (
     <>
       <div className={`${styles.stage} ${styles.lineup}`}>
-        <canvas ref={canvas} aria-label="Mugshot mascot. Drag to capture any area, or use Capture below."
+        <canvas
+          ref={canvas}
+          aria-label="Mugshot mascot. Drag to capture any area, or use Capture below."
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0 || photo) return;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -130,21 +164,42 @@ export default function Mugshot() {
               draw(e.currentTarget, gaze.current, false, false);
             }
           }}
-          onPointerUp={(e) => { if (e.isPrimary && start.current) capture(selection(point(e))); }}
-          onPointerCancel={() => { start.current = null; setCrop(null); }}
+          onPointerUp={(e) => {
+            if (e.isPrimary && start.current) capture(selection(point(e)));
+          }}
+          onPointerCancel={() => {
+            start.current = null;
+            setCrop(null);
+          }}
           onPointerLeave={() => {
             gaze.current = null;
-            if (!photo && !start.current) draw(canvas.current!, null, false, false);
+            if (!photo && !start.current)
+              draw(canvas.current!, null, false, false);
           }}
         />
         {crop && (
-          <div className={styles.frame} style={{ left: crop.x, top: crop.y, width: crop.width, height: crop.height }}>
-            <span style={{ left: `min(0px, 100cqw - ${crop.x + 85}px)`, top: crop.y > 28 ? -26 : 4 }}>
+          <div
+            className={styles.frame}
+            style={{
+              left: crop.x,
+              top: crop.y,
+              width: crop.width,
+              height: crop.height,
+            }}
+          >
+            <span
+              style={{
+                left: `min(0px, 100cqw - ${crop.x + 85}px)`,
+                top: crop.y > 28 ? -26 : 4,
+              }}
+            >
               {crop.width} × {crop.height}
             </span>
           </div>
         )}
-        {!crop && !photo && <span className={styles.hint}>Drag anywhere to capture</span>}
+        {!crop && !photo && (
+          <span className={styles.hint}>Drag anywhere to capture</span>
+        )}
         {photo && (
           <div className={styles.developed}>
             <a download="mugshot.png" href={photo} className={styles.print}>
@@ -154,8 +209,19 @@ export default function Mugshot() {
           </div>
         )}
       </div>
-      <button className={styles.action} onClick={() => photo ? setPhoto("") : capture()}>
-        {photo ? <><Undo2 /> Retake</> : <><Scan /> Capture</>}
+      <button
+        className={styles.action}
+        onClick={() => (photo ? setPhoto("") : capture())}
+      >
+        {photo ? (
+          <>
+            <Undo2 /> Retake
+          </>
+        ) : (
+          <>
+            <Scan /> Capture
+          </>
+        )}
       </button>
     </>
   );

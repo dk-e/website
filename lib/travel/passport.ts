@@ -1,4 +1,10 @@
-import { countries, countryByCode, currentVisitDate, isUpcoming, travelStats } from "./model";
+import {
+  countries,
+  countryByCode,
+  currentVisitDate,
+  isUpcoming,
+  travelStats,
+} from "./model";
 import type { Visit } from "./model";
 
 const STALE_AFTER_MS = 12 * 60 * 60_000;
@@ -55,27 +61,43 @@ export function countryCodeFromName(name: string | null | undefined) {
   return countryByCode.has(code) ? code : undefined;
 }
 
-export type LivePlace = { city: string | null; country: string | null; at: number };
+export type LivePlace = {
+  city: string | null;
+  country: string | null;
+  at: number;
+};
 
-export function liveCountry(place: LivePlace | null | undefined, now = Date.now()) {
+export function liveCountry(
+  place: LivePlace | null | undefined,
+  now = Date.now(),
+) {
   if (!place || now - place.at > STALE_AFTER_MS) return;
   return countryCodeFromName(place.country);
 }
 
-export function passportSummary(allVisits: Visit[], latestCountry = "", today = currentVisitDate()) {
+export function passportSummary(
+  allVisits: Visit[],
+  latestCountry = "",
+  today = currentVisitDate(),
+) {
   const { visited, latest } = travelStats(allVisits, latestCountry, today);
   const visits = allVisits.filter((visit) => !isUpcoming(visit, today));
   /** Planned trips, soonest first. */
   const upcoming = allVisits
     .filter((visit) => isUpcoming(visit, today))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.country.localeCompare(b.country));
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) || a.country.localeCompare(b.country),
+    );
   const last = new Map<string, string>();
   for (const { country, date } of visits) {
     if (date >= (last.get(country) ?? "")) last.set(country, date);
   }
   const name = (code: string) => countryByCode.get(code)?.name ?? code;
   const recent = [...visited].sort(
-    (a, b) => last.get(b)!.localeCompare(last.get(a)!) || name(a).localeCompare(name(b)),
+    (a, b) =>
+      last.get(b)!.localeCompare(last.get(a)!) ||
+      name(a).localeCompare(name(b)),
   );
   const latestIndex = latest ? recent.indexOf(latest.country) : -1;
   if (latestIndex > 0) recent.unshift(...recent.splice(latestIndex, 1));
@@ -87,9 +109,20 @@ export function passportSummary(allVisits: Visit[], latestCountry = "", today = 
   }
   const groups = [...grouped]
     .map(([continent, codes]) => ({ continent, codes }))
-    .sort((a, b) => b.codes.length - a.codes.length || a.continent.localeCompare(b.continent));
+    .sort(
+      (a, b) =>
+        b.codes.length - a.codes.length ||
+        a.continent.localeCompare(b.continent),
+    );
 
-  return { visited, latest, recent, groups, upcoming, lastVisit: (code: string) => last.get(code) ?? "" };
+  return {
+    visited,
+    latest,
+    recent,
+    groups,
+    upcoming,
+    lastVisit: (code: string) => last.get(code) ?? "",
+  };
 }
 
 export type PassportSummary = ReturnType<typeof passportSummary>;
@@ -104,12 +137,28 @@ export type Trip = {
 };
 
 /** Planned trips, then each visited country by its last visit: newest first throughout. */
-export function tripList({ recent, upcoming, lastVisit }: PassportSummary): Trip[] {
+export function tripList({
+  recent,
+  upcoming,
+  lastVisit,
+}: PassportSummary): Trip[] {
   const name = (code: string) => countryByCode.get(code)?.name ?? code;
   return [
     ...upcoming
-      .map(({ id, country, date }) => ({ id, code: country, name: name(country), date, planned: true }))
+      .map(({ id, country, date }) => ({
+        id,
+        code: country,
+        name: name(country),
+        date,
+        planned: true,
+      }))
       .reverse(),
-    ...recent.map((code) => ({ id: code, code, name: name(code), date: lastVisit(code), planned: false })),
+    ...recent.map((code) => ({
+      id: code,
+      code,
+      name: name(code),
+      date: lastVisit(code),
+      planned: false,
+    })),
   ];
 }

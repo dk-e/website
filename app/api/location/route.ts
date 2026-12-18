@@ -25,7 +25,10 @@ export type PublicLocation = Pick<Location, "city" | "country" | "at">;
 // Shortcuts may send strings with a decimal comma.
 const coordinate = (min: number, max: number) =>
   z
-    .union([z.number(), z.string().transform((value) => Number(value.trim().replace(",", ".")))])
+    .union([
+      z.number(),
+      z.string().transform((value) => Number(value.trim().replace(",", "."))),
+    ])
     .pipe(z.number().finite().min(min).max(max));
 
 const place = z
@@ -44,12 +47,21 @@ const update = z.object({
 
 const round = (value: number) => Number(value.toFixed(DECIMALS));
 
-const HOME_AS = { city: "Leeds", country: "United Kingdom", latitude: 53.8, longitude: -1.55 };
+const HOME_AS = {
+  city: "Leeds",
+  country: "United Kingdom",
+  latitude: 53.8,
+  longitude: -1.55,
+};
 const HOME_RADIUS_KM = Number(process.env.LOCATION_HOME_RADIUS_KM) || 20;
 
 function home() {
-  const [latitude = NaN, longitude = NaN] = (process.env.LOCATION_HOME ?? "").split(",").map(Number);
-  return Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : null;
+  const [latitude = NaN, longitude = NaN] = (process.env.LOCATION_HOME ?? "")
+    .split(",")
+    .map(Number);
+  return Number.isFinite(latitude) && Number.isFinite(longitude)
+    ? { latitude, longitude }
+    : null;
 }
 
 async function placeAt(latitude: number, longitude: number) {
@@ -69,8 +81,15 @@ async function placeAt(latitude: number, longitude: number) {
       cache: "no-store",
     });
     if (!response.ok) return null;
-    const { address } = (await response.json()) as { address?: Record<string, string> };
-    const city = address?.city ?? address?.town ?? address?.municipality ?? address?.county ?? null;
+    const { address } = (await response.json()) as {
+      address?: Record<string, string>;
+    };
+    const city =
+      address?.city ??
+      address?.town ??
+      address?.municipality ??
+      address?.county ??
+      null;
     return { city, country: address?.country ?? null };
   } catch {
     return null;
@@ -91,23 +110,33 @@ async function readLocation() {
 
 function authorised(request: Request) {
   const secret = process.env.LOCATION_SECRET;
-  return Boolean(secret) && request.headers.get("authorization") === `Bearer ${secret}`;
+  return (
+    Boolean(secret) &&
+    request.headers.get("authorization") === `Bearer ${secret}`
+  );
 }
 
 export async function GET() {
   if (!cached || Date.now() >= cached.expiresAt) {
-    cached = { body: await readLocation().catch(() => HIDDEN), expiresAt: Date.now() + CACHE_MS };
+    cached = {
+      body: await readLocation().catch(() => HIDDEN),
+      expiresAt: Date.now() + CACHE_MS,
+    };
   }
   return Response.json(cached.body, { headers: cdnCache(CACHE_MS) });
 }
 
 export async function POST(request: Request) {
-  if (!authorised(request)) return Response.json({ ok: false }, { status: 401 });
+  if (!authorised(request))
+    return Response.json({ ok: false }, { status: 401 });
 
   const parsed = update.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json(
-      { ok: false, error: "Send latitude and longitude, and optionally country." },
+      {
+        ok: false,
+        error: "Send latitude and longitude, and optionally country.",
+      },
       { status: 400 },
     );
   }
@@ -115,7 +144,10 @@ export async function POST(request: Request) {
   const { latitude, longitude, country } = parsed.data;
   const homeCentre = home();
   let location: Location;
-  if (homeCentre && distanceKm(homeCentre, { latitude, longitude }) <= HOME_RADIUS_KM) {
+  if (
+    homeCentre &&
+    distanceKm(homeCentre, { latitude, longitude }) <= HOME_RADIUS_KM
+  ) {
     location = { ...HOME_AS, at: Date.now() };
   } else {
     const rounded = { latitude: round(latitude), longitude: round(longitude) };
@@ -134,7 +166,10 @@ export async function POST(request: Request) {
   try {
     await redis(["SET", KEY, JSON.stringify(location), "EX", RETAIN_SECONDS]);
   } catch {
-    return Response.json({ ok: false, error: "Storage is unavailable." }, { status: 503 });
+    return Response.json(
+      { ok: false, error: "Storage is unavailable." },
+      { status: 503 },
+    );
   }
   cached = null;
 
@@ -142,12 +177,16 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!authorised(request)) return Response.json({ ok: false }, { status: 401 });
+  if (!authorised(request))
+    return Response.json({ ok: false }, { status: 401 });
 
   try {
     await redis(["DEL", KEY]);
   } catch {
-    return Response.json({ ok: false, error: "Storage is unavailable." }, { status: 503 });
+    return Response.json(
+      { ok: false, error: "Storage is unavailable." },
+      { status: 503 },
+    );
   }
   cached = null;
 

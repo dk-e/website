@@ -24,7 +24,11 @@ export default async function Home() {
       <header className="home-reveal mt-6 sm:mt-9">
         <h1 className="text-[1.375rem] font-semibold tracking-tight">
           {/* hover, focus or tap and "Dan" spells itself out as "Daniel" */}
-          <span className="group/name cursor-default outline-none" tabIndex={0} aria-label="Dan Keenan">
+          <span
+            className="group/name cursor-default outline-none"
+            tabIndex={0}
+            aria-label="Dan Keenan"
+          >
             Dan
             {["i", "e", "l"].map((letter, i) => (
               <span
@@ -44,7 +48,8 @@ export default async function Home() {
       <div className="home-reveal mt-3 leading-relaxed text-zinc-300 sm:leading-[1.65] [--home-delay:80ms]">
         <p className="max-sm:text-pretty">
           <span className="sm:mb-2 sm:block sm:text-balance">
-            I’m a {age} year old cyber security student &amp; developer based in <Manchester />.
+            I’m a {age} year old cyber security student &amp; developer based in{" "}
+            <Manchester />.
           </span>{" "}
           I’m usually building something.{" "}
           <span className="sm:inline-block">
@@ -55,7 +60,8 @@ export default async function Home() {
               className="underline decoration-zinc-600 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:text-accent focus-visible:decoration-accent"
             >
               online
-            </Link>.
+            </Link>
+            .
           </span>
         </p>
         <div className="mt-5 grid gap-1.5 leading-5 motion-safe:[&_p]:animate-[home-fade_240ms_ease-out]">
@@ -79,7 +85,13 @@ export default async function Home() {
         </h2>
         <ul>
           {posts.map((post, i) => (
-            <li key={post.slug} className="home-reveal" style={{ "--home-delay": `${200 + i * 40}ms` } as React.CSSProperties}>
+            <li
+              key={post.slug}
+              className="home-reveal"
+              style={
+                { "--home-delay": `${200 + i * 40}ms` } as React.CSSProperties
+              }
+            >
               <Link
                 href={`/blog/${post.slug}`}
                 className="flex items-baseline justify-between gap-4 py-2 text-zinc-200 transition-colors hover:text-accent focus-visible:text-accent"

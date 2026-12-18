@@ -9,7 +9,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: SITE, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE}/blog`, lastModified: latest, changeFrequency: "weekly", priority: 0.8 },
+    {
+      url: `${SITE}/blog`,
+      lastModified: latest,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
     ...posts.map((post) => ({
       url: `${SITE}/blog/${post.slug}`,
       lastModified: new Date(post.metadata.date),

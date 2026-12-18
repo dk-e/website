@@ -19,13 +19,15 @@ export default async function BlogPage() {
       </section>
 
       <BlogLine
-        posts={posts.map(({ slug, content, metadata: { title, description, date } }) => ({
-          slug,
-          title,
-          description,
-          date: formatDate(date),
-          minutes: readingTime(content),
-        }))}
+        posts={posts.map(
+          ({ slug, content, metadata: { title, description, date } }) => ({
+            slug,
+            title,
+            description,
+            date: formatDate(date),
+            minutes: readingTime(content),
+          }),
+        )}
       />
     </div>
   );

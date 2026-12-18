@@ -11,7 +11,13 @@ type Metro = {
   radiusKm: number;
 };
 
-const metro = (city: string, country: string, latitude: number, longitude: number, radiusKm = 25): Metro => ({
+const metro = (
+  city: string,
+  country: string,
+  latitude: number,
+  longitude: number,
+  radiusKm = 25,
+): Metro => ({
   city,
   country,
   latitude,
@@ -108,12 +114,17 @@ export function distanceKm(
   const dLng = (b.longitude - a.longitude) * rad;
   const h =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLng / 2) ** 2;
+    Math.cos(a.latitude * rad) *
+      Math.cos(b.latitude * rad) *
+      Math.sin(dLng / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
 /** The nearest big city whose radius contains the point, if any. */
-export function metroAt(point: { latitude: number; longitude: number }): Metro | null {
+export function metroAt(point: {
+  latitude: number;
+  longitude: number;
+}): Metro | null {
   let best: { metro: Metro; km: number } | null = null;
   for (const m of METROS) {
     const km = distanceKm(m, point);

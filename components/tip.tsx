@@ -9,8 +9,12 @@ function place(tip: HTMLSpanElement | null) {
   const word = tip?.parentElement?.getBoundingClientRect();
   if (!tip || !word) return;
   const left = word.left + word.width / 2 - tip.offsetWidth / 2;
-  const furthest = document.documentElement.clientWidth - tip.offsetWidth - MARGIN;
-  tip.style.setProperty("--shift", `${Math.max(MARGIN, Math.min(left, furthest)) - left}px`);
+  const furthest =
+    document.documentElement.clientWidth - tip.offsetWidth - MARGIN;
+  tip.style.setProperty(
+    "--shift",
+    `${Math.max(MARGIN, Math.min(left, furthest)) - left}px`,
+  );
   tip.toggleAttribute("data-below", word.top < tip.offsetHeight + MARGIN * 2);
 }
 
@@ -86,7 +90,13 @@ export default function Tip({
         <>
           {/* on phones it's a sheet from the bottom, over a dimmed page */}
           {!compact && <span aria-hidden="true" className="glass-scrim" />}
-          <span ref={place} id={tipId} role="tooltip" className="glass-tip" data-compact={compact || undefined}>
+          <span
+            ref={place}
+            id={tipId}
+            role="tooltip"
+            className="glass-tip"
+            data-compact={compact || undefined}
+          >
             {tip}
           </span>
         </>

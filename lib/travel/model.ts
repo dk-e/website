@@ -82,11 +82,18 @@ export function latestAllowedDate(today = currentVisitDate()) {
 }
 
 /** A visit dated after today is a planned trip, not a stamp yet. */
-export function isUpcoming(visit: Pick<Visit, "date">, today = currentVisitDate()) {
+export function isUpcoming(
+  visit: Pick<Visit, "date">,
+  today = currentVisitDate(),
+) {
   return visit.date > today;
 }
 
-export function travelStats(allVisits: Visit[], latestCountry = "", today = currentVisitDate()) {
+export function travelStats(
+  allVisits: Visit[],
+  latestCountry = "",
+  today = currentVisitDate(),
+) {
   const visits = allVisits.filter((visit) => !isUpcoming(visit, today));
   const visited = [...new Set(visits.map((visit) => visit.country))];
   const continents = new Set(

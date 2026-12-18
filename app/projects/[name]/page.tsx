@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Archive, GitFork, Scale, Star } from "lucide-react";
 import BackLink from "../../../components/back-link";
 import { LanguageBar } from "../../../components/language";
-import { getCommits, getLanguages, getReadme, getRepository } from "../../../lib/github";
+import {
+  getCommits,
+  getLanguages,
+  getReadme,
+  getRepository,
+} from "../../../lib/github";
 import { prepareReadme } from "../../../lib/readme";
 
 type Props = { params: Promise<{ name: string }> };
@@ -15,15 +20,25 @@ export async function generateStaticParams() {
 export const revalidate = 3600;
 
 const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const repo = await getRepository(decodeURIComponent((await params).name)).catch(() => null);
+  const repo = await getRepository(
+    decodeURIComponent((await params).name),
+  ).catch(() => null);
   if (!repo) return {};
   return {
     title: repo.name,
     description: repo.description ?? `${repo.name}, a project by Dan Keenan.`,
-    openGraph: { title: repo.name, description: repo.description ?? undefined, url: `/projects/${repo.name}` },
+    openGraph: {
+      title: repo.name,
+      description: repo.description ?? undefined,
+      url: `/projects/${repo.name}`,
+    },
   };
 }
 
@@ -63,7 +78,8 @@ export default async function Project({ params }: Props) {
           )}
           <span className={meta}>
             <Star aria-hidden="true" className="size-3.5" />
-            {repo.stargazers_count} {repo.stargazers_count === 1 ? "star" : "stars"}
+            {repo.stargazers_count}{" "}
+            {repo.stargazers_count === 1 ? "star" : "stars"}
           </span>
           {repo.forks_count > 0 && (
             <span className={meta}>
@@ -78,14 +94,18 @@ export default async function Project({ params }: Props) {
             </span>
           )}
           <span>
-            Updated <time dateTime={repo.pushed_at}>{formatDate(repo.pushed_at)}</time>
+            Updated{" "}
+            <time dateTime={repo.pushed_at}>{formatDate(repo.pushed_at)}</time>
           </span>
         </div>
 
         {repo.topics && repo.topics.length > 0 && (
           <ul className="flex flex-wrap gap-1.5" aria-label="Topics">
             {repo.topics.map((topic) => (
-              <li key={topic} className="rounded-full border border-zinc-200 px-2 py-0.5 text-xs text-zinc-500 dark:border-zinc-800">
+              <li
+                key={topic}
+                className="rounded-full border border-zinc-200 px-2 py-0.5 text-xs text-zinc-500 dark:border-zinc-800"
+              >
                 {topic}
               </li>
             ))}
@@ -94,14 +114,32 @@ export default async function Project({ params }: Props) {
 
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           {homepage && (
-            <a href={homepage} target="_blank" rel="noopener noreferrer" className="more-link group">
-              <span>{homepage.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
-              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <a
+              href={homepage}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="more-link group"
+            >
+              <span>
+                {homepage.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+              </span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </a>
           )}
-          <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className="more-link group">
+          <a
+            href={repo.html_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="more-link group"
+          >
             <span>View on GitHub</span>
-            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              aria-hidden="true"
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </a>
         </div>
       </section>
@@ -119,12 +157,24 @@ export default async function Project({ params }: Props) {
           <ul>
             {commits.map((commit) => (
               <li key={commit.sha}>
-                <a href={commit.html_url} target="_blank" rel="noopener noreferrer" className="index-row">
-                  <span className="index-title min-w-0 truncate">{commit.commit.message.split("\n")[0]}</span>
+                <a
+                  href={commit.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="index-row"
+                >
+                  <span className="index-title min-w-0 truncate">
+                    {commit.commit.message.split("\n")[0]}
+                  </span>
                   <span className="index-leader" aria-hidden="true" />
-                  <span className="shrink-0 font-mono text-xs text-zinc-500">{commit.sha.slice(0, 7)}</span>
+                  <span className="shrink-0 font-mono text-xs text-zinc-500">
+                    {commit.sha.slice(0, 7)}
+                  </span>
                   {commit.commit.author && (
-                    <time dateTime={commit.commit.author.date} className="shrink-0 text-xs tabular-nums text-zinc-500 max-[480px]:hidden">
+                    <time
+                      dateTime={commit.commit.author.date}
+                      className="shrink-0 text-xs tabular-nums text-zinc-500 max-[480px]:hidden"
+                    >
                       {formatDate(commit.commit.author.date)}
                     </time>
                   )}

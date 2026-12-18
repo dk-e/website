@@ -1,6 +1,12 @@
 import { languageColor } from "../lib/github";
 
-export function LanguageDot({ language, className = "" }: { language: string; className?: string }) {
+export function LanguageDot({
+  language,
+  className = "",
+}: {
+  language: string;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden="true"
@@ -14,16 +20,24 @@ export function LanguageDot({ language, className = "" }: { language: string; cl
 export function LanguageBar({ languages }: { languages: [string, number][] }) {
   const total = languages.reduce((sum, [, bytes]) => sum + bytes, 0);
   if (total === 0) return null;
-  const shares = languages.map(([name, bytes]) => [name, (bytes / total) * 100] as const);
+  const shares = languages.map(
+    ([name, bytes]) => [name, (bytes / total) * 100] as const,
+  );
   // Tiny slivers can't be seen in the bar, so fold them into "Other" in the legend.
   const shown = shares.filter(([, share]) => share >= 0.5);
   const other = 100 - shown.reduce((sum, [, share]) => sum + share, 0);
 
   return (
     <div className="space-y-3">
-      <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      <div
+        className="flex h-1.5 gap-0.5 overflow-hidden rounded-full"
+        aria-hidden="true"
+      >
         {shown.map(([name, share]) => (
-          <span key={name} style={{ width: `${share}%`, background: languageColor(name) }} />
+          <span
+            key={name}
+            style={{ width: `${share}%`, background: languageColor(name) }}
+          />
         ))}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm tabular-nums text-zinc-500">

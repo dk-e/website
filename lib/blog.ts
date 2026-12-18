@@ -1,4 +1,3 @@
-
 export type Post = {
   slug: string;
   content: string;
@@ -15,7 +14,10 @@ async function parse(file: string): Promise<Post> {
   const metadata: Record<string, string> = {};
   for (const line of match[1].split("\n")) {
     const [key, ...rest] = line.split(": ");
-    const value = rest.join(": ").trim().replace(/^['"](.*)['"]$/, "$1");
+    const value = rest
+      .join(": ")
+      .trim()
+      .replace(/^['"](.*)['"]$/, "$1");
     if (key && value) metadata[key.trim()] = value;
   }
 
@@ -29,7 +31,9 @@ async function parse(file: string): Promise<Post> {
 export async function getBlogPosts(): Promise<Post[]> {
   const files = await Array.fromAsync(new Bun.Glob("*.mdx").scan(dir));
   const posts = await Promise.all(files.map(parse));
-  return posts.sort((a, b) => Date.parse(b.metadata.date) - Date.parse(a.metadata.date));
+  return posts.sort(
+    (a, b) => Date.parse(b.metadata.date) - Date.parse(a.metadata.date),
+  );
 }
 
 export async function getBlogPost(slug: string): Promise<Post | undefined> {
@@ -40,7 +44,10 @@ export async function getBlogPost(slug: string): Promise<Post | undefined> {
 export async function getAdjacentPosts(slug: string) {
   const posts = await getBlogPosts();
   const i = posts.findIndex((post) => post.slug === slug);
-  return { newer: i > 0 ? posts[i - 1] : undefined, older: i >= 0 ? posts[i + 1] : undefined };
+  return {
+    newer: i > 0 ? posts[i - 1] : undefined,
+    older: i >= 0 ? posts[i + 1] : undefined,
+  };
 }
 
 // A heading's id: shared by the headings themselves and anything that links to them.
@@ -67,7 +74,8 @@ export function getHeadings(content: string) {
   let fence: string | null = null;
   for (const line of content.split("\n")) {
     const marker = /^\s*(```+|~~~+)/.exec(line)?.[1];
-    if (marker && (!fence || marker.startsWith(fence))) fence = fence ? null : marker;
+    if (marker && (!fence || marker.startsWith(fence)))
+      fence = fence ? null : marker;
     if (fence) continue;
     const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
     if (!match) continue;
@@ -78,7 +86,11 @@ export function getHeadings(content: string) {
 }
 
 export function formatDate(date: string, month: "short" | "long" = "short") {
-  return new Date(date).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric" });
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month,
+    year: "numeric",
+  });
 }
 
 // Minutes to read at about 200 words a minute, counting code blocks as words too.
