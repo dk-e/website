@@ -52,18 +52,7 @@ export default async function Home() {
             I’m a {age} year old cyber security student &amp; developer based in{" "}
             <Manchester />.
           </span>{" "}
-          I’m usually building something at <Crumpet />.{" "}
-          <span className="sm:inline-block">
-            Some of it makes&nbsp;it&nbsp;
-            <Link
-              href="/projects"
-              aria-label="online projects"
-              className="underline decoration-zinc-600 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:text-accent focus-visible:decoration-accent"
-            >
-              online
-            </Link>
-            .
-          </span>
+          I build stuff at <Crumpet />.
         </p>
         <div className="mt-5 grid gap-1.5 leading-5 motion-safe:[&_p]:animate-[home-fade_240ms_ease-out]">
           <Presence />
