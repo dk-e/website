@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { formatDate, getBlogPosts } from "../lib/blog";
 import { age } from "../lib/constants";
+import Crumpet from "../components/crumpet";
 import Manchester from "../components/manchester";
 import ManchesterSky from "../components/sky/manchester-sky";
 import Music from "../components/music";
@@ -51,7 +52,7 @@ export default async function Home() {
             I’m a {age} year old cyber security student &amp; developer based in{" "}
             <Manchester />.
           </span>{" "}
-          I’m usually building something.{" "}
+          I’m usually building something at <Crumpet />.{" "}
           <span className="sm:inline-block">
             Some of it makes&nbsp;it&nbsp;
             <Link
