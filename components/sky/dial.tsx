@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { play } from "../../lib/sound";
 import {
   dateAtHour,
   formatHour,
@@ -60,7 +61,13 @@ export default function SkyDial({
 
   const set_ = (next: number) => {
     cancelAnimationFrame(animation.current);
-    onChange(((next % 24) + 24) % 24);
+    const wrapped = ((next % 24) + 24) % 24;
+    if (Math.floor(wrapped) !== Math.floor(shown))
+      play("select", {
+        emphasis: "subtle",
+        pitch: Math.cos(angle(wrapped)) * 7,
+      });
+    onChange(wrapped);
   };
   const hourAt = (event: React.PointerEvent) => {
     const box = ref.current!.getBoundingClientRect();

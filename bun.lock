@@ -5,6 +5,7 @@
     "": {
       "name": "web-new",
       "dependencies": {
+        "@anaarsonist/ruido": "0.2.4",
         "@tailwindcss/typography": "^0.5.20",
         "country-flag-emoji-polyfill": "0.1.10",
         "lucide-react": "^1.89.0",
@@ -38,6 +39,8 @@
   },
   "packages": {
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
+
+    "@anaarsonist/ruido": ["@anaarsonist/ruido@0.2.4", "", { "peerDependencies": { "react": ">=18", "vue": ">=3" }, "optionalPeers": ["react", "vue"] }, "sha512-UyNgeq6W11hl2yO0lRcBcrXDpfuWEPXS241dS1+/p9LY+fJUOEDH6oUT0eioVjkEW80bp+SQocn57+hZaLhLvQ=="],
 
     "@babel/code-frame": ["@babel/code-frame@7.29.17", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.17", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA=="],
 

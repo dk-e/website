@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { play } from "../lib/sound";
 
 // A post image that opens full size over a dimmed page. Click anywhere or press
 // Escape to close. The overlay is portalled to <body>, as images sit inside <p>.
@@ -13,10 +14,15 @@ export default function ZoomImage({
 }: ComponentProps<"img">) {
   const [open, setOpen] = useState(false);
 
+  function zoom(next: boolean) {
+    play(next ? "open" : "close");
+    setOpen(next);
+  }
+
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) =>
-      event.key === "Escape" && setOpen(false);
+      event.key === "Escape" && zoom(false);
     const overflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", close);
@@ -30,7 +36,7 @@ export default function ZoomImage({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => zoom(true)}
         aria-label={alt ? `Enlarge image: ${alt}` : "Enlarge image"}
         className="block w-full cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
@@ -43,7 +49,7 @@ export default function ZoomImage({
             role="dialog"
             aria-modal="true"
             aria-label={alt || "Image"}
-            onClick={() => setOpen(false)}
+            onClick={() => zoom(false)}
             className="fixed inset-0 z-[60] flex cursor-zoom-out items-center justify-center bg-zinc-950/90 p-4 backdrop-blur-sm motion-safe:animate-[home-fade_180ms_ease-out] sm:p-10"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

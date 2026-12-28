@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { startGlobe } from "./engine";
+import { play } from "../../lib/sound";
 import { flag, formatVisitDate } from "../../lib/travel/model";
 import {
   liveCountry,
@@ -71,7 +72,10 @@ export default function Globe({
   useEffect(() => {
     const started = startGlobe(stage.current!, {
       trips: JSON.parse(key),
-      onSelect: setSelected,
+      onSelect: (code) => {
+        if (code) play("select");
+        setSelected(code);
+      },
       onReady: () => setReady(true),
       onFail: () => setFailed(true),
     });

@@ -1,6 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, useReducer } from "react";
+import { play } from "../lib/sound";
 
 const MAX_LINE = 26;
 
@@ -79,18 +80,28 @@ export default function HyperKey() {
     start,
   );
 
+  function press(key: string) {
+    play("type");
+    dispatch({ press: key });
+  }
+
+  function setHyper(next: boolean) {
+    if (next !== hyper) play("toggle", { pitch: next ? 2 : -2 });
+    dispatch({ hyper: next });
+  }
+
   function keyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const key = event.key.toLowerCase();
     if (!(key in keys)) return;
     event.preventDefault();
-    dispatch({ press: key });
+    if (event.repeat) dispatch({ press: key });
+    else press(key);
   }
 
   // macOS sends Caps Lock as a keydown when it goes on and a keyup when it goes off.
   function capsLock(event: KeyboardEvent) {
-    if (event.key === "CapsLock")
-      dispatch({ hyper: event.getModifierState("CapsLock") });
+    if (event.key === "CapsLock") setHyper(event.getModifierState("CapsLock"));
   }
 
   const capRow = (letters: string) =>
@@ -106,7 +117,7 @@ export default function HyperKey() {
               ? `Hyper ${letter.toUpperCase()}: ${label}`
               : letter.toUpperCase()
           }
-          onClick={() => dispatch({ press: letter })}
+          onClick={() => press(letter)}
         >
           <span>{letter.toUpperCase()}</span>
           <span className="hyper-hint">{hint}</span>
@@ -143,7 +154,7 @@ export default function HyperKey() {
             type="button"
             className="hyper-cap hyper-caps"
             aria-pressed={hyper}
-            onClick={() => dispatch({ hyper: !hyper })}
+            onClick={() => setHyper(!hyper)}
           >
             <span>hyper</span>
             <span className="hyper-hint">caps lock</span>

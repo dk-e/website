@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
+import { play } from "../lib/sound";
 
 /** A long code block, folded to its first lines until asked for. */
 export default function ExpandableCode({
@@ -19,6 +20,7 @@ export default function ExpandableCode({
     const figure = root.current?.closest("figure");
     if (open && figure && figure.getBoundingClientRect().top < 0)
       figure.scrollIntoView();
+    play(open ? "close" : "open");
     setOpen(!open);
   }
 

@@ -1,5 +1,6 @@
 import { version } from "next/package.json";
 import Edge from "./edge";
+import SoundSwitch from "./sound-switch";
 
 const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
 
@@ -21,6 +22,7 @@ export default function Footer() {
             {label}
           </a>
         ))}
+        <SoundSwitch />
         <Edge build={`next ${version}${commit ? ` (${commit})` : ""}`} />
       </nav>
     </footer>

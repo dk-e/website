@@ -7,6 +7,7 @@ import {
 } from "../../components/contributions";
 import { ArrowUpRight, Plus } from "lucide-react";
 import BackLink from "../../components/back-link";
+import SoundSummary from "../../components/sound-summary";
 import { githubUsername } from "../../lib/github";
 import Mugshot from "./mugshot";
 import { Loft, Paperline, Presence } from "./demos";
@@ -91,7 +92,7 @@ export default function ProjectsPage() {
         <div className="min-w-0 divide-y divide-white/10">
           {tools.map(({ name, description, href, link, Demo }) => (
             <details key={name} name="tools" className="group">
-              <summary
+              <SoundSummary
                 className={`${row} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
               >
                 <span>
@@ -102,7 +103,7 @@ export default function ProjectsPage() {
                   aria-hidden
                   className="size-4 shrink-0 text-zinc-400 group-open:rotate-45 group-open:text-accent motion-safe:transition-transform"
                 />
-              </summary>
+              </SoundSummary>
               <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
                 <Demo />
                 <a

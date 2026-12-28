@@ -2,6 +2,7 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
+import { play, readySound } from "../lib/sound";
 
 // Copies a code block's source. The tick stays for a moment so it's clear it worked.
 export default function CopyButton({ code }: { code: string }) {
@@ -13,11 +14,16 @@ export default function CopyButton({ code }: { code: string }) {
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const copy = () =>
+  const copy = () => {
+    readySound();
     navigator.clipboard.writeText(code).then(
-      () => setCopied(true),
+      () => {
+        setCopied(true);
+        play("success", { emphasis: "subtle" });
+      },
       () => {},
     );
+  };
 
   const Icon = copied ? Check : Copy;
   return (

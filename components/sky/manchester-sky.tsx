@@ -6,6 +6,7 @@ import SkyDial from "./dial";
 import { startSky } from "./renderer";
 import { useClock } from "./use-clock";
 import { bannerFor, isFestive } from "../../lib/festive";
+import { play } from "../../lib/sound";
 import {
   dateAtHour,
   FAIR_WEATHER,
@@ -131,15 +132,20 @@ export default function ManchesterSky() {
     };
   }, []);
 
+  function toggleDial(open: boolean) {
+    play(open ? "open" : "close");
+    setDialOpen(open);
+  }
+
   useEffect(() => {
     if (!dialOpen) return;
     const key = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setDialOpen(false);
+      toggleDial(false);
       dialButtonRef.current?.focus();
     };
     const outside = (event: PointerEvent) => {
-      if (!dialRef.current?.contains(event.target as Node)) setDialOpen(false);
+      if (!dialRef.current?.contains(event.target as Node)) toggleDial(false);
     };
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", outside);
@@ -184,7 +190,7 @@ export default function ManchesterSky() {
             type="button"
             aria-label="Change the time of day"
             aria-expanded={dialOpen}
-            onClick={() => setDialOpen((was) => !was)}
+            onClick={() => toggleDial(!dialOpen)}
             className={`pointer-events-auto flex size-7 items-center justify-center rounded-full bg-black/35 text-zinc-200 ring-1 ring-white/15 transition-[opacity,background-color] duration-300 hover:bg-black/55 hover:text-white focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-white/50 ${
               dialOpen
                 ? "bg-black/55 opacity-100"
