@@ -1,0 +1,38 @@
+---
+title: setting up t3os
+description: my homeserver now runs t3os, and it was really easy to set up
+date: "December 31, 2026"
+---
+
+I reinstalled my [homeserver](/blog/homeserver) today with [t3os](https://github.com/pingdotgg/t3os), and it was really easy. It took about 7 minutes from booting the USB stick to everything being installed.
+
+t3os is Ubuntu 26.04 set up for coding agents. It comes with [T3 Code](https://t3.codes), Claude Code and Codex, plus the tools and settings they need. It's meant for a spare PC that you don't sit at, which is what mine already was.
+
+### Setting it up
+
+You need a spare PC, a USB stick, and a Mac or Linux computer to make the stick on. The setup is written for an agent to do, so you paste this into Claude Code, Codex or T3 Code on your own computer:
+
+```text
+Set up t3os for me. Run this command, then follow ~/t3os/setup/PLAYBOOK.md:
+sh -c 'd=$(mktemp -d ~/.t3os.XXXXXX) && curl -fsSL https://github.com/pingdotgg/t3os/releases/latest/download/t3os.tar.gz | tar xzf - -C "$d" && mv "$d/t3os" ~ && rmdir "$d"'
+If ~/t3os already exists, use that folder.
+```
+
+It shows you a plan, makes the stick once you say go, and tells you what to press on the PC. There are also [steps to do it by hand](https://github.com/pingdotgg/t3os/blob/main/docs/setup-by-hand.md).
+
+> [!WARNING]
+> This erases the PC. Back up anything you want to keep, and unplug any other drives first.
+
+### Using it
+
+I use it through T3 Code on my Mac and my phone. The agents run on the server, so they keep going when my laptop is closed.
+
+My favourite part is that each agent gets its own screen, mouse and keyboard, with a browser it can open. That means it can actually test what it built by clicking around the page, instead of just telling me it works. A few agents can do this at once without fighting over the same mouse, and I can watch a screen or take over if I need to log in to something.
+
+They also don't get stuck as easily, because they can use `sudo` without a password and install a tool if it's missing.
+
+### Before you try it
+
+It's still an early alpha. Agents get full control of the PC and the disk isn't encrypted, so I wouldn't put anything private on it. If you've got an old PC you're not using though, it's a good use for it.
+
+[X](https://x.com/lootings) | [GitHub](https://git.new/dan-)

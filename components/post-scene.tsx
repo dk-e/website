@@ -198,8 +198,34 @@ function HelloWorld() {
   );
 }
 
+// What the PC's own screen shows once t3os is installed.
+function T3os() {
+  return (
+    <>
+      <path d="M0 0h160v100H0z" fill="#11111b" />
+      <path
+        transform="translate(12 13) scale(3.75)"
+        d="M1 0h2v1H1zM8 0h5v1H8zM1 1h2v1H1zM7 1h2v1H7zM12 1h2v1H12zM0 2h5v1H0zM12 2h2v1H12zM16 2h5v1H16zM24 2h6v1H24zM1 3h2v1H1zM12 3h2v1H12zM15 3h2v1H15zM20 3h2v1H20zM23 3h2v1H23zM1 4h2v1H1zM9 4h4v1H9zM15 4h2v1H15zM20 4h2v1H20zM23 4h2v1H23zM1 5h2v1H1zM12 5h2v1H12zM15 5h2v1H15zM20 5h2v1H20zM24 5h5v1H24zM1 6h2v1H1zM12 6h2v1H12zM15 6h2v1H15zM20 6h2v1H20zM28 6h2v1H28zM1 7h2v1H1zM4 7h2v1H4zM7 7h2v1H7zM12 7h2v1H12zM15 7h2v1H15zM20 7h2v1H20zM28 7h2v1H28zM2 8h3v1H2zM8 8h5v1H8zM16 8h5v1H16zM23 8h6v1H23z"
+        fill="#ff55ff"
+        shapeRendering="crispEdges"
+      />
+      <path d="M12 58h136v14H12z" fill="#39b54a" />
+      <g fontSize="7.5" className="scene-mono">
+        <text x="17" y="67.7" fill="#11111b">
+          READY
+        </text>
+        <text x="12" y="87" fill="#e4e4e7">
+          danbox login:
+        </text>
+        <rect x="75" y="80.5" width="4.5" height="8" fill="#e4e4e7" />
+      </g>
+    </>
+  );
+}
+
 // Keyed by slug. A post without one simply has no picture.
 const scenes: Record<string, () => ReactNode> = {
+  t3os: T3os,
   homeserver: Homeserver,
   mac: Mac,
   "hello-world": HelloWorld,
